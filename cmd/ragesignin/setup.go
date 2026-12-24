@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"regexp"
 	"sync/atomic"
+
+	"github.com/night5037/e/internal/twitchauth"
 )
 
 const botID = "1621990854"
@@ -60,7 +62,7 @@ func setup(host string, login func(string) error, done chan struct{}) http.Handl
 			defer close(done)
 			result.Finished = true
 			if err := login(r.PostForm.Get("client")); err != nil {
-				result.Error = err.Error()
+				result.Error = twitchauth.PublicError(err)
 			}
 		default:
 			http.NotFound(w, r)

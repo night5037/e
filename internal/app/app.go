@@ -16,15 +16,17 @@ import (
 	"time"
 
 	"github.com/night5037/e/internal/config"
+	"github.com/night5037/e/internal/diagnostics"
 	"github.com/night5037/e/internal/preview"
 )
 
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.3"
+const Version = "0.0.4"
 const marker = "ragegpt-local-preview/" + Version
 
+var ErrSettings = errors.New("cannot load config.local.json")
 var ErrBusy = errors.New("dashboard port is in use")
 
 type application struct {
@@ -43,10 +45,11 @@ type state struct {
 	Started   int64
 	Commands  []string
 	Directory []string
+	Recovery  bool
 }
 
 func (a *application) snapshot() state {
-	return state{Version, preview.Channel, preview.BroadcasterID, a.settings, a.started.Unix(), preview.Catalog(), preview.Directory()}
+	return state{Version, preview.Channel, preview.BroadcasterID, a.settings, a.started.Unix(), preview.Catalog(), preview.Directory(), a.path == ""}
 }
 
 func (a *application) handler(host string) http.Handler {
@@ -67,6 +70,12 @@ func (a *application) handler(host string) http.Handler {
 		})
 	}
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, marker) })
+	mux.HandleFunc("GET /diagnostics", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Disposition", `attachment; filename="RageGPT-diagnostics.txt"`)
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprintln(w, "RageGPT v"+Version+" | Offline preview")
+		diagnostics.Write(w)
+	})
 	mux.HandleFunc("GET /state", func(w http.ResponseWriter, r *http.Request) {
 		a.mu.Lock()
 		s := a.snapshot()
@@ -94,9 +103,13 @@ func (a *application) handler(host string) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		if err := config.Save(a.path, next); err != nil {
-			http.Error(w, "Unable to save. Previous settings kept.", 500)
-			return
+		if a.path != "" {
+			if err := config.Save(a.path, next); err != nil {
+				diagnostics.Record(diagnostics.SaveFailed)
+				http.Error(w, "Unable to save. Previous settings kept.", 500)
+				return
+			}
+			diagnostics.Record(diagnostics.Saved)
 		}
 		a.settings = next
 		w.WriteHeader(http.StatusNoContent)
@@ -104,6 +117,7 @@ func (a *application) handler(host string) http.Handler {
 	mux.HandleFunc("POST /try", func(w http.ResponseWriter, r *http.Request) {
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2048))
 		if err != nil {
+			diagnostics.Record(diagnostics.InvalidInput)
 			http.Error(w, "Invalid or oversized input", 413)
 			return
 		}
@@ -128,7 +142,7 @@ func (a *application) handler(host string) http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 		a.stop()
 	})
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return diagnostics.Protect(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
@@ -137,7 +151,7 @@ func (a *application) handler(host string) http.Handler {
 			return
 		}
 		mux.ServeHTTP(w, r)
-	})
+	}))
 }
 
 // existing only checks the loopback address and never follows redirects.
@@ -157,8 +171,26 @@ func existing(url string) bool {
 func Run(ctx context.Context, path string, open func(string) error) error {
 	cfg, err := config.Load(path)
 	if err != nil {
-		return fmt.Errorf("check settings at %s: %w", path, err)
+		return ErrSettings
 	}
+	return serve(ctx, path, cfg, open)
+}
+
+// RunPreview falls back only on a failed settings read. An empty path makes
+// all switches temporary, including subsequent changes after a file repair.
+func RunPreview(ctx context.Context, path string, open func(string) error) error {
+	err := Run(ctx, path, open)
+	if !errors.Is(err, ErrSettings) {
+		return err
+	}
+	cfg := config.Default()
+	cfg.Port = 0
+	cfg.Paused = true
+	diagnostics.Record(diagnostics.Recovery)
+	return serve(ctx, "", cfg, open)
+}
+
+func serve(ctx context.Context, path string, cfg config.Config, open func(string) error) error {
 	addr := "127.0.0.1:" + strconv.Itoa(cfg.Port)
 	ln, err := net.Listen("tcp4", addr)
 	if err != nil {
@@ -173,7 +205,8 @@ func Run(ctx context.Context, path string, open func(string) error) error {
 	defer cancel()
 	host := ln.Addr().String()
 	a := &application{path: path, settings: cfg, started: time.Now(), stop: cancel}
-	server := &http.Server{Handler: a.handler(host), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 8192}
+	diagnostics.Record(diagnostics.Started)
+	server := &http.Server{ErrorLog: diagnostics.HTTPLog(), Handler: a.handler(host), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 8192}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(ln) }()
 	launchErr := open("http://" + host + "/")

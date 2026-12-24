@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.3.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.4.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -41,6 +41,7 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 | internal/config | Validated local settings and file replacement |
 | internal/desktop | Platform-specific browser launch and startup errors |
 | internal/preview | Two read-only handlers and local feedback |
+| internal/diagnostics | Bounded in-memory event history and safe HTTP errors |
 | internal/policy | Permission checks, cooldowns and one shared reply queue |
 | internal/command | Catalog, argument validation and routing |
 | .github/workflows/ci.yml | Formatting, static analysis, race tests and compilation |
@@ -174,3 +175,20 @@ Supply a concurrency-safe snapshot of the channel ID, active and pause settings,
 6. Wait 30 seconds on worker startup. Allow at most 10 attempts per rolling 30 seconds, separated by at least two seconds or a longer channel slow-mode interval. Honor a later provider reset time. Count only confirmed success. An ambiguous result consumes a slot and is never automatically retried.
 
 Run `go test -race ./internal/policy ./internal/eventsub` for simulated events and timing checks. Run the PostgreSQL integration tests above for consent, block direction, persistence and alias coverage. No live account is needed.
+
+## Diagnostics and recovery
+
+The v0.0.4 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+
+The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
+
+| Symptom | Recovery |
+| --- | --- |
+| Settings cannot load | A temporary preview opens paused on an available loopback port. Quit, rename `config.local.json` in the user settings folder and reopen. Keep the original for recovery. No settings are written in temporary mode. |
+| Switch cannot be saved | The last successful state stays active. Check free space and folder permissions. |
+| Dashboard disconnected | The visible tab retries state reads. Check the switches after reconnecting. The browser never automatically resends a command or setting change. |
+| Verification service unavailable | The authenticated client allows one jittered retry for transient GET failures within a three-second budget. It honors retry delays and pauses an endpoint for at least a minute after five consecutive transient failures. A rejected credential follows the authorization flow. Token requests and revocations are not replayed by the read retry logic. |
+| Command or reply failed | The worker suppresses the affected reply. A failed or interrupted send consumes its pacing slot and is never automatically repeated. Check the outcome before manually trying again. |
+| App fully stopped | Reopen the app. Process supervision is planned for Step 020. The failure handlers only cover recoverable errors and panics at specific request, worker and connection boundaries. |
+
+Tests use fake time, synthetic credentials, local sockets and disposable PostgreSQL data. Run `go test -race ./...` with the integration test URL configured as above. No public chat sender is active.

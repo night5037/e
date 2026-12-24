@@ -266,3 +266,25 @@ func TestNotificationDispatch(t *testing.T) {
 		t.Fatal("duplicate or failed dispatch", err)
 	}
 }
+
+func TestCredentialPanicStopsBeforeDial(t *testing.T) {
+	l := listener{stats: &Stats{}, credentials: func(context.Context, string) (string, string, time.Duration, error) {
+		panic("private callback details")
+	}}
+	if err := l.run(t.Context()); err != ErrAuth || l.stats.Ready.Load() {
+		t.Fatal("credential failure not contained")
+	}
+}
+
+func TestSocketPanicBacksOff(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	l := listener{stats: &Stats{}, credentials: func(context.Context, string) (string, string, time.Duration, error) {
+		return "mock", "fake", time.Hour, nil
+	},
+		dial:  func(context.Context, string) (*websocket.Conn, error) { panic("private connection details") },
+		retry: func(n int) time.Duration { cancel(); return time.Minute }}
+	if err := l.run(ctx); !errors.Is(err, context.Canceled) || l.stats.Gaps.Load() != 1 || l.stats.Ready.Load() {
+		t.Fatal("incorrect recovery after transport panic")
+	}
+}

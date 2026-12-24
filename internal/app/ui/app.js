@@ -62,14 +62,36 @@ function error(text) {
   el('error').hidden = !text;
   el('error').textContent = text;
 }
+let pollTimer;
+function scheduleRefresh() {
+  clearTimeout(pollTimer);
+  if (!busy && !ended && !document.hidden) pollTimer = setTimeout(refresh,5000);
+}
 async function refresh() {
+  if (ended) return;
+  clearTimeout(pollTimer);
   const id = ++generation;
-  const response = await fetch('/state');
-  if (!response.ok) throw Error();
-  const state = await response.json();
+  let state, status;
+  try {
+    const response = await fetch('/state',{signal:AbortSignal.timeout(8000)});
+    status = response.status;
+    if (!response.ok) throw Error();
+    state = await response.json();
+  } catch {
+    if (id === generation && !ended) {
+      disconnected(status);
+      scheduleRefresh();
+    }
+    return;
+  }
   if (id !== generation || ended) return;
   const redraw = !current || current.Version !== state.Version ||
     ['ping','help','paused'].some(k => current.Settings[k] !== state.Settings[k]);
+  if (!current) error('');
+  el('recovery').hidden = !state.Recovery;
+  if (!current || current.Recovery !== state.Recovery) {
+    el('saved').textContent = state.Recovery ? 'Changes apply only until you quit.' : 'Settings save on this device.';
+  }
   current = state;
   el('version').textContent = 'v'+state.Version;
   el('channel').textContent = state.Channel;
@@ -78,8 +100,9 @@ async function refresh() {
   el('pause').textContent = state.Settings.paused ? 'Resume preview' : 'Pause preview';
   for (const k of ['ping','help']) el(k).setAttribute('aria-checked',String(state.Settings[k]));
   clock(); if (redraw) library(); lock();
+  scheduleRefresh();
 }
-function disconnected() {
+function disconnected(status) {
   current = null;
   el('state').textContent = 'Disconnected';
   el('state').classList.add('paused');
@@ -87,20 +110,32 @@ function disconnected() {
   el('catalog').replaceChildren();
   el('toggleDirectory').hidden = true;
   el('count').textContent = '';
-  error('Preview unavailable. Reopen RageGPT and reload this page.');
+  error(status >= 500
+    ? 'RageGPT had trouble loading the preview. Retrying automatically.'
+    : 'Connection lost. Retrying automatically while this tab is visible.');
   lock();
 }
 async function post(path, body = '') {
   if (busy || ended) return;
+  clearTimeout(pollTimer);
   busy = true; generation++; lock(); error('');
   try {
-    const r = await fetch(path,{method:'POST',headers:{'X-RageGPT':'preview'},body});
+    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview'},body});
     if (!r.ok) {
-      error(path.startsWith('/settings/') ? 'Could not save settings. Check write access to your configuration folder.' : 'Request failed. Please retry.');
+      if (path.startsWith('/settings/') && current?.Recovery) {
+        error('Could not apply the temporary setting. Please try again.');
+      } else if (path.startsWith('/settings/')) {
+        el('saved').textContent = 'Settings were not saved.';
+        error('Could not save settings. Check write access to your configuration folder.');
+      } else if (r.status >= 500) {
+        error(path === '/quit' ? 'RageGPT could not stop. Try quitting again.' : 'The preview could not process this command. Please try again.');
+      } else error('Request failed. Please retry.');
       return;
     }
     if (path === '/quit') {
       ended = true;
+      clearInterval(clockTimer);
+      clearTimeout(pollTimer);
       document.querySelector('main').replaceChildren();
       const done = document.createElement('h1');
       done.textContent = 'RageGPT stopped';
@@ -115,11 +150,18 @@ async function post(path, body = '') {
       if (diagnostic) message('Preview',diagnostic,'note');
       else if (!answer) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
     } else {
-      el('saved').textContent = 'Changes saved on this device.';
+      el('saved').textContent = current?.Recovery ? 'Temporary change applied until you quit.' : 'Changes saved on this device.';
     }
     await refresh();
-  } catch { disconnected(); }
-  finally { busy = false; lock(); }
+  } catch {
+    if (!ended) {
+      if (path.startsWith('/settings/')) el('saved').textContent = 'Change unconfirmed. Check the switches after reconnecting.';
+      if (path === '/try') message('Preview','No confirmation received. The command will not be resent.','note');
+      disconnected();
+    }
+  } finally {
+    busy = false; lock(); scheduleRefresh();
+  }
 }
 for (const key of ['ping','help','paused']) {
   el(key === 'paused' ? 'pause' : key).onclick = () => {
@@ -132,7 +174,7 @@ el('test').onsubmit = async event => {
   if (!value.trim() || busy) return;
   el('line').value='';
   await post('/try',value);
-  el('line').focus();
+  if (!ended) el('line').focus();
 };
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
   el('line').value=b.textContent; el('test').requestSubmit();
@@ -151,6 +193,12 @@ el('quit').onclick=()=>el('confirm').showModal();
 el('cancel').onclick=()=>el('confirm').close();
 el('stop').onclick=()=>{el('confirm').close();post('/quit');};
 reset();lock();
-refresh().catch(disconnected);
-setInterval(clock,1000);
-setInterval(()=>{if(current && !busy && !ended && !document.hidden) refresh().catch(disconnected);},5000);
+const clockTimer = setInterval(clock,1000);
+function resume() {
+  clearTimeout(pollTimer);
+  if (!document.hidden && !busy && !ended) refresh();
+}
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('online',resume);
+window.addEventListener('pageshow',event=>{if (event.persisted) resume();});
+refresh();

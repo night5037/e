@@ -66,3 +66,7 @@ dialog .controls{justify-content:flex-end}
 #toggleDirectory[hidden]{display:none}
 .directory .title{flex-wrap:wrap}
 .item>div{min-width:0;overflow-wrap:anywhere}
+
+footer a{color:inherit;display:inline-block;margin-left:4px;text-underline-offset:3px}
+footer a:hover{color:#fff}
+#recovery{padding:12px;background:#37251c;color:#ffd392;border-radius:9px;margin-bottom:15px;overflow-wrap:anywhere;font-size:14px;line-height:1.6}

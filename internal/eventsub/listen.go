@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/night5037/e/internal/diagnostics"
 	"github.com/night5037/e/internal/twitchauth"
 )
 
@@ -54,16 +55,28 @@ func Listen(ctx context.Context, auth *twitchauth.Session, ignored []string, out
 	return l.run(ctx)
 }
 
+// Credential callbacks run both at startup and during the connection.
+func (l *listener) verified(ctx context.Context) (client, token string, ttl time.Duration, err error) {
+	defer func() {
+		if recover() != nil {
+			diagnostics.Record(diagnostics.StreamPanic)
+			client, token, ttl, err = "", "", 0, ErrAuth
+		}
+	}()
+	return l.credentials(ctx, BotID)
+}
+
 func (l *listener) run(ctx context.Context) error {
 	defer l.stats.Ready.Store(false)
 	failures := 0
 	for ctx.Err() == nil {
-		client, token, ttl, err := l.credentials(ctx, BotID)
+		client, token, ttl, err := l.verified(ctx)
 		if err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
 			if !errors.Is(err, twitchauth.ErrService) {
+				diagnostics.Record(diagnostics.AuthRejected)
 				return ErrAuth
 			}
 		} else {
@@ -74,12 +87,14 @@ func (l *listener) run(ctx context.Context) error {
 				return ctx.Err()
 			}
 			if err == ErrAuth || err == ErrRevoked || err == ErrRejected {
+				diagnostics.Record(diagnostics.StreamStopped)
 				return err
 			}
 			if time.Since(started) >= time.Minute {
 				failures = 0
 			}
 		}
+		diagnostics.Record(diagnostics.StreamLost)
 		l.stats.Gaps.Add(1)
 		timer := time.NewTimer(l.retry(failures))
 		failures++
@@ -130,6 +145,11 @@ func (l *listener) start(parent context.Context, target string) *stream {
 	go func() {
 		defer close(s.done)
 		defer close(s.frames)
+		defer func() {
+			if recover() != nil {
+				diagnostics.Record(diagnostics.StreamPanic)
+			}
+		}()
 		connect, stop := context.WithTimeout(ctx, 10*time.Second)
 		conn, err := l.dial(connect, target)
 		stop()
@@ -183,7 +203,13 @@ func transferURL(raw string) bool {
 	return err == nil && u.Scheme == "wss" && u.Host == "eventsub.wss.twitch.tv" && u.User == nil && u.Fragment == ""
 }
 
-func (l *listener) session(parent context.Context, client, token string, ttl time.Duration) error {
+func (l *listener) session(parent context.Context, client, token string, ttl time.Duration) (err error) {
+	defer func() {
+		if recover() != nil {
+			diagnostics.Record(diagnostics.StreamPanic)
+			err = ErrRejected
+		}
+	}()
 	ctx, cancel := context.WithCancel(parent)
 	active := l.start(ctx, endpoint)
 	var pending *stream
@@ -206,7 +232,7 @@ func (l *listener) session(parent context.Context, client, token string, ttl tim
 			return ctx.Err()
 		case <-validate.C:
 			go func() {
-				_, _, d, err := l.credentials(ctx, BotID)
+				_, _, d, err := l.verified(ctx)
 				checked <- check{d, err}
 			}()
 		case result := <-checked:
@@ -225,6 +251,7 @@ func (l *listener) session(parent context.Context, client, token string, ttl tim
 			active.stop()
 			active, pending = pending, nil
 			id = welcome.data.Payload.Session.ID
+			diagnostics.Record(diagnostics.StreamTransfer)
 			l.stats.Transfers.Add(1)
 		case f, ok := <-active.frames:
 			if !ok {
@@ -243,6 +270,7 @@ func (l *listener) session(parent context.Context, client, token string, ttl tim
 				}
 				l.stats.Generation.Add(1)
 				l.stats.Ready.Store(true)
+				diagnostics.Record(diagnostics.StreamReady)
 			case "session_reconnect":
 				if pending != nil {
 					continue
@@ -263,6 +291,7 @@ func (l *listener) session(parent context.Context, client, token string, ttl tim
 					case l.out <- msg:
 					default:
 						l.stats.Dropped.Add(1)
+						diagnostics.Record(diagnostics.QueueFull)
 					}
 				}
 			}

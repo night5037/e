@@ -11,6 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/night5037/e/internal/diagnostics"
 )
 
 type Store struct{ DB *pgxpool.Pool }
@@ -165,5 +167,8 @@ func (s Store) Confirm(ctx context.Context, c Claim, messageID string) error {
 func (s Store) Recover(ctx context.Context) (int64, error) {
 	tag, err := s.DB.Exec(ctx, `UPDATE deliveries SET state='uncertain',lease_until=NULL
  WHERE state='sending' AND lease_until<=statement_timestamp()`)
+	if err == nil && tag.RowsAffected() > 0 {
+		diagnostics.Record(diagnostics.Uncertain)
+	}
 	return tag.RowsAffected(), err
 }

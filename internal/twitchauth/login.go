@@ -8,13 +8,14 @@ import (
 	"encoding/base64"
 	"errors"
 	"io"
-	"log"
 	"net"
 	"net/http"
 	"net/url"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/night5037/e/internal/diagnostics"
 )
 
 // Redirect must match the public client's registered Twitch redirect exactly.
@@ -96,7 +97,7 @@ func Login(ctx context.Context, clientID string, open func(string) error) (code,
 	state := loginNonce()
 	verifier = loginNonce()
 	result := make(chan string, 1)
-	server := &http.Server{Handler: loginHandler(state, result), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 2 * time.Second, MaxHeaderBytes: 8192, ErrorLog: log.New(io.Discard, "", 0)}
+	server := &http.Server{Handler: diagnostics.Protect(loginHandler(state, result)), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 2 * time.Second, MaxHeaderBytes: 8192, ErrorLog: diagnostics.HTTPLog()}
 	stopped := make(chan struct{})
 	go func() { defer close(stopped); _ = server.Serve(ln) }()
 	defer func() {
@@ -109,6 +110,11 @@ func Login(ctx context.Context, clientID string, open func(string) error) (code,
 	failed := make(chan struct{}, 1)
 	target := authorizeURL(clientID, state, verifier)
 	go func() {
+		defer func() {
+			if recover() != nil {
+				failed <- struct{}{}
+			}
+		}()
 		if open(target) != nil {
 			failed <- struct{}{}
 		}

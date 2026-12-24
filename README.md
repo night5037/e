@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.3 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.4 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
 
 ## Try the offline preview
 
@@ -11,6 +11,8 @@ Double-click the Windows build to open the dashboard in your default browser. Fr
 Try `~ping` or `~help remind`. The directory opens with 12 starters. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 20m stretch` to see how the parser resolves an alias and counts arguments. The preview creates no timer.
 
 Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Test messages stay in the tab.
+
+For troubleshooting, choose **Download diagnostics** at the bottom of the dashboard before quitting. The file contains timestamps and predefined operational messages. If settings cannot load, the preview starts paused with temporary switches. See [recovery instructions](docs/DEVELOPMENT.md#diagnostics-and-recovery).
 
 Closing the tab leaves the app running locally. Launch it again to reopen the dashboard. Use **Quit app** to stop it.
 
@@ -75,6 +77,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Test the [EventSub receiver](docs/DEVELOPMENT.md#eventsub-receiver) with simulated Twitch events, reconnects and replays.
 - [x] Route [commands and aliases](docs/DEVELOPMENT.md#command-routing) through the shared parser.
 - [x] Test [permissions, blocks, cooldowns and reply pacing](docs/DEVELOPMENT.md#chat-policy-and-send-queue) with simulated chat.
+- [x] Add local diagnostics, temporary settings recovery and isolated failure handling.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.

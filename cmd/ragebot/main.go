@@ -35,10 +35,14 @@ func run(in io.Reader, out io.Writer) error {
 }
 
 func execute() error {
-	console := flag.Bool("console", false, "run the isolated Step 7 console demo without saved settings")
-	noBrowser := flag.Bool("no-browser", false, "print the loopback URL instead of opening a browser")
-	flag.Parse()
-	if flag.NArg() != 0 {
+	flags := flag.NewFlagSet("ragebot", flag.ContinueOnError)
+	console := flags.Bool("console", false, "run the isolated Step 7 console demo without saved settings")
+	noBrowser := flags.Bool("no-browser", false, "print the loopback URL instead of opening a browser")
+	flags.SetOutput(io.Discard)
+	if err := flags.Parse(os.Args[1:]); err != nil {
+		return errors.New("Supported options are -console and -no-browser.")
+	}
+	if flags.NArg() != 0 {
 		return errors.New("unexpected command-line argument")
 	}
 	if *console {
@@ -50,7 +54,7 @@ func execute() error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return app.Run(ctx, filepath.Join(root, "RageGPT", "config.local.json"), func(url string) error {
+	return app.RunPreview(ctx, filepath.Join(root, "RageGPT", "config.local.json"), func(url string) error {
 		if *noBrowser {
 			fmt.Println(url)
 			return nil
@@ -63,6 +67,12 @@ func execute() error {
 }
 
 func main() {
+	defer func() {
+		if recover() != nil {
+			desktop.Alert("RageGPT stopped unexpectedly. Reopen it to start a new session.")
+			os.Exit(1)
+		}
+	}()
 	if err := execute(); err != nil {
 		desktop.Alert(err.Error())
 		os.Exit(1)

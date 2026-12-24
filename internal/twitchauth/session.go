@@ -33,10 +33,11 @@ var (
 )
 
 type Session struct {
-	mu          sync.Mutex
-	client, bot string
-	vault       Vault
-	http        *http.Client
+	mu                  sync.Mutex
+	client, bot         string
+	vault               Vault
+	http                *http.Client
+	validation, channel readGuard
 }
 
 func New(client, bot, path string, key []byte) (*Session, error) {
@@ -50,6 +51,11 @@ func New(client, bot, path string, key []byte) (*Session, error) {
 
 // All destinations are fixed. Never propagate request, response or token text.
 func (s *Session) request(ctx context.Context, target, access string, form url.Values, out any) error {
+	if form == nil {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, 3*time.Second)
+		defer cancel()
+	}
 	method := "GET"
 	var body io.Reader
 	if form != nil {
@@ -70,7 +76,7 @@ func (s *Session) request(ctx context.Context, target, access string, form url.V
 	if target == users {
 		req.Header.Set("Client-Id", s.client)
 	}
-	resp, err := s.http.Do(req)
+	resp, err := s.do(req)
 	if err != nil {
 		return ErrService
 	}
@@ -273,4 +279,17 @@ func (s *Session) Disconnect(ctx context.Context) error {
 		return errors.Join(err, ErrStorage)
 	}
 	return err
+}
+
+// PublicError returns only known messages, even for wrapped provider errors.
+func PublicError(err error) string {
+	for _, safe := range []error{ErrRevoke, ErrStorage, ErrIdentity, ErrChannel, ErrLogin, ErrService} {
+		if errors.Is(err, safe) {
+			return safe.Error()
+		}
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		return "Sign-in timed out. Reopen the helper and approve within three minutes."
+	}
+	return "Sign-in did not complete. Check the default browser, callback port 37990 and Twitch approval."
 }

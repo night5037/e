@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/diagnostics"
 	"github.com/night5037/e/internal/preview"
 )
 
@@ -124,10 +125,19 @@ func (w *Worker) permitted(ctx context.Context, t ticket) bool {
 		return t.subject == t.actor
 	}
 	allowed, err := w.controls.Preferences.Allowed(ctx, t.actor, t.subject, t.spec.Name, t.spec.Access == "Opt-in")
+	if err != nil && ctx.Err() == nil {
+		diagnostics.Record(diagnostics.PreferenceFailed)
+	}
 	return err == nil && allowed && ctx.Err() == nil
 }
 
 func (w *Worker) prepare(parent context.Context, in command.Input) (pending, bool) {
+	// Recovery returns a zero pending item and false. Never inspect panic data.
+	defer func() {
+		if recover() != nil {
+			diagnostics.Record(diagnostics.CommandPanic)
+		}
+	}()
 	if in.ID == "" || in.DeliveryID == "" || !numericID.MatchString(in.UserID) || in.Received.IsZero() || in.Received.After(time.Now()) {
 		return pending{}, false
 	}
@@ -166,7 +176,16 @@ func (w *Worker) prepare(parent context.Context, in command.Input) (pending, boo
 		return pending{}, false
 	}
 	text, err := h(ctx, r)
-	if err != nil || ctx.Err() != nil || !validReply(text) {
+	if ctx.Err() != nil {
+		return pending{}, false
+	}
+	if err != nil {
+		if !errors.Is(err, command.ErrDisabled) && !errors.Is(err, command.ErrUsage) && !errors.Is(err, command.ErrUnknown) && !errors.Is(err, command.ErrPlanned) {
+			diagnostics.Record(diagnostics.CommandFailed)
+		}
+		return pending{}, false
+	}
+	if !validReply(text) {
 		return pending{}, false
 	}
 	return pending{t, text}, true
@@ -216,6 +235,7 @@ func (w *Worker) Run(parent context.Context, in <-chan command.Input, send Sende
 			select {
 			case queue <- item:
 			default:
+				diagnostics.Record(diagnostics.QueueFull)
 				w.Dropped.Add(1)
 			}
 		}
@@ -223,6 +243,11 @@ func (w *Worker) Run(parent context.Context, in <-chan command.Input, send Sende
 }
 
 func (w *Worker) deliver(parent context.Context, p *pacer, item pending, send Sender) bool {
+	defer func() {
+		if recover() != nil {
+			diagnostics.Record(diagnostics.PolicyPanic)
+		}
+	}()
 	ctx, cancel := context.WithDeadline(parent, item.expires)
 	defer cancel()
 	for ctx.Err() == nil {
@@ -257,15 +282,27 @@ func (w *Worker) deliver(parent context.Context, p *pacer, item pending, send Se
 			continue
 		}
 		p.record(now)
-		receipt, err := send(ctx, Reply{item.id, item.text})
-		p.hold(receipt.RetryAt)
-		if err == nil && receipt.Sent {
-			w.Sent.Add(1)
-		} else {
-			w.Failed.Add(1)
-		}
-		// Even a lost acknowledgement counts against the budget. Never replay it.
+		w.sendOnce(ctx, p, Reply{item.id, item.text}, send)
 		return true
 	}
 	return false
+}
+
+// The attempt has already consumed a pacing slot. Lost acknowledgements and
+// sender panics are terminal for this reply, so neither is safe to retry.
+func (w *Worker) sendOnce(ctx context.Context, p *pacer, reply Reply, send Sender) {
+	defer func() {
+		if recover() != nil {
+			w.Failed.Add(1)
+			diagnostics.Record(diagnostics.SendPanic)
+		}
+	}()
+	receipt, err := send(ctx, reply)
+	p.hold(receipt.RetryAt)
+	if err == nil && receipt.Sent {
+		w.Sent.Add(1)
+	} else {
+		w.Failed.Add(1)
+		diagnostics.Record(diagnostics.SendFailed)
+	}
 }

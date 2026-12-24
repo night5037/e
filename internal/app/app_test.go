@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -122,5 +123,62 @@ func TestPortConflict(t *testing.T) {
 	}
 	if err := Run(t.Context(), path, nil); err == nil {
 		t.Fatal("accepted broken config")
+	}
+}
+
+func TestRecoveryProtectsOriginalAndReport(t *testing.T) {
+	const marker = "FIXTURE-NOT-FOR-EXPORT"
+	path := filepath.Join(t.TempDir(), marker+".json")
+	if err := os.WriteFile(path, []byte(marker), 0600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	err := RunPreview(ctx, path, func(url string) error {
+		defer cancel()
+		client := http.Client{Timeout: 2 * time.Second}
+		request := func(method, route, body string) (string, error) {
+			req, err := http.NewRequestWithContext(ctx, method, url+route, strings.NewReader(body))
+			if err != nil {
+				return "", err
+			}
+			req.Header.Set("Origin", strings.TrimSuffix(url, "/"))
+			req.Header.Set("X-RageGPT", "preview")
+			req.Header.Set("Authorization", "Bearer "+marker)
+			resp, err := client.Do(req)
+			if err != nil {
+				return "", err
+			}
+			defer resp.Body.Close()
+			data, err := io.ReadAll(resp.Body)
+			if resp.StatusCode >= 400 || strings.Contains(string(data), marker) {
+				return "", errors.New("failed or unsafe response")
+			}
+			if route == "diagnostics" && (!strings.Contains(resp.Header.Get("Content-Disposition"), "attachment") || resp.Header.Get("Cache-Control") != "no-store") {
+				return "", errors.New("missing download headers")
+			}
+			return string(data), err
+		}
+		data, err := request("GET", "state", "")
+		if err != nil || !strings.Contains(data, `"Recovery":true`) || !strings.Contains(data, `"paused":true`) {
+			return errors.New("unsafe initial recovery state")
+		}
+		if _, err := request("POST", "settings/paused/off", ""); err != nil {
+			return err
+		}
+		if _, err := request("POST", "try", "~remind 5m "+marker); err != nil {
+			return err
+		}
+		report, err := request("GET", "diagnostics", "")
+		if err != nil || !strings.Contains(report, "settings.recovery") {
+			return errors.New("diagnostic missing or invalid")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(path); err != nil || string(b) != marker {
+		t.Fatal("original settings changed")
 	}
 }

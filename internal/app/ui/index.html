@@ -18,6 +18,7 @@
 <h1>Bot dashboard</h1>
 <p>Test commands on this device. Twitch is disconnected.</p></div>
 <div class="controls"><span id="state" role="status">Starting</span><button id="pause" disabled>Pause preview</button></div></div>
+<div id="recovery" role="status" hidden><strong>Settings could not load.</strong> The preview started paused. Changes are temporary and the original file remains untouched. On Windows, quit RageGPT, rename <code>config.local.json</code> in <code>%APPDATA%\RageGPT</code>, then reopen the app.</div>
 <div role="alert" id="error" hidden></div>
 <div class="grid">
 <section class="tester">
@@ -33,11 +34,11 @@
 <div class="setting"><div><strong>Ping</strong><p>Respond to ~ping</p></div><button class="switch" role="switch" aria-label="Ping" aria-checked="false" id="ping"></button></div>
 <div class="setting"><div><strong>Command help</strong><p>Respond to ~help and ~commands</p></div><button class="switch" role="switch" aria-label="Command help" aria-checked="false" id="help"></button></div>
 <dl><div><dt>Target channel</dt><dd id="channel">—</dd></div><div><dt>Local uptime</dt><dd id="uptime">—</dd></div><div><dt>Prefix</dt><dd>~</dd></div></dl>
-<p id="saved" role="status">Settings save on this device.</p></section></div>
+<p id="saved" role="status">Checking settings…</p></section></div>
 <section class="directory"><div class="title"><h2>Commands <small id="count" role="status"></small></h2><button type="button" class="link" id="toggleDirectory" aria-controls="catalog" hidden>Show all</button><input type="search" id="filter" placeholder="Command or alias" aria-label="Search all commands and aliases" aria-controls="catalog"></div>
 <div id="catalog"></div></section>
-<footer>Closing this tab leaves RageGPT running. Choose Quit app to stop it.</footer>
+<footer>Closing this tab leaves RageGPT running. Choose Quit app to stop it. <a href="/diagnostics" download>Download diagnostics</a></footer>
 </main>
-<dialog id="confirm"><h2>Quit RageGPT?</h2><p>This stops the local preview. Your settings will be saved.</p><div class="controls"><button id="cancel">Cancel</button><button id="stop" class="primary">Quit app</button></div></dialog>
+<dialog id="confirm"><h2>Quit RageGPT?</h2><p>This stops the local preview.</p><div class="controls"><button id="cancel">Cancel</button><button id="stop" class="primary">Quit app</button></div></dialog>
 </body>
 </html>
