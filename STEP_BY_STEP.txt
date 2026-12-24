@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 3, Step 020 crash recovery. Live channel verification is pending.
+Phase 3, Step 021 local snapshots. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -76,7 +76,9 @@ C. Project progress
 019      Private Railway deployment of the offline test channel.
 020      Railway and Docker Compose retry failures up to three times.
          Quit and Emergency stop leave the service stopped.
-021      Next, schedule backups and document retention.
+021      Container snapshots cover seven UTC days and four weeks.
+         See docs/DOCKER.md for retention, exclusions and recovery.
+022      Next, monitor health, connection state and delayed jobs.
 
 Full roadmap, steps 001 through 123
 https://github.com/night5037/e/blob/main/PROJECT_OUTLINE.txt

@@ -189,3 +189,8 @@ func (s *Session) Notices(user, ack string, now time.Time) (Batch, error) {
 	}
 	return next, nil
 }
+
+// SaveSnapshot writes only durable channel data. The caller holds the session lock.
+func (s *Session) SaveSnapshot(path string) error {
+	return config.WriteLocal(path, s.data)
+}

@@ -282,7 +282,7 @@ func serve(ctx context.Context, path string, cfg config.Config, open func(string
 		}
 		return fmt.Errorf("%w or unavailable at %s", ErrBusy, addr)
 	}
-	return serveListener(ctx, path, cfg, open, ln, ln.Addr().String())
+	return serveListener(ctx, path, cfg, open, ln, ln.Addr().String(), false)
 }
 
 // RunContainer is for the isolated Docker network only. The published host
@@ -297,10 +297,10 @@ func RunContainer(ctx context.Context, dir string) error {
 	if err != nil {
 		return ErrBusy
 	}
-	return serveListener(ctx, path, cfg, func(string) error { return nil }, ln, "127.0.0.1:37989")
+	return serveListener(ctx, path, cfg, func(string) error { return nil }, ln, "127.0.0.1:37989", true)
 }
 
-func serveListener(ctx context.Context, path string, cfg config.Config, open func(string) error, ln net.Listener, host string) error {
+func serveListener(ctx context.Context, path string, cfg config.Config, open func(string) error, ln net.Listener, host string, backups bool) error {
 	defer ln.Close()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -310,6 +310,10 @@ func serveListener(ctx context.Context, path string, cfg config.Config, open fun
 	server := &http.Server{ErrorLog: diagnostics.HTTPLog(), Handler: a.handler(host), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 8192}
 	if a.channel == nil {
 		return errors.New("cannot load channel.local.json")
+	}
+	if backups {
+		stopBackups := a.startBackups(ctx)
+		defer stopBackups()
 	}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(ln) }()
