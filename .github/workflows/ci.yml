@@ -93,8 +93,11 @@ jobs:
             curl -fsS -H "Origin: $url" -H "X-RageGPT: preview" -d "$2" "$url/$1"
           }
           wait_for_app
+          curl -fsS -H 'Host: healthcheck.railway.app' "$url/ready"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: healthcheck.railway.app' "$url/state")" = 403
           test "$(docker compose port ragegpt 37989)" = "127.0.0.1:37989"
           post try '~remind 1h sample' | grep -q 'Reminder #1 set'
+          curl -fsS "$url/state" | jq -e '.Monitor.Twitch == "Disabled" and .Monitor.Queue.Scheduled == 1'
           post settings/paused/on ''
           docker compose up -d --force-recreate
           wait_for_app

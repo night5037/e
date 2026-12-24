@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.6 dashboard runs offline and supports the first 12 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.7 dashboard runs offline and supports the first 12 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
 
 ## Download for Windows
 
@@ -20,7 +20,7 @@ Double-click the Windows build to open the dashboard in your default browser. Fr
 
 Try `~ping` or `~help remind`. The directory opens with 12 starters. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
-The local owner dashboard shows preview status, uptime and session totals. Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
+The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
 Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Both simulated users share the transcript. Pending reminder text and preferences save in plain text in `channel.local.json` beside the settings file. Use sample data. Due notices appear for the selected profile while the dashboard is visible and unpaused. Recovery mode uses temporary data.
 
@@ -94,6 +94,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Package the local test channel for Docker with a persistent data volume.
 - [x] Automate Windows downloads and tag-based prereleases with GitHub Actions.
 - [x] Schedule [container snapshots](docs/DOCKER.md#step-21--container-snapshots) of settings and test channel data on the existing volume.
+- [x] Monitor service readiness, Twitch transport state and overdue reminders.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [x] Deploy the private offline test channel on Railway and limit failure retries to three.
 - [ ] Finalize hosting and production storage.

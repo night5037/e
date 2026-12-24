@@ -17,7 +17,11 @@ func (a *application) startBackups(ctx context.Context) func() {
 	ctx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	run := func() {
-		if err := a.backup(time.Now()); err != nil {
+		err := a.backup(time.Now())
+		a.mu.Lock()
+		a.backupFailed = err != nil
+		a.mu.Unlock()
+		if err != nil {
 			fmt.Println("Backup failed. Check volume permissions and free space. Retrying in one hour.")
 		}
 	}

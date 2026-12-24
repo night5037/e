@@ -95,3 +95,8 @@ footer a:hover{color:#fff}
 #delivery{color:#ffd392}
 #actor{margin-left:auto;padding:6px 9px}
 @media(max-width:480px){.tester .title{gap:4px;flex-wrap:wrap}.tester h2{font-size:16px}}
+
+.monitor{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:0 4px;margin:-3px 0 18px;font-size:13px;color:var(--muted)}
+#service{color:#72e3ac}
+#delay,#service.warn{color:#ffd392}
+#delay{flex-basis:100%}

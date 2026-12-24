@@ -34,6 +34,7 @@ type channelData struct {
 type Batch struct {
 	ID       string
 	Messages []string
+	Issued   time.Time
 }
 
 func OpenSession(path string) (*Session, error) {
@@ -177,7 +178,7 @@ func (s *Session) Notices(user, ack string, now time.Time) (Batch, error) {
 	err := s.update(func(d *channelData) {
 		delete(d.Pending, user)
 		if messages := d.Timers.due(user, now); len(messages) > 0 {
-			next = Batch{rand.Text(), messages}
+			next = Batch{ID: rand.Text(), Messages: messages, Issued: now}
 			if d.Pending == nil {
 				d.Pending = make(map[string]Batch)
 			}
@@ -193,4 +194,34 @@ func (s *Session) Notices(user, ack string, now time.Time) (Batch, error) {
 // SaveSnapshot writes only durable channel data. The caller holds the session lock.
 func (s *Session) SaveSnapshot(path string) error {
 	return config.WriteLocal(path, s.data)
+}
+
+// QueueStats contains no chat data, user identifiers or delivery receipts.
+type QueueStats struct {
+	Scheduled, Due, Overdue, Unconfirmed, SlowReceipts int
+	OldestDueSeconds                                   int64
+}
+
+// Stats observes the queue without claiming or delivering any reminders.
+func (s *Session) Stats(now time.Time) QueueStats {
+	var q QueueStats
+	for _, r := range s.data.Timers.Pending {
+		age := now.Sub(r.At)
+		if age < 0 {
+			q.Scheduled++
+			continue
+		}
+		q.Due++
+		if age >= time.Minute {
+			q.Overdue++
+		}
+		q.OldestDueSeconds = max(q.OldestDueSeconds, int64(age/time.Second))
+	}
+	for _, b := range s.data.Pending {
+		q.Unconfirmed += len(b.Messages)
+		if !b.Issued.IsZero() && now.Sub(b.Issued) >= time.Minute {
+			q.SlowReceipts += len(b.Messages)
+		}
+	}
+	return q
 }

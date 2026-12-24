@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strconv"
 	"sync"
@@ -24,21 +25,22 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.6"
+const Version = "0.0.7"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
 var ErrBusy = errors.New("dashboard port is in use")
 
 type application struct {
-	mu             sync.Mutex
-	path           string
-	settings       config.Config
-	started        time.Time
-	stop           context.CancelFunc
-	stopping       bool
-	channel        *preview.Session
-	tests, replies uint64
+	mu                      sync.Mutex
+	path                    string
+	settings                config.Config
+	started                 time.Time
+	stop                    context.CancelFunc
+	stopping                bool
+	container, backupFailed bool
+	channel                 *preview.Session
+	tests, replies          uint64
 }
 
 type state struct {
@@ -51,10 +53,11 @@ type state struct {
 	Directory      []string
 	Recovery       bool
 	Tests, Replies uint64
+	Monitor        monitor
 }
 
 func (a *application) snapshot() state {
-	return state{Version: Version, Channel: preview.Channel, ID: preview.BroadcasterID,
+	return state{Monitor: a.monitor(time.Now()), Version: Version, Channel: preview.Channel, ID: preview.BroadcasterID,
 		Settings: a.settings, Started: a.started.Unix(), Commands: preview.Catalog(), Directory: preview.Directory(),
 		Recovery: a.path == "", Tests: a.tests, Replies: a.replies}
 }
@@ -69,6 +72,7 @@ func (a *application) handler(host string) http.Handler {
 		diagnostics.Record(diagnostics.SaveFailed)
 	}
 	a.channel = session
+	_, port, _ := net.SplitHostPort(host)
 	mux := http.NewServeMux()
 	for _, asset := range []struct{ route, file, typ string }{
 		{"/{$}", "index.html", "text/html; charset=utf-8"},
@@ -85,11 +89,16 @@ func (a *application) handler(host string) http.Handler {
 			w.Write(data)
 		})
 	}
+	mux.HandleFunc("GET /ready", a.ready)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, marker) })
 	mux.HandleFunc("GET /diagnostics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Disposition", `attachment; filename="RageGPT-diagnostics.txt"`)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprintln(w, "RageGPT v"+Version+" | Offline preview")
+		a.mu.Lock()
+		m := a.monitor(time.Now())
+		a.mu.Unlock()
+		fmt.Fprintln(w, m)
 		diagnostics.Write(w)
 	})
 	mux.HandleFunc("GET /state", func(w http.ResponseWriter, r *http.Request) {
@@ -228,6 +237,10 @@ func (a *application) handler(host string) http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
+		if a.container && r.Method == "GET" && r.URL.Path == "/ready" && (r.Host == "healthcheck.railway.app" || r.Host == "healthcheck.railway.app:"+port) {
+			a.ready(w, r)
+			return
+		}
 		if r.Host != host || (r.Method == "POST" && (r.Header.Get("Origin") != "http://"+host || r.Header.Get("X-RageGPT") != "preview")) {
 			http.Error(w, "Local preview only", 403)
 			return
@@ -293,11 +306,19 @@ func RunContainer(ctx context.Context, dir string) error {
 	if err != nil || cfg.Port != 37989 {
 		return ErrSettings
 	}
-	ln, err := net.Listen("tcp4", "0.0.0.0:37989")
+	port := 37989
+	if raw := os.Getenv("PORT"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1024 || n > 65535 {
+			return errors.New("invalid container port")
+		}
+		port = n
+	}
+	ln, err := net.Listen("tcp4", "0.0.0.0:"+strconv.Itoa(port))
 	if err != nil {
 		return ErrBusy
 	}
-	return serveListener(ctx, path, cfg, func(string) error { return nil }, ln, "127.0.0.1:37989", true)
+	return serveListener(ctx, path, cfg, func(string) error { return nil }, ln, "127.0.0.1:"+strconv.Itoa(port), true)
 }
 
 func serveListener(ctx context.Context, path string, cfg config.Config, open func(string) error, ln net.Listener, host string, backups bool) error {
@@ -305,7 +326,7 @@ func serveListener(ctx context.Context, path string, cfg config.Config, open fun
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	a := &application{path: path, settings: cfg, started: time.Now(), stop: cancel}
+	a := &application{container: backups, path: path, settings: cfg, started: time.Now(), stop: cancel}
 	diagnostics.Record(diagnostics.Started)
 	server := &http.Server{ErrorLog: diagnostics.HTTPLog(), Handler: a.handler(host), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 8192}
 	if a.channel == nil {
@@ -314,6 +335,7 @@ func serveListener(ctx context.Context, path string, cfg config.Config, open fun
 	if backups {
 		stopBackups := a.startBackups(ctx)
 		defer stopBackups()
+		go a.watch(ctx)
 	}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(ln) }()

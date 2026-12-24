@@ -96,6 +96,16 @@ async function refresh() {
     el('saved').textContent = state.Recovery ? 'Changes apply only until you quit.' : 'Settings save on this device.';
   }
   current = state;
+  const m = state.Monitor, q = m.Queue;
+  el('twitch').textContent = m.Twitch;
+  el('service').textContent = 'Service · '+m.Service;
+  el('service').classList.toggle('warn',m.Service !== 'Ready');
+  el('queue').textContent = 'Reminders across both profiles · '+q.Scheduled+' scheduled · '+q.Due+' due · '+q.Unconfirmed+' awaiting confirmation';
+  const alerts = [];
+  if (q.Overdue) alerts.push(q.Overdue+' overdue (oldest '+Math.floor(q.OldestDueSeconds/60)+' min)');
+  if (q.SlowReceipts) alerts.push(q.SlowReceipts+' unconfirmed for at least a minute');
+  el('delay').hidden = !alerts.length;
+  el('delay').textContent = alerts.join(' · ')+'. '+(m.Paused ? 'Delivery is paused.' : 'Select the waiting profile and keep this tab visible.');
   el('enabled').textContent = (state.Commands.length - [state.Settings.ping,state.Settings.help].filter(v=>!v).length)+' / '+state.Commands.length;
   el('totals').textContent = state.Tests+' / '+state.Replies;
   el('stopInfo').textContent = state.Recovery ? 'Stops immediately. Recovery settings are temporary.' : 'Stops immediately and saves a paused restart.';
@@ -112,6 +122,10 @@ async function refresh() {
 function disconnected(status) {
   current = null;
   el('state').textContent = 'Disconnected';
+  el('service').textContent = 'Service · Unknown';
+  el('queue').textContent = 'Reminder status unavailable';
+  el('twitch').textContent = '—';
+  el('delay').hidden = true;
   el('state').classList.add('paused');
   for (const id of ['uptime','enabled','totals']) el(id).textContent = '—';
   el('catalog').replaceChildren();

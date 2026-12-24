@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.6.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.7.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -178,7 +178,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.6 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.7 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -214,3 +214,13 @@ The visible dashboard polls every five seconds for the selected profile. Pausing
 Pull requests run the Go, PostgreSQL, Windows and Docker checks. Pushes to main and manual runs also package the two Windows GUI apps with their guides and SHA-256 checksums. A separate Windows runner downloads the exact artifact, verifies its checksums and tests the packaged dashboard using a temporary profile. Only use artifacts from successful runs.
 
 For a public prerelease, update the Version constant in internal/app/app.go and the version references in the guides. Merge and verify main. Push a new tag in the form vMAJOR.MINOR.PATCH matching that version on the reviewed commit. The tag workflow repeats the tests and publishes the verified files as a prerelease. Only the publication job has write access. Existing releases are never overwritten. Manual runs do not publish. This process does not deploy the service or update installed copies.
+
+## Service monitoring
+
+The dashboard refreshes its own instance every five seconds while visible. The desktop application does not inspect Railway. Twitch chat reports Disabled because the preview has no live transport. This says nothing about whether the broadcaster is live. A browser disconnect clears stale readings.
+
+The container accepts a numeric PORT from 1024 through 65535, defaulting to 37989. Railway checks GET /ready. Only that path and method accept the Railway healthcheck host. Readiness returns an empty 200 when the channel is loaded and a 503 while stopping or unavailable. A deliberate pause or a late timer does not trigger a restart. The desktop instance check still uses /health.
+
+While running, the container checks once per minute and logs status at startup, on changes in counts or state, and hourly. Inspect the service logs for Service=, Twitch= and Paused=. Backup error means that the last snapshot check failed. Check available storage and volume permissions. Monitoring does not wake a sleeping service or send external alerts.
+
+Scheduled counts future timers. Due includes all timers past their due time still awaiting pickup. Overdue is the subset delayed at least 60 seconds. Unconfirmed counts notices issued to a browser without a receipt. SlowReceipts counts those waiting at least 60 seconds after issue. Older batches without a timestamp are included only in Unconfirmed. Check whether the correct profile is selected in a visible tab and whether delivery is paused. Monitoring never claims or resends a notice. Logs and diagnostics contain aggregate counts, without notes, usernames or receipts.

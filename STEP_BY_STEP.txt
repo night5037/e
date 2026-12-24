@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 3, Step 021 local snapshots. Live channel verification is pending.
+Phase 3, Step 022 service monitoring. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -9,7 +9,7 @@ A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.6.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.7.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
@@ -78,7 +78,10 @@ C. Project progress
          Quit and Emergency stop leave the service stopped.
 021      Container snapshots cover seven UTC days and four weeks.
          See docs/DOCKER.md for retention, exclusions and recovery.
-022      Next, monitor health, connection state and delayed jobs.
+022      Check the service and reminder counts above the test channel.
+         Overdue and unconfirmed reminders trigger warnings after one minute.
+         Twitch is disabled. The local dashboard monitors its own instance.
+023      Next, versioned updates and rollback with migration checks.
 
 Full roadmap, steps 001 through 123
 https://github.com/night5037/e/blob/main/PROJECT_OUTLINE.txt
@@ -88,7 +91,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.6.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.7.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 

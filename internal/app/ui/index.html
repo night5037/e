@@ -20,10 +20,15 @@
 <div class="controls"><button id="pause" disabled>Pause preview</button><button id="emergency" aria-describedby="stopInfo"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/></svg>Emergency stop</button><p id="stopInfo">Stops immediately and saves a paused restart.</p></div></div>
 <dl class="metrics" aria-label="Session status">
 <div><dt>Local preview</dt><dd id="state" role="status">Starting</dd></div>
-<div><dt>Twitch chat</dt><dd>Offline</dd></div>
+<div><dt>Twitch chat</dt><dd id="twitch">—</dd></div>
 <div><dt>Handlers enabled</dt><dd id="enabled">—</dd></div>
 <div><dt>Tests / Replies</dt><dd id="totals">—</dd></div>
 </dl>
+<aside class="monitor" aria-label="Service and reminders">
+<strong id="service">Checking service…</strong>
+<span id="queue">Checking reminders…</span>
+<span id="delay" role="status" hidden></span>
+</aside>
 <div id="recovery" role="status" hidden><strong>Settings could not load.</strong> The preview started paused. Changes are temporary and the original file remains untouched. On Windows, quit RageGPT, rename <code>config.local.json</code> in <code>%APPDATA%\RageGPT</code>, then reopen the app.</div>
 <div role="alert" id="error" hidden></div>
 <div class="grid">
