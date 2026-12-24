@@ -2,11 +2,15 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The first build runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.2 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
 
 ## Try the offline preview
 
-With Go 1.27 or later, run `go run ./cmd/ragebot` from this repository. Type `~help remind` to inspect a planned command or `exit` to quit. No credentials are needed.
+Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
+
+Try `~ping` or `~help remind`. Search the 12 starter commands by name or alias. Ten are listed as planned. Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Test messages stay in the tab.
+
+Closing the tab leaves the app running locally. Launch it again to reopen the dashboard. Use **Quit app** to stop it.
 
 [Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
 
@@ -61,6 +65,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Complete an initial review of YRG history and offline chat conventions.
 - [x] Draft 256 commands with 52 aliases, cooldowns and failure cases.
 - [x] Set up the Go module, offline checks and CI workflow.
+- [x] Build the local dashboard with saved switches, startup and shutdown.
 - [ ] Finalize hosting, storage and authentication.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.
 

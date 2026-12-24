@@ -1,0 +1,126 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/night5037/e/internal/config"
+)
+
+func TestSwitches(t *testing.T) {
+	const host = "127.0.0.1:37989"
+	const origin = "http://" + host
+	path := filepath.Join(t.TempDir(), "config.json")
+	a := application{settings: config.Default(), path: path}
+	h := a.handler(host)
+	check := func(route, body string, want int, change ...func(*http.Request)) {
+		t.Helper()
+		r := httptest.NewRequest("POST", origin+route, strings.NewReader(body))
+		r.Header.Set("Origin", origin)
+		r.Header.Set("X-RageGPT", "preview")
+		for _, f := range change {
+			f(r)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s %q: got %d, want %d", route, body, w.Code, want)
+		}
+	}
+	check("/quit", "", 403, func(r *http.Request) { r.Host = "elsewhere" })
+	check("/quit", "", 403, func(r *http.Request) { r.Header.Del("X-RageGPT") })
+	check("/quit", "", 403, func(r *http.Request) { r.Header.Set("Origin", "https://example.org") })
+	check("/try", strings.Repeat("x", 2049), 413)
+	check("/settings/help/off", "", 204)
+	check("/try", "~help remind", 204)
+	check("/try", "~COMMANDS", 204)
+	check("/try", "~ping", 200)
+	check("/settings/paused/on", "", 204)
+	check("/try", "~ping", 204)
+	cfg, err := config.Load(path)
+	if err != nil || cfg.Help || !cfg.Paused {
+		t.Fatalf("reload %v: %v", cfg, err)
+	}
+	a.path = filepath.Join(path, "invalid")
+	check("/settings/paused/off", "", 500)
+	check("/try", "~ping", 204)
+}
+
+func TestLifecycle(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	path := filepath.Join(t.TempDir(), "config.json")
+	cfg := config.Default()
+	cfg.Port = 0
+	if err := config.Save(path, cfg); err != nil {
+		t.Fatal(err)
+	}
+	err := Run(ctx, path, func(url string) error {
+		if !existing(url) {
+			return errors.New("health check failed")
+		}
+		r, err := http.NewRequestWithContext(ctx, "POST", url+"quit", nil)
+		if err != nil {
+			return err
+		}
+		r.Header.Set("Origin", strings.TrimSuffix(url, "/"))
+		r.Header.Set("X-RageGPT", "preview")
+		resp, err := http.DefaultClient.Do(r)
+		if err != nil {
+			return err
+		}
+		resp.Body.Close()
+		if resp.StatusCode != 204 {
+			return errors.New("quit failed")
+		}
+		return nil
+	})
+	if err != nil || ctx.Err() != nil {
+		t.Fatalf("quit %v, context %v", err, ctx.Err())
+	}
+	failure := errors.New("launcher failed")
+	if err := Run(ctx, path, func(string) error { return failure }); !errors.Is(err, failure) {
+		t.Fatal(err)
+	}
+	if err := Run(ctx, path, func(string) error { cancel(); return nil }); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPortConflict(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	for _, body := range []string{"different app", marker} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(body)) }))
+		defer server.Close()
+		cfg := config.Default()
+		cfg.Port = server.Listener.Addr().(*net.TCPAddr).Port
+		if err := config.Save(path, cfg); err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+		defer cancel()
+		opened := ""
+		err := Run(ctx, path, func(url string) error { opened = url; return nil })
+		if body == marker {
+			if err != nil || opened != server.URL+"/" {
+				t.Fatalf("reopen %s: %v", opened, err)
+			}
+		} else if !errors.Is(err, ErrBusy) || opened != "" {
+			t.Fatalf("busy %s: %v", opened, err)
+		}
+	}
+	if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := Run(t.Context(), path, nil); err == nil {
+		t.Fatal("accepted broken config")
+	}
+}

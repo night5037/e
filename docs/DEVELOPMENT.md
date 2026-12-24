@@ -1,6 +1,6 @@
 # RageGPT developer setup
 
-This milestone is an offline smoke test. It reads synthetic input from standard input and writes a response to the same console. It uses only the Go standard library. No account, database, Docker, cloud server or Twitch key is needed.
+The offline preview uses the Go standard library and embedded browser assets. No Twitch credentials, database or hosting service are needed.
 
 ## Run locally
 
@@ -12,37 +12,30 @@ cd e
 go run ./cmd/ragebot
 ```
 
-Enter each line individually. Use synthetic text only.
+The dashboard listens on `127.0.0.1:37989`. Launching twice reopens a matching preview on the same port. Use **Quit app** to stop the listener. For a terminal build, `-no-browser` prints the address and Ctrl+C stops the server. The isolated `-console` demo ignores saved switches and exits on `exit`.
 
-```text
-~ping
-~help
-~help cancel
-exit
+## Local preferences
+
+Switches save to `RageGPT/config.local.json` under the OS user configuration directory. For a Windows x64 GUI build, run the following on Windows.
+
+```powershell
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.2.exe ./cmd/ragebot
 ```
 
-Expect one pong, a list of the twelve proposed commands and the syntax for `~unset`. Ordinary text, unknown commands and inactive features produce no output. The preview does not schedule timers, store settings, contact Twitch or send chat messages. The eventual dashboard will replace this development console for routine operation.
-
-## Build and verify
-
-```sh
-gofmt -l cmd internal
-go vet ./...
-go test ./...
-go build -trimpath -o bin/ragebot ./cmd/ragebot
-```
-
-On Windows use `go build -trimpath -o bin/RageGPT-preview.exe ./cmd/ragebot` for a double-clickable console preview. Close it with `exit`. CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
+CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
 
 ## Project boundaries
 
 | Path | Purpose |
 | --- | --- |
 | cmd/ragebot | Offline input and output, clean exit and errors |
+| internal/app | Loopback HTTP server, embedded dashboard, lifecycle and feature switches |
+| internal/config | Validated local settings and file replacement |
+| internal/desktop | Platform-specific browser launch and startup errors |
 | internal/preview | Starter catalog and two read-only preview handlers |
 | .github/workflows/ci.yml | Formatting, static analysis, race tests and compilation |
 | PROJECT_OUTLINE.txt | Ordered roadmap and operating rules |
 
 Store future secrets outside Git. Ignore rules help with local files but do not detect a token pasted into source. Review staged changes before each commit. Never put real user messages, OAuth codes or token values in fixtures or bug reports.
 
-Step 8 will introduce application configuration and lifecycle management. Networking and real actions remain disabled until their own implementation and test steps.
+Step 9 adds database migrations, stable IDs and transactional timer storage. Twitch integration comes later.

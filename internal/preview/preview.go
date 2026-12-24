@@ -67,11 +67,42 @@ func Reply(line string) string {
 			for _, cmd := range catalog {
 				names = append(names, Prefix+cmd.name)
 			}
-			return "Starter plan (only help and ping work here) — " + strings.Join(names, " ")
+			return "Starter command catalog — " + strings.Join(names, " ")
 		}
 		if len(fields) == 2 {
 			return describe(fields[1])
 		}
 	}
 	return ""
+}
+
+// Catalog returns descriptions in display order without exposing the registry.
+func Catalog() []string {
+	out := make([]string, 0, len(catalog))
+	for _, item := range catalog {
+		out = append(out, describe(item.name))
+	}
+	return out
+}
+
+// EnabledReply checks canonical feature switches before evaluating a command.
+func EnabledReply(line string, ping, help bool) string {
+	if len(line) > 2048 {
+		return ""
+	}
+	fields := strings.Fields(line)
+	if len(fields) == 0 {
+		return ""
+	}
+	switch strings.ToLower(fields[0]) {
+	case "~ping":
+		if !ping {
+			return ""
+		}
+	case "~help", "~commands":
+		if !help {
+			return ""
+		}
+	}
+	return Reply(line)
 }

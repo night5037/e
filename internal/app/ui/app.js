@@ -1,0 +1,135 @@
+'use strict';
+const el = id => document.getElementById(id);
+let current, busy = false, ended = false, generation = 0;
+function message(who, text, cls = '') {
+  const log = el('transcript'), item = document.createElement('div'), tag = document.createElement('strong');
+  tag.textContent = who;
+  tag.className = cls;
+  item.append(tag, document.createTextNode(text));
+  log.append(item);
+  if (log.children.length > 60) log.firstElementChild.remove();
+  log.scrollTop = log.scrollHeight;
+}
+function reset() {
+  el('transcript').replaceChildren();
+  message('RageGPT','Try ~ping to check the preview or ~help remind to see a planned command.','bot');
+}
+function library() {
+  if (!current) return;
+  const filter = el('filter').value.trim().toLowerCase(), list = el('catalog');
+  list.replaceChildren();
+  for (const entry of current.Commands) {
+    const [usage, description] = entry.split(' — ');
+    const name = usage.split(' ')[0];
+    const alias = usage.match(/\((~\w+)\)/)?.[1] || '';
+    if (!name.includes(filter) && !alias.includes(filter)) continue;
+    const key = name === '~commands' ? 'help' : name === '~ping' ? 'ping' : '';
+    const row = document.createElement('div'), body = document.createElement('div');
+    const label = document.createElement('b'), note = document.createElement('p'), status = document.createElement('span');
+    row.className = 'item';
+    label.textContent = usage;
+    note.textContent = description;
+    status.textContent = !key ? 'Planned' : !current.Settings[key] ? 'Off' : current.Settings.paused ? 'Paused' : 'Enabled';
+    if (status.textContent === 'Enabled') status.className = 'enabled';
+    body.append(label,note);
+    row.append(body,status);
+    list.append(row);
+  }
+  el('count').textContent = list.children.length + ' / ' + current.Commands.length;
+  if (!list.children.length) list.textContent = 'No matching commands.';
+}
+function lock() {
+  document.querySelectorAll('button:not(.link), #line').forEach(b => {
+    const test = b.closest('#test');
+    b.disabled = ended || busy || (!current && b.id !== 'quit' && !b.closest('dialog')) ||
+      Boolean(test && current?.Settings.paused);
+  });
+}
+function clock() {
+  if (!current || ended) return;
+  const n = Math.max(0,Math.floor(Date.now()/1000)-current.Started);
+  el('uptime').textContent = Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'m '+(n%60)+'s';
+}
+function error(text) {
+  el('error').hidden = !text;
+  el('error').textContent = text;
+}
+async function refresh() {
+  const id = ++generation;
+  const response = await fetch('/state');
+  if (!response.ok) throw Error();
+  const state = await response.json();
+  if (id !== generation || ended) return;
+  current = state;
+  el('version').textContent = 'v'+state.Version;
+  el('channel').textContent = state.Channel;
+  el('state').textContent = state.Settings.paused ? 'Paused' : 'Running locally';
+  el('state').classList.toggle('paused',state.Settings.paused);
+  el('pause').textContent = state.Settings.paused ? 'Resume preview' : 'Pause preview';
+  for (const k of ['ping','help']) el(k).setAttribute('aria-checked',String(state.Settings[k]));
+  clock(); library(); lock();
+}
+function disconnected() {
+  current = null;
+  el('state').textContent = 'Disconnected';
+  el('state').classList.add('paused');
+  el('uptime').textContent = '—';
+  el('catalog').replaceChildren();
+  el('count').textContent = '';
+  error('Preview unavailable. Reopen RageGPT and reload this page.');
+  lock();
+}
+async function post(path, body = '') {
+  if (busy || ended) return;
+  busy = true; generation++; lock(); error('');
+  try {
+    const r = await fetch(path,{method:'POST',headers:{'X-RageGPT':'preview'},body});
+    if (!r.ok) {
+      error(path.startsWith('/settings/') ? 'Could not save settings. Check write access to your configuration folder.' : 'Request failed. Please retry.');
+      return;
+    }
+    if (path === '/quit') {
+      ended = true;
+      document.querySelector('main').replaceChildren();
+      const done = document.createElement('h1');
+      done.textContent = 'RageGPT stopped';
+      document.querySelector('main').append(done,'You can close this tab.');
+      return;
+    }
+    if (path === '/try') {
+      const answer = await r.text();
+      message('You',body);
+      if (answer) message('RageGPT',answer,'bot');
+      else message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
+    } else {
+      el('saved').textContent = 'Changes saved on this device.';
+    }
+    await refresh();
+  } catch { disconnected(); }
+  finally { busy = false; lock(); }
+}
+for (const key of ['ping','help','paused']) {
+  el(key === 'paused' ? 'pause' : key).onclick = () => {
+    if (current) post('/settings/'+key+'/'+(current.Settings[key]?'off':'on'));
+  };
+}
+el('test').onsubmit = async event => {
+  event.preventDefault();
+  const value = el('line').value;
+  if (!value.trim() || busy) return;
+  el('line').value='';
+  await post('/try',value);
+  el('line').focus();
+};
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
+  el('line').value=b.textContent; el('test').requestSubmit();
+});
+el('filter').oninput=library;
+el('clear').onclick=reset;
+el('quit').onclick=()=>el('confirm').showModal();
+el('cancel').onclick=()=>el('confirm').close();
+el('stop').onclick=()=>{el('confirm').close();post('/quit');};
+reset();lock();
+refresh().catch(disconnected);
+setInterval(clock,1000);
+setInterval(()=>{if(current && !busy && !ended && !document.hidden) refresh().catch(disconnected);},5000);

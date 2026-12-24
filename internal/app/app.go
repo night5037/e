@@ -1,0 +1,193 @@
+// Package app owns the lifecycle of the offline preview. The HTTP listener
+// is loopback-only. No Twitch transport exists in this build.
+package app
+
+import (
+	"context"
+	"embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/night5037/e/internal/config"
+	"github.com/night5037/e/internal/preview"
+)
+
+//go:embed ui/*
+var assets embed.FS
+
+const Version = "0.0.2"
+const marker = "ragegpt-local-preview/" + Version
+
+var ErrBusy = errors.New("dashboard port is in use")
+
+type application struct {
+	mu       sync.Mutex
+	path     string
+	settings config.Config
+	started  time.Time
+	stop     context.CancelFunc
+}
+
+type state struct {
+	Version  string
+	Channel  string
+	ID       string
+	Settings config.Config
+	Started  int64
+	Commands []string
+}
+
+func (a *application) snapshot() state {
+	return state{Version, preview.Channel, preview.BroadcasterID, a.settings, a.started.Unix(), preview.Catalog()}
+}
+
+func (a *application) handler(host string) http.Handler {
+	mux := http.NewServeMux()
+	for _, asset := range []struct{ route, file, typ string }{
+		{"/{$}", "index.html", "text/html; charset=utf-8"},
+		{"/app.js", "app.js", "text/javascript; charset=utf-8"},
+		{"/style.css", "style.css", "text/css; charset=utf-8"},
+	} {
+		mux.HandleFunc("GET "+asset.route, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", asset.typ)
+			data, err := assets.ReadFile("ui/" + asset.file)
+			if err != nil {
+				http.Error(w, "Preview asset missing", 500)
+				return
+			}
+			w.Write(data)
+		})
+	}
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, marker) })
+	mux.HandleFunc("GET /state", func(w http.ResponseWriter, r *http.Request) {
+		a.mu.Lock()
+		s := a.snapshot()
+		a.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(s)
+	})
+	mux.HandleFunc("POST /settings/{feature}/{value}", func(w http.ResponseWriter, r *http.Request) {
+		v := r.PathValue("value")
+		if v != "on" && v != "off" {
+			http.Error(w, "Invalid switch", 400)
+			return
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		next := a.settings
+		switch r.PathValue("feature") {
+		case "ping":
+			next.Ping = v == "on"
+		case "help":
+			next.Help = v == "on"
+		case "paused":
+			next.Paused = v == "on"
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		if err := config.Save(a.path, next); err != nil {
+			http.Error(w, "Unable to save. Previous settings kept.", 500)
+			return
+		}
+		a.settings = next
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /try", func(w http.ResponseWriter, r *http.Request) {
+		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2048))
+		if err != nil {
+			http.Error(w, "Invalid or oversized input", 413)
+			return
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		if a.settings.Paused {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		reply := preview.EnabledReply(string(b), a.settings.Ping, a.settings.Help)
+		if reply == "" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		io.WriteString(w, reply)
+	})
+	mux.HandleFunc("POST /quit", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+		a.stop()
+	})
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
+		if r.Host != host || (r.Method == "POST" && (r.Header.Get("Origin") != "http://"+host || r.Header.Get("X-RageGPT") != "preview")) {
+			http.Error(w, "Local preview only", 403)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
+
+// existing only checks the loopback address and never follows redirects.
+func existing(url string) bool {
+	c := http.Client{Transport: &http.Transport{DisableKeepAlives: true}, Timeout: time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := c.Get(url + "health")
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 128))
+	return err == nil && resp.StatusCode == 200 && string(b) == marker
+}
+
+// Run blocks until cancellation, an explicit Quit, or a server error.
+// A second launch at the same port simply reopens the running dashboard.
+func Run(ctx context.Context, path string, open func(string) error) error {
+	cfg, err := config.Load(path)
+	if err != nil {
+		return fmt.Errorf("check settings at %s: %w", path, err)
+	}
+	addr := "127.0.0.1:" + strconv.Itoa(cfg.Port)
+	ln, err := net.Listen("tcp4", addr)
+	if err != nil {
+		url := "http://" + addr + "/"
+		if cfg.Port != 0 && existing(url) {
+			return open(url)
+		}
+		return fmt.Errorf("%w or unavailable at %s", ErrBusy, addr)
+	}
+	defer ln.Close()
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	host := ln.Addr().String()
+	a := &application{path: path, settings: cfg, started: time.Now(), stop: cancel}
+	server := &http.Server{Handler: a.handler(host), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 8192}
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(ln) }()
+	launchErr := open("http://" + host + "/")
+	if launchErr == nil {
+		select {
+		case err := <-done:
+			return err
+		case <-ctx.Done():
+		}
+	}
+	drain, stop := context.WithTimeout(context.Background(), 3*time.Second)
+	defer stop()
+	if err := server.Shutdown(drain); err != nil {
+		server.Close()
+		return err
+	}
+	if err := <-done; !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return launchErr
+}
