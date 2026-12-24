@@ -1,8 +1,16 @@
 # RageGPT
 
-**A community Twitch bot for [YourRAGE Gaming](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
+**A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in the research and design phase. There is no installable release yet. The examples below describe the proposed first version.
+RageGPT is an independent fan project in early development. The first build runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
+
+## Try the offline preview
+
+With Go 1.27 or later, run `go run ./cmd/ragebot` from this repository. Type `~help remind` to inspect a planned command or `exit` to quit. No credentials are needed.
+
+[Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
+
+The conversation and command table below describe the planned first release.
 
 | Twitch account | Channel | Prefix | Chat role |
 | --- | --- | --- | --- |
@@ -50,8 +58,9 @@ Before sending a reply, the bot should check the channel identity, live state, u
 
 - [x] Compare existing community bots and command conventions.
 - [x] Test selected public API reads and document authentication gaps.
-- [ ] Research YRG history, terminology and offline chat conventions.
-- [ ] Specify commands, aliases, cooldowns and failure cases.
+- [x] Complete an initial review of YRG history and offline chat conventions.
+- [x] Draft 256 commands with 52 aliases, cooldowns and failure cases.
+- [x] Set up the Go module, offline checks and CI workflow.
 - [ ] Finalize hosting, storage and authentication.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.
 

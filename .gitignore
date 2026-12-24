@@ -1,0 +1,33 @@
+# Local credentials and runtime state
+.env
+.env.*
+*.env
+secrets/
+credentials/
+credentials*.json
+*token*.json
+*.pem
+*.key
+*.p12
+*.pfx
+config.local.*
+data/
+logs/
+backups/
+*.log
+*.db
+*.db-*
+*.sqlite*
+*.dump
+*.sql.gz
+
+# Build and editor outputs
+/bin/
+/dist/
+/ragebot
+*.exe
+*.test
+*.out
+.vscode/
+.idea/
+.DS_Store
