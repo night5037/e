@@ -25,7 +25,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.7"
+const Version = "0.0.8"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
@@ -333,6 +333,9 @@ func serveListener(ctx context.Context, path string, cfg config.Config, open fun
 		return errors.New("cannot load channel.local.json")
 	}
 	if backups {
+		if err := a.releaseCheckpoint(); err != nil {
+			return err
+		}
 		stopBackups := a.startBackups(ctx)
 		defer stopBackups()
 		go a.watch(ctx)

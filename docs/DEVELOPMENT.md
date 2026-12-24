@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.7.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.8.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -178,7 +178,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.7 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.8 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -224,3 +224,21 @@ The container accepts a numeric PORT from 1024 through 65535, defaulting to 3798
 While running, the container checks once per minute and logs status at startup, on changes in counts or state, and hourly. Inspect the service logs for Service=, Twitch= and Paused=. Backup error means that the last snapshot check failed. Check available storage and volume permissions. Monitoring does not wake a sleeping service or send external alerts.
 
 Scheduled counts future timers. Due includes all timers past their due time still awaiting pickup. Overdue is the subset delayed at least 60 seconds. Unconfirmed counts notices issued to a browser without a receipt. SlowReceipts counts those waiting at least 60 seconds after issue. Older batches without a timestamp are included only in Unconfirmed. Check whether the correct profile is selected in a visible tab and whether delivery is paused. Monitoring never claims or resends a notice. Logs and diagnostics contain aggregate counts, without notes, usernames or receipts.
+
+## Release checks
+
+Use a successful build and record its commit, version and last known working commit. Windows archives include RELEASE.txt in SHA256SUMS. Install side by side and quit the old app first. See section E in STEP_BY_STEP.txt.
+
+### Container updates
+
+For v0.0.8 the rollback target is v0.0.7 at `0d2e6ed36fe94398b704dce1c327d577d4935b2e`. Both read channel format 1. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
+
+On Compose, save the previous image and stop the old writer. Build the candidate with `docker compose build`. Run `docker compose run --rm --no-deps ragegpt check` for an initialized volume. The check reads the mount marker, settings and channel without starting a server. On failure keep the old build. For a new installation use normal startup. On success run `docker compose up -d --no-build` and verify /ready and the dashboard version.
+
+On Railway pin the tested commit. Check deployment status, the release checkpoint log and /ready. If needed, pin the previous tested commit and verify readiness again. Rollback is operator initiated. Do not downgrade an incompatible schema or launch two writers. No automatic database reversal runs.
+
+Before serving, v0.0.8 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.8`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
+
+### PostgreSQL
+
+The offline service uses files. For a PostgreSQL release, set RAGEGPT_DATABASE_URL privately and run `go run ./cmd/ragedb check` from the candidate revision before switching. This read-only command compares migration history against embedded filenames, order and checksums. It exits nonzero for missing, pending, changed or newer records and connection failures. It does not inspect every database object. Stop on any failure. Review pending SQL and verify a separate database backup before explicitly migrating. Run check again after migration. A rollback candidate must also pass the exact history check. Otherwise keep the compatible binary and plan a forward repair.

@@ -20,6 +20,16 @@ build_gui() {
 build_gui "RageGPT-$version.exe" ragebot
 build_gui RageGPT-SignIn.exe ragesignin
 cp STEP_BY_STEP.txt COMMANDS.txt "$out/"
+{
+  echo "RageGPT $version | Windows x64"
+  echo "Source revision ${GITHUB_SHA:-local}"
+  echo "Extract each version into a separate folder. Quit before switching versions."
+  echo "Keep the previous folder and a separate copy of your settings and channel files."
+  echo "See STEP_BY_STEP.txt for rollback instructions."
+  echo
+  echo "Embedded project migration checksums (PostgreSQL development tools only)"
+  sha256sum internal/storage/migrations/*.sql
+} > "$out/RELEASE.txt"
 (
   cd "$out"
   sha256sum ./*.exe ./*.txt > SHA256SUMS

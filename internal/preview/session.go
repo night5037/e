@@ -17,6 +17,8 @@ import (
 	"github.com/night5037/e/internal/config"
 )
 
+const ChannelVersion = 1
+
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Only pending timers, their delivery receipts and preferences survive restart.
 type Session struct {
@@ -38,7 +40,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{path: path, data: channelData{Version: 1}}
+	s := &Session{path: path, data: channelData{Version: ChannelVersion}}
 	if path == "" {
 		return s, nil
 	}
@@ -53,7 +55,7 @@ func OpenSession(path string) (*Session, error) {
 	s.data = channelData{}
 	const limit = 4 << 20
 	raw, err := io.ReadAll(io.LimitReader(f, limit+1))
-	if err != nil || len(raw) > limit || json.Unmarshal(raw, &s.data) != nil || s.data.Version != 1 {
+	if err != nil || len(raw) > limit || json.Unmarshal(raw, &s.data) != nil || s.data.Version != ChannelVersion {
 		return nil, errors.New("invalid local test channel")
 	}
 	return s, nil

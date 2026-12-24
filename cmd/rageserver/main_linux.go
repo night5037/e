@@ -33,6 +33,12 @@ func acquire(dir string) (*os.File, error) {
 }
 
 func run() error {
+	if len(os.Args) == 2 && os.Args[1] == "check" {
+		return app.CheckRelease(dataDir)
+	}
+	if len(os.Args) != 1 {
+		return errors.New("usage: rageserver [check]")
+	}
 	lock, err := acquire(dataDir)
 	if err != nil {
 		return err

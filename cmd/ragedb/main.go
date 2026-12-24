@@ -27,8 +27,8 @@ func main() {
 type migration func(context.Context, string) error
 
 func run(parent context.Context, args []string, getenv func(string) string, out, errOut io.Writer, apply migration) int {
-	if len(args) != 1 || args[0] != "migrate" {
-		fmt.Fprintln(errOut, "Usage: ragedb migrate")
+	if len(args) != 1 || (args[0] != "migrate" && args[0] != "check") {
+		fmt.Fprintln(errOut, "Usage: ragedb check | migrate")
 		return 2
 	}
 	raw := strings.TrimSpace(getenv("RAGEGPT_DATABASE_URL"))
@@ -47,6 +47,19 @@ func run(parent context.Context, args []string, getenv func(string) string, out,
 	if ctx.Err() != nil {
 		fmt.Fprintln(errOut, "Migration canceled before startup.")
 		return 1
+	}
+	if args[0] == "check" {
+		pool, err := pgxpool.New(ctx, raw)
+		if err == nil {
+			defer pool.Close()
+			err = storage.CheckMigrations(ctx, pool)
+		}
+		if err != nil {
+			fmt.Fprintln(errOut, "Migration check failed. Stop the release and verify connectivity and schema history.")
+			return 1
+		}
+		fmt.Fprintln(out, "Migration history matches this build.")
+		return 0
 	}
 	if err := apply(ctx, raw); err != nil {
 		// Driver and server messages may contain credentials or statement text.

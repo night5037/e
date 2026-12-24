@@ -60,26 +60,7 @@ const channelName = "channel.local.json"
 // earlier recovery point in the same period, including after a restart.
 func (a *application) rotate(root, prefix string, start time.Time, days, keep int) error {
 	name := prefix + start.Format(time.DateOnly)
-	dest := filepath.Join(root, name)
-	if _, err := os.Lstat(dest); os.IsNotExist(err) {
-		tmp, err := os.MkdirTemp(root, ".writing-")
-		if err != nil {
-			return err
-		}
-		defer os.RemoveAll(tmp)
-		if err = a.writePair(tmp); err != nil {
-			return err
-		}
-		if err = checkPair(tmp); err != nil {
-			return err
-		}
-		if err = os.Rename(tmp, dest); err != nil {
-			return err
-		}
-		fmt.Println("Backup saved and verified:", name)
-	} else if err != nil {
-		return err
-	} else if err = checkPair(dest); err != nil {
+	if err := a.ensureSnapshot(root, name); err != nil {
 		return err
 	}
 	entries, err := os.ReadDir(root)
@@ -135,4 +116,33 @@ func checkPair(dir string) error {
 	}
 	_, err = preview.OpenSession(filepath.Join(dir, channelName))
 	return err
+}
+
+func (a *application) ensureSnapshot(root, name string) error {
+	dest := filepath.Join(root, name)
+	if info, err := os.Lstat(dest); os.IsNotExist(err) {
+		tmp, err := os.MkdirTemp(root, ".writing-")
+		if err != nil {
+			return err
+		}
+		defer os.RemoveAll(tmp)
+		if err = a.writePair(tmp); err != nil {
+			return err
+		}
+		if err = checkPair(tmp); err != nil {
+			return err
+		}
+		if err = os.Rename(tmp, dest); err != nil {
+			return err
+		}
+		fmt.Println("Backup saved and verified:", name)
+	} else if err != nil {
+		return err
+	} else if !info.IsDir() {
+		return errors.New("invalid snapshot directory")
+	} else if err = checkPair(dest); err != nil {
+		return err
+	}
+
+	return nil
 }
