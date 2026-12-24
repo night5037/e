@@ -23,33 +23,38 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.4"
+const Version = "0.0.5"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
 var ErrBusy = errors.New("dashboard port is in use")
 
 type application struct {
-	mu       sync.Mutex
-	path     string
-	settings config.Config
-	started  time.Time
-	stop     context.CancelFunc
+	mu             sync.Mutex
+	path           string
+	settings       config.Config
+	started        time.Time
+	stop           context.CancelFunc
+	stopping       bool
+	tests, replies uint64
 }
 
 type state struct {
-	Version   string
-	Channel   string
-	ID        string
-	Settings  config.Config
-	Started   int64
-	Commands  []string
-	Directory []string
-	Recovery  bool
+	Version        string
+	Channel        string
+	ID             string
+	Settings       config.Config
+	Started        int64
+	Commands       []string
+	Directory      []string
+	Recovery       bool
+	Tests, Replies uint64
 }
 
 func (a *application) snapshot() state {
-	return state{Version, preview.Channel, preview.BroadcasterID, a.settings, a.started.Unix(), preview.Catalog(), preview.Directory(), a.path == ""}
+	return state{Version: Version, Channel: preview.Channel, ID: preview.BroadcasterID,
+		Settings: a.settings, Started: a.started.Unix(), Commands: preview.Catalog(), Directory: preview.Directory(),
+		Recovery: a.path == "", Tests: a.tests, Replies: a.replies}
 }
 
 func (a *application) handler(host string) http.Handler {
@@ -91,6 +96,10 @@ func (a *application) handler(host string) http.Handler {
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
+		if a.stopping {
+			http.Error(w, "Stopping", 503)
+			return
+		}
 		next := a.settings
 		switch r.PathValue("feature") {
 		case "ping":
@@ -123,11 +132,16 @@ func (a *application) handler(host string) http.Handler {
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
+		if a.stopping {
+			http.Error(w, "Stopping", 503)
+			return
+		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		if a.settings.Paused {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
+		a.tests++
 		reply, diagnostic := preview.Try(r.Context(), string(b), a.settings.Ping, a.settings.Help)
 		if diagnostic != "" {
 			w.Header().Set("X-RageGPT-Preview", diagnostic)
@@ -136,12 +150,37 @@ func (a *application) handler(host string) http.Handler {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
+		a.replies++
 		io.WriteString(w, reply)
 	})
-	mux.HandleFunc("POST /quit", func(w http.ResponseWriter, r *http.Request) {
+	// Serialize shutdown with changes and tests so a queued resume cannot undo a stop.
+	shutdown := func(w http.ResponseWriter, r *http.Request) {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if a.stopping {
+			http.Error(w, "Stopping", 503)
+			return
+		}
+		a.stopping = true
+		if r.URL.Path == "/emergency" {
+			a.settings.Paused = true
+			result := "temporary"
+			if a.path != "" {
+				if err := config.Save(a.path, a.settings); err != nil {
+					diagnostics.Record(diagnostics.SaveFailed)
+					result = "failed"
+				} else {
+					diagnostics.Record(diagnostics.Saved)
+					result = "saved"
+				}
+			}
+			w.Header().Set("X-RageGPT-Pause", result)
+		}
 		w.WriteHeader(http.StatusNoContent)
 		a.stop()
-	})
+	}
+	mux.HandleFunc("POST /quit", shutdown)
+	mux.HandleFunc("POST /emergency", shutdown)
 	return diagnostics.Protect(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")

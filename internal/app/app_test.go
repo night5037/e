@@ -182,3 +182,53 @@ func TestRecoveryProtectsOriginalAndReport(t *testing.T) {
 		t.Fatal("original settings changed")
 	}
 }
+
+func TestOwnerControls(t *testing.T) {
+	const host = "127.0.0.1:37989"
+	const origin = "http://" + host
+	for _, mode := range []string{"saved", "temporary", "failed"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, "settings.json")
+			if mode == "temporary" {
+				path = ""
+			}
+			if mode == "failed" {
+				path = dir
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			a := application{settings: config.Default(), path: path, stop: cancel}
+			h := a.handler(host)
+			post := func(route, body, source string, code int) http.Header {
+				t.Helper()
+				r := httptest.NewRequest("POST", origin+route, strings.NewReader(body))
+				r.Header.Set("Origin", source)
+				r.Header.Set("X-RageGPT", "preview")
+				w := httptest.NewRecorder()
+				h.ServeHTTP(w, r)
+				if w.Code != code {
+					t.Fatalf("%s got %d want %d", route, w.Code, code)
+				}
+				return w.Header()
+			}
+			post("/emergency", "", "https://example.org", 403)
+			post("/try", "~ping", origin, 200)
+			post("/try", "~remindme 20m stretch", origin, 204)
+			if s := a.snapshot(); s.Tests != 2 || s.Replies != 1 {
+				t.Fatal("session totals")
+			}
+			if got := post("/emergency", "", origin, 204).Get("X-RageGPT-Pause"); got != mode || ctx.Err() == nil {
+				t.Fatalf("stop result %q", got)
+			}
+			post("/settings/paused/off", "", origin, 503)
+			post("/try", "~ping", origin, 503)
+			if mode == "saved" {
+				cfg, err := config.Load(path)
+				if err != nil || !cfg.Paused || !cfg.Ping {
+					t.Fatal("restart must be paused with settings preserved")
+				}
+			}
+		})
+	}
+}

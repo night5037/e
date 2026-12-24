@@ -19,17 +19,19 @@ function library() {
   if (!current) return;
   const filter = el('filter').value.trim().toLowerCase(), list = el('catalog');
   const full = current.Directory?.length ? current.Directory : current.Commands;
+  const scope = el('scope').value;
   const toggle = el('toggleDirectory');
-  toggle.hidden = full.length <= current.Commands.length;
+  toggle.hidden = (!!scope && !filter) || full.length <= current.Commands.length;
   toggle.textContent = filter ? 'Clear search' : showAll ? 'Show starters' : 'Show all';
   const rows = document.createDocumentFragment();
-  for (const entry of (filter || showAll ? full : current.Commands)) {
+  for (const entry of (filter || scope || showAll ? full : current.Commands)) {
     const split = entry.indexOf(' — ');
     const usage = entry.slice(0,split), description = entry.slice(split + 3);
     const name = usage.split(' ')[0];
     const aliases = usage.match(/\((~[^)]*)\)$/)?.[1].split(/,\s*/) || [];
     if (filter && ![name,...aliases].some(token => token.toLowerCase().includes(filter))) continue;
     const key = name === '~commands' ? 'help' : name === '~ping' ? 'ping' : '';
+    if (scope && scope !== (key ? 'ready' : 'planned')) continue;
     const row = document.createElement('div'), body = document.createElement('div');
     const label = document.createElement('b'), note = document.createElement('p'), status = document.createElement('span');
     row.className = 'item';
@@ -48,6 +50,7 @@ function library() {
 }
 function lock() {
   document.querySelectorAll('button:not(.link), #line').forEach(b => {
+    if (b.id === 'emergency') { b.disabled = ended || stopping; return; }
     const test = b.closest('#test');
     b.disabled = ended || busy || (!current && b.id !== 'quit' && !b.closest('dialog')) ||
       Boolean(test && current?.Settings.paused);
@@ -93,6 +96,9 @@ async function refresh() {
     el('saved').textContent = state.Recovery ? 'Changes apply only until you quit.' : 'Settings save on this device.';
   }
   current = state;
+  el('enabled').textContent = [state.Settings.ping,state.Settings.help].filter(Boolean).length+' / 2';
+  el('totals').textContent = state.Tests+' / '+state.Replies;
+  el('stopInfo').textContent = state.Recovery ? 'Stops immediately. Recovery settings are temporary.' : 'Stops immediately and saves a paused restart.';
   el('version').textContent = 'v'+state.Version;
   el('channel').textContent = state.Channel;
   el('state').textContent = state.Settings.paused ? 'Paused' : 'Running locally';
@@ -106,7 +112,7 @@ function disconnected(status) {
   current = null;
   el('state').textContent = 'Disconnected';
   el('state').classList.add('paused');
-  el('uptime').textContent = '—';
+  for (const id of ['uptime','enabled','totals']) el(id).textContent = '—';
   el('catalog').replaceChildren();
   el('toggleDirectory').hidden = true;
   el('count').textContent = '';
@@ -115,12 +121,17 @@ function disconnected(status) {
     : 'Connection lost. Retrying automatically while this tab is visible.');
   lock();
 }
+let stopping = false;
 async function post(path, body = '') {
-  if (busy || ended) return;
+  const emergency = path === '/emergency';
+  if (ended || stopping || (busy && !emergency)) return;
+  stopping = emergency;
   clearTimeout(pollTimer);
   busy = true; generation++; lock(); error('');
   try {
     const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview'},body});
+    if (stopping && !emergency) return;
+    if (emergency && !r.ok) throw Error();
     if (!r.ok) {
       if (path.startsWith('/settings/') && current?.Recovery) {
         error('Could not apply the temporary setting. Please try again.');
@@ -132,18 +143,23 @@ async function post(path, body = '') {
       } else error('Request failed. Please retry.');
       return;
     }
-    if (path === '/quit') {
+    if (path === '/quit' || emergency) {
       ended = true;
       clearInterval(clockTimer);
       clearTimeout(pollTimer);
       document.querySelector('main').replaceChildren();
       const done = document.createElement('h1');
       done.textContent = 'RageGPT stopped';
-      document.querySelector('main').append(done,'You can close this tab.');
+      const pause = r.headers.get('X-RageGPT-Pause');
+      const detail = pause === 'saved' ? 'The preview will start paused next time.' :
+        pause === 'temporary' ? 'Temporary recovery settings were discarded.' :
+        emergency ? 'Could not save the pause. Check settings before testing again.' : 'You can close this tab.';
+      document.querySelector('main').append(done,detail);
       return;
     }
     if (path === '/try') {
       const answer = await r.text();
+      if (stopping) return;
       const diagnostic = r.headers.get('X-RageGPT-Preview')?.trim();
       message('You',body);
       if (answer) message('RageGPT',answer,'bot');
@@ -154,13 +170,15 @@ async function post(path, body = '') {
     }
     await refresh();
   } catch {
-    if (!ended) {
+    if (!ended && (!stopping || emergency)) {
       if (path.startsWith('/settings/')) el('saved').textContent = 'Change unconfirmed. Check the switches after reconnecting.';
       if (path === '/try') message('Preview','No confirmation received. The command will not be resent.','note');
       disconnected();
+      if (emergency) error('Stop unconfirmed. Check whether RageGPT is still running before restarting.');
     }
   } finally {
-    busy = false; lock(); scheduleRefresh();
+    if (emergency) stopping = false;
+    if (!stopping) { busy = false; lock(); scheduleRefresh(); }
   }
 }
 for (const key of ['ping','help','paused']) {
@@ -179,6 +197,8 @@ el('test').onsubmit = async event => {
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
   el('line').value=b.textContent; el('test').requestSubmit();
 });
+el('scope').onchange=library;
+el('emergency').onclick=()=>post('/emergency');
 el('filter').oninput=library;
 el('toggleDirectory').onclick=()=>{
   const search = el('filter');

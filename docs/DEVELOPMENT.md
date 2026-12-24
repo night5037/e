@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.4.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.5.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -178,7 +178,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.4 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.5 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -192,3 +192,9 @@ The recorder accepts only predefined codes. It has no field for tokens, chat mes
 | App fully stopped | Reopen the app. Process supervision is planned for Step 020. The failure handlers only cover recoverable errors and panics at specific request, worker and connection boundaries. |
 
 Tests use fake time, synthetic credentials, local sockets and disposable PostgreSQL data. Run `go test -race ./...` with the integration test URL configured as above. No public chat sender is active.
+
+## Step 15 — Local owner dashboard
+
+The desktop preview trusts local users on the same computer. Keep it on loopback. There is no Twitch authorization check for dashboard access. The browser checks local state every five seconds while visible. Twitch remains offline by design. Tests count unpaused preview submissions, including syntax checks. Replies count nonempty handler responses. Both reset on process exit.
+
+POST /emergency uses the existing local origin and header checks. The shutdown flag blocks pending settings changes and tests under the same mutex. The response header X-RageGPT-Pause reports saved, temporary (recovery mode) or failed. Shutdown proceeds in all three cases. Ordinary Quit preserves the existing pause setting.

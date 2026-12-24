@@ -2,13 +2,15 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.4 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.5 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
 
 ## Try the offline preview
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
 Try `~ping` or `~help remind`. The directory opens with 12 starters. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 20m stretch` to see how the parser resolves an alias and counts arguments. The preview creates no timer.
+
+The local owner dashboard shows preview status, uptime and session totals. Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
 Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Test messages stay in the tab.
 

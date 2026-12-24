@@ -1,13 +1,13 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 2, Step 014 tested offline. Step 015 is next.
+Phase 2, Step 015 tested offline. Step 016 is next.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
 A. Try commands on Windows
 --------------------------
-1. Open RageGPT-v0.0.4.exe from your saved files. If an older preview is
+1. Open RageGPT-v0.0.5.exe from your saved files. If an older preview is
    running, use Quit app in that dashboard first. Builds are separate from
    this source repository. Section D explains how to build them.
 2. Your default browser opens the local dashboard. Type ~ping and press
@@ -19,12 +19,16 @@ A. Try commands on Windows
    is created. Try ~cancel abc to see the correct syntax.
 6. Switch off Command help and try both ~commands and ~help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
-7. For troubleshooting, choose Download diagnostics before quitting.
+7. Select Implemented to see the two working handlers. Tests and replies
+   count local activity across tabs until the app exits. Twitch stays offline.
+8. For troubleshooting, choose Download diagnostics before quitting.
+   Emergency stop exits immediately and attempts to save a paused restart.
+   Check the confirmation, then reopen and choose Resume preview when ready.
    The report covers the current preview session. If the dashboard starts
    in recovery mode, settings changes last only until you quit. Rename
    config.local.json under %APPDATA%\RageGPT while the app is closed, then
    reopen it. Leave your sign-in files alone.
-8. Use Quit app to stop the preview. Closing the tab leaves it running.
+9. Use Quit app to stop the preview. Closing the tab leaves it running.
 
 B. Authorize the bot when you are back at your PC
 --------------------------------------------------
@@ -61,7 +65,7 @@ C. Project progress
          Only ~ping and ~commands (also ~help) have preview reply handlers.
 013      Permissions, blocks, cooldowns and reply queue tested offline.
 014      Local diagnostics and failure recovery tested offline.
-015      Next step is owner controls and status.
+015      Local owner dashboard, session counters and emergency stop tested.
 016      Controlled test of the first 12 commands before public rollout.
 017+     Hosting and later features. No 24/7 deployment has been started.
 
@@ -73,7 +77,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.4.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.5.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 

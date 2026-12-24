@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RageGPT · Local preview</title>
+<title>RageGPT · Owner dashboard</title>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
@@ -15,9 +15,15 @@
 </div></header>
 <main class="wrap">
 <div class="intro"><div><div class="eyebrow">YRG &nbsp;/&nbsp; LOCAL PREVIEW</div>
-<h1>Bot dashboard</h1>
-<p>Offline preview · Try ~ping, ~commands or ~help. The other 254 commands only check syntax.</p></div>
-<div class="controls"><span id="state" role="status">Starting</span><button id="pause" disabled>Pause preview</button></div></div>
+<h1>Owner dashboard</h1>
+<p>Test commands locally. Nothing is sent to Twitch.</p></div>
+<div class="controls"><button id="pause" disabled>Pause preview</button><button id="emergency" aria-describedby="stopInfo"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/></svg>Emergency stop</button><p id="stopInfo">Stops immediately and saves a paused restart.</p></div></div>
+<dl class="metrics" aria-label="Session status">
+<div><dt>Local preview</dt><dd id="state" role="status">Starting</dd></div>
+<div><dt>Twitch chat</dt><dd>Offline</dd></div>
+<div><dt>Handlers enabled</dt><dd id="enabled">—</dd></div>
+<div><dt>Tests / Replies</dt><dd id="totals">—</dd></div>
+</dl>
 <div id="recovery" role="status" hidden><strong>Settings could not load.</strong> The preview started paused. Changes are temporary and the original file remains untouched. On Windows, quit RageGPT, rename <code>config.local.json</code> in <code>%APPDATA%\RageGPT</code>, then reopen the app.</div>
 <div role="alert" id="error" hidden></div>
 <div class="grid">
@@ -30,12 +36,12 @@
 <button id="send" class="primary">Run <span aria-hidden="true">↵</span></button></div>
 </form>
 </section>
-<section><div class="title"><h2>Preview settings</h2></div>
+<section><div class="title"><h2>Command controls</h2></div>
 <div class="setting"><div><strong>Ping</strong><p>Respond to ~ping</p></div><button class="switch" role="switch" aria-label="Ping" aria-checked="false" id="ping"></button></div>
 <div class="setting"><div><strong>Command help</strong><p>Respond to ~help and ~commands</p></div><button class="switch" role="switch" aria-label="Command help" aria-checked="false" id="help"></button></div>
 <dl><div><dt>Target channel</dt><dd id="channel">—</dd></div><div><dt>Local uptime</dt><dd id="uptime">—</dd></div><div><dt>Prefix</dt><dd>~</dd></div></dl>
 <p id="saved" role="status">Checking settings…</p></section></div>
-<section class="directory"><div class="title"><h2>Commands <small id="count" role="status"></small></h2><button type="button" class="link" id="toggleDirectory" aria-controls="catalog" hidden>Show all</button><input type="search" id="filter" placeholder="Command or alias" aria-label="Search all commands and aliases" aria-controls="catalog"></div>
+<section class="directory"><div class="title"><h2>Commands <small id="count" role="status"></small></h2><button type="button" class="link" id="toggleDirectory" aria-controls="catalog" hidden>Show all</button><select id="scope" aria-label="Filter by implementation" aria-controls="catalog"><option value="">All statuses</option><option value="ready">Implemented</option><option value="planned">Planned</option></select><input type="search" id="filter" placeholder="Command or alias" aria-label="Search all commands and aliases" aria-controls="catalog"></div>
 <div id="catalog"></div></section>
 <footer>Closing this tab leaves RageGPT running. Choose Quit app to stop it. <a href="/diagnostics" download>Download diagnostics</a></footer>
 </main>

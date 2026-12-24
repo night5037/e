@@ -70,3 +70,23 @@ dialog .controls{justify-content:flex-end}
 footer a{color:inherit;display:inline-block;margin-left:4px;text-underline-offset:3px}
 footer a:hover{color:#fff}
 #recovery{padding:12px;background:#37251c;color:#ffd392;border-radius:9px;margin-bottom:15px;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.intro .controls{display:grid;grid-template-columns:auto auto;gap:7px 10px}
+#stopInfo{grid-column:1/-1;text-align:right;font-size:12px}
+#emergency{color:#ff8793;background:#35161f;border-color:#8e3142}
+#emergency:hover{background:#561e2b;color:white}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:0;margin-bottom:20px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(100deg,#1c1c23,#141419)}
+.metrics div{display:block;padding:16px 24px}
+.metrics div+div{border-left:1px solid var(--border)}
+.metrics dt{font-size:13px;margin-bottom:5px}
+.metrics dd,.metrics #state{font:600 18px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#scope{font:inherit;font-size:14px;background:#111115;border:1px solid #3a3a43;border-radius:9px;padding:10px;color:inherit}
+@media(max-width:780px){
+ .intro .controls{grid-template-columns:1fr 1fr}
+ .intro .controls button{padding:10px 4px;font-size:13px}
+ #stopInfo{text-align:left}
+ .metrics{grid-template-columns:1fr 1fr}
+ .metrics div{padding:13px}
+ .metrics div:nth-child(3){border-left:0}
+ .metrics div:nth-child(n+3){border-top:1px solid var(--border)}
+ .metrics dd,.metrics #state{font-size:15px}
+}
