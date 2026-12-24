@@ -208,3 +208,9 @@ Use `afk`, `reminders` or `all` for preferences. Blocking @guest for afk suppres
 The app stores reminder notes, opaque delivery IDs and preferences in plain text in `channel.local.json` beside the settings. Use only sample data. Temporary recovery sessions skip that file. If the file is unreadable, quit and move it aside before restarting. The app leaves the original untouched. Use a single app instance per configuration directory.
 
 The visible dashboard polls every five seconds for the selected profile. Pausing defers notices. The app persists a due batch before returning it, keeps its ID across retries and removes it after the browser confirms display. The browser stores the latest receipt per profile at the local origin. Different browsers, ports or cleared site storage may repeat an unconfirmed delivery. This is a local test of restart and reconnect behavior. Live Twitch delivery and PostgreSQL integration with the sender remain unverified.
+
+## Automated builds
+
+Pull requests run the Go, PostgreSQL, Windows and Docker checks. Pushes to main and manual runs also package the two Windows GUI apps with their guides and SHA-256 checksums. A separate Windows runner downloads the exact artifact, verifies its checksums and tests the packaged dashboard using a temporary profile. Only use artifacts from successful runs.
+
+For a public prerelease, update the Version constant in internal/app/app.go and the version references in the guides. Merge and verify main. Push a new tag in the form vMAJOR.MINOR.PATCH matching that version on the reviewed commit. The tag workflow repeats the tests and publishes the verified files as a prerelease. Only the publication job has write access. Existing releases are never overwritten. Manual runs do not publish. This process does not deploy the service or update installed copies.

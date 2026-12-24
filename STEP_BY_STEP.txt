@@ -1,15 +1,15 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 3, Step 017 packaged locally. Live channel verification is pending.
+Phase 3, Step 018 automated builds. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
 A. Try commands on Windows
 --------------------------
-1. Open RageGPT-v0.0.6.exe from your saved files. If an older preview is
-   running, use Quit app in that dashboard first. Builds are separate from
-   this source repository. Section D explains how to build them.
+1. Download the Windows x64 artifact from a successful main run at
+   https://github.com/night5037/e/actions/workflows/ci.yml
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.6.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
@@ -72,7 +72,8 @@ C. Project progress
 015      Local owner dashboard, session counters and emergency stop tested.
 016      12 commands tested in simulation. A live Twitch test is pending.
 017      Docker packaging with a persistent volume. See docs/DOCKER.md.
-018      Next, automate release builds. No 24/7 host has been deployed.
+018      GitHub Actions packages the Windows apps and verifies the ZIP.
+019      Next, deploy to an approved host. No 24/7 host has been deployed.
 
 Full roadmap, steps 001 through 123
 https://github.com/night5037/e/blob/main/PROJECT_OUTLINE.txt

@@ -1,7 +1,8 @@
-name: Go checks
+name: RageGPT builds
 on:
   push:
     branches: [main]
+    tags: ["v*.*.*"]
   pull_request:
   workflow_dispatch:
 
@@ -52,7 +53,7 @@ jobs:
         run: |
           go build -trimpath -o "$RUNNER_TEMP/ragebot" ./cmd/ragebot
           GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/ragebot-arm64" ./cmd/ragebot
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o "$RUNNER_TEMP/RageGPT-v0.0.6.exe" ./cmd/ragebot
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o "$RUNNER_TEMP/ragebot.exe" ./cmd/ragebot
           GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/ragedb-arm64" ./cmd/ragedb
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/ragedb.exe" ./cmd/ragedb
           GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/rageauth-arm64" ./cmd/rageauth
@@ -102,3 +103,93 @@ jobs:
           post settings/paused/off ''
           post try '~reminders' | grep -q '#1 '
           post try '~unset 1' | grep -q 'canceled'
+  package:
+    needs: [verify, windows-signin, docker-persistence]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+      - id: build
+        run: bash scripts/package-windows.sh dist
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: RageGPT-${{ steps.build.outputs.version }}-windows-x64-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Link download
+        env:
+          DOWNLOAD: ${{ steps.upload.outputs.artifact-url }}
+        run: echo "[Download the Windows x64 test build]($DOWNLOAD)" >> "$GITHUB_STEP_SUMMARY"
+
+  windows-smoke:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
+      - name: Check downloaded files
+        shell: bash
+        run: sha256sum -c SHA256SUMS
+      - name: Launch the packaged dashboard and test local chat
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'test-profile'
+          $url = 'http://127.0.0.1:37989'
+          $headers = @{ Origin = $url; 'X-RageGPT' = 'preview' }
+          $process = Start-Process -FilePath ".\RageGPT-${env:VERSION}.exe" -ArgumentList '-no-browser' -PassThru
+          try {
+            for ($i = 0; $i -lt 30; $i++) {
+              if ($process.HasExited) { throw 'Dashboard exited early' }
+              try { $state = Invoke-RestMethod "$url/state" -TimeoutSec 2; break }
+              catch { Start-Sleep -Milliseconds 500 }
+            }
+            if ("v$($state.Version)" -ne $env:VERSION) { throw 'Wrong or missing dashboard version' }
+            $reply = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '~ping'
+            if ($reply -ne 'Pong! Local preview only.') { throw 'Unexpected command output' }
+            Invoke-RestMethod "$url/quit" -Method Post -Headers $headers
+            if (!$process.WaitForExit(8000) -or $process.ExitCode -ne 0) { throw 'Unclean shutdown' }
+          } finally {
+            if (!$process.HasExited) { $process.Kill() }
+          }
+
+  prerelease:
+    needs: [package, windows-smoke]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
+      - name: Publish the verified Windows files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.package.outputs.version }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          test "$GITHUB_REF_NAME" = "$TAG"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "RageGPT $TAG" --notes "Windows x64 offline preview. Open RageGPT-$TAG.exe. Sign-in is optional. This build does not post to Twitch." \
+            "RageGPT-$TAG.exe" RageGPT-SignIn.exe STEP_BY_STEP.txt COMMANDS.txt SHA256SUMS

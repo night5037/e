@@ -4,6 +4,12 @@
 
 RageGPT is an independent fan project in early development. The v0.0.6 dashboard runs offline and supports the first 12 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
 
+## Download for Windows
+
+Open [RageGPT builds](https://github.com/night5037/e/actions/workflows/ci.yml), select a successful run on `main` and download the Windows x64 artifact. Extract the ZIP and launch the versioned RageGPT executable. Sign-in is optional. Each bundle includes both apps, the command list, setup guide and SHA256SUMS. Existing desktop settings stay in your user profile.
+
+Actions builds are retained for 30 days. A matching version tag triggers a [prerelease](https://github.com/night5037/e/releases) after the downloaded Windows executable passes a launch, ping and shutdown test. See [release instructions](docs/DEVELOPMENT.md#automated-builds).
+
 ## Run with Docker
 
 Run `docker compose up -d --build` from this repository and open [the local dashboard](http://127.0.0.1:37989). Quit the desktop preview first. The container has its own persistent volume. [Docker guide and restart test](docs/DOCKER.md).
@@ -86,6 +92,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Add local diagnostics, temporary settings recovery and isolated failure handling.
 - [x] Exercise all 12 starter commands in the simulated channel, including restart and reminder delivery.
 - [x] Package the local test channel for Docker with a persistent data volume.
+- [x] Automate Windows downloads and tag-based prereleases with GitHub Actions.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.

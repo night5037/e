@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+version=$(sed -n 's/^const Version = "\([0-9.]*\)"$/v\1/p' internal/app/app.go)
+if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Missing or invalid app version" >&2
+  exit 1
+fi
+if [[ ${GITHUB_REF_TYPE:-} == tag && ${GITHUB_REF_NAME:-} != "$version" ]]; then
+  echo "The release tag must match $version" >&2
+  exit 1
+fi
+
+out=${1:?Pass a new output directory}
+mkdir "$out"
+export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
+build_gui() {
+  go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o "$out/$1" "./cmd/$2"
+}
+build_gui "RageGPT-$version.exe" ragebot
+build_gui RageGPT-SignIn.exe ragesignin
+cp STEP_BY_STEP.txt COMMANDS.txt "$out/"
+(
+  cd "$out"
+  sha256sum ./*.exe ./*.txt > SHA256SUMS
+  sha256sum --check SHA256SUMS
+)
+if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+  echo "version=$version" >> "$GITHUB_OUTPUT"
+fi
