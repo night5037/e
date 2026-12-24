@@ -29,6 +29,8 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 | Path | Purpose |
 | --- | --- |
 | cmd/ragebot | Offline input and output, clean exit and errors |
+| cmd/ragedb | Explicit migration command for PostgreSQL |
+| internal/storage | Embedded migrations, user IDs, reminders and delivery attempts |
 | internal/app | Loopback HTTP server, embedded dashboard, lifecycle and feature switches |
 | internal/config | Validated local settings and file replacement |
 | internal/desktop | Platform-specific browser launch and startup errors |
@@ -38,4 +40,37 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 
 Store future secrets outside Git. Ignore rules help with local files but do not detect a token pasted into source. Review staged changes before each commit. Never put real user messages, OAuth codes or token values in fixtures or bug reports.
 
-Step 9 adds database migrations, stable IDs and transactional timer storage. Twitch integration comes later.
+## PostgreSQL storage
+
+Step 9 adds a Go storage package and a separate maintenance command. The dashboard still uses local preferences. It never opens a database or sends reminders. The next step is Twitch OAuth and identity verification.
+
+Use a dedicated PostgreSQL 16 database with a private schema and a migration role that can create tables there. Supply the connection URL through the environment. For local development with a configured password file and a disposable database named ragegpt_dev, run the following from the repository root.
+
+```sh
+export RAGEGPT_DATABASE_URL='postgres://localhost/ragegpt_dev?sslmode=disable'
+go run ./cmd/ragedb migrate
+```
+
+Use the loopback example only on your own computer. Keep passwords out of command history and Git. Give the future runtime role only the data and sequence permissions it needs. Keep schema changes with the migration role.
+
+Migrations run under a transaction-scoped advisory lock. Add contiguous SQL files under `internal/storage/migrations`, starting the next file with `002_`. Keep applied files unchanged. Changed filenames, checksums, gaps and newer versions stop migration. A failed transaction rolls back the batch. Back up existing data before upgrades.
+
+### Integration tests
+
+Use a separate disposable database with permission to create schemas. Each test creates and drops its own randomly named schema. Without the test URL, database integration tests skip. CI provides its own PostgreSQL service.
+
+```sh
+export RAGEGPT_TEST_DATABASE_URL='postgres://localhost/ragegpt_test?sslmode=disable'
+go test -race -count=1 ./...
+```
+
+### Timer contract
+
+- Pass verified Twitch user and broadcaster IDs as decimal strings. Never derive ownership from a chat handle. Internal user and reminder IDs stay stable across reconnects.
+- `Create` commits the event key, owner, private note and first deadline together. The same event returns the original ID for the same owner and channel. A different owner or channel gets a conflict. No raw chat log is stored.
+- `List` returns up to 20 pending IDs and UTC deadlines per page. Only the owner in the original channel can cancel. A cancellation can still win during a lease.
+- `ClaimDue` takes one due row using the database clock and skips locked rows. A 30-second lease can be reclaimed before sending. Each claim increments the attempt number to invalidate stale workers.
+- A future worker must check permissions, pause state and send capacity before `BeginSend`. Only a successful transition authorizes an attempt. Use a generic notice without the note. Call `Confirm` with a successful provider receipt.
+- Call `Recover` at startup and periodically. After 60 seconds, unconfirmed sends become uncertain and require review. They are never automatically resent. Database transactions alone cannot guarantee exactly one external chat delivery.
+
+Only personal one-shot timers are implemented here. Chat routing, an active scheduler, recurring timers, Twitch sends and production deployment remain separate work.

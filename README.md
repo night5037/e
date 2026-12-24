@@ -14,6 +14,8 @@ Closing the tab leaves the app running locally. Launch it again to reopen the da
 
 [Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
 
+The [timer backend](docs/DEVELOPMENT.md#postgresql-storage) is tested separately. The offline preview still runs without PostgreSQL. Reminder commands are not live yet.
+
 The conversation and command table below describe the planned first release.
 
 | Twitch account | Channel | Prefix | Chat role |
@@ -66,7 +68,9 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Draft 256 commands with 52 aliases, cooldowns and failure cases.
 - [x] Set up the Go module, offline checks and CI workflow.
 - [x] Build the local dashboard with saved switches, startup and shutdown.
-- [ ] Finalize hosting, storage and authentication.
+- [x] Add PostgreSQL migrations, stable Twitch identities and transactional personal timers.
+- [ ] Implement Twitch authentication and connect chat.
+- [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.
 
 ## Privacy and credentials
