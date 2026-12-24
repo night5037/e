@@ -22,7 +22,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.2"
+const Version = "0.0.3"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrBusy = errors.New("dashboard port is in use")
@@ -36,16 +36,17 @@ type application struct {
 }
 
 type state struct {
-	Version  string
-	Channel  string
-	ID       string
-	Settings config.Config
-	Started  int64
-	Commands []string
+	Version   string
+	Channel   string
+	ID        string
+	Settings  config.Config
+	Started   int64
+	Commands  []string
+	Directory []string
 }
 
 func (a *application) snapshot() state {
-	return state{Version, preview.Channel, preview.BroadcasterID, a.settings, a.started.Unix(), preview.Catalog()}
+	return state{Version, preview.Channel, preview.BroadcasterID, a.settings, a.started.Unix(), preview.Catalog(), preview.Directory()}
 }
 
 func (a *application) handler(host string) http.Handler {
@@ -113,7 +114,10 @@ func (a *application) handler(host string) http.Handler {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		reply := preview.EnabledReply(string(b), a.settings.Ping, a.settings.Help)
+		reply, diagnostic := preview.Try(r.Context(), string(b), a.settings.Ping, a.settings.Help)
+		if diagnostic != "" {
+			w.Header().Set("X-RageGPT-Preview", diagnostic)
+		}
 		if reply == "" {
 			w.WriteHeader(http.StatusNoContent)
 			return

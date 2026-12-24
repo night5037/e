@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/night5037/e/internal/command"
 )
 
 const welcome = `{"metadata":{"message_type":"session_welcome"},"payload":{"session":{"id":"session-1","status":"connected","keepalive_timeout_seconds":10}}}`
@@ -212,5 +213,32 @@ func TestTransferDestinationsAndRetry(t *testing.T) {
 		if d < 500*time.Millisecond || d > 32*time.Second {
 			t.Fatal("unbounded retry", d)
 		}
+	}
+}
+
+func TestNotificationDispatch(t *testing.T) {
+	h := startLocal(t, 4)
+	c := h.connect(t, endpoint)
+	h.send(t, c, welcome)
+	raw := strings.Replace(notice("alias"), "~Ping", "~remindme 30m Keep  EmoteCase", 1)
+	h.send(t, c, raw)
+	h.send(t, c, raw)
+	h.send(t, c, revoked)
+	if err := receive(t, h, h.done); err != ErrRevoked || len(h.out) != 1 {
+		t.Fatal("unexpected input count", err)
+	}
+	router, err := command.New(map[string]command.Handler{
+		"remind": func(_ context.Context, req command.Request) (string, error) {
+			if req.UserID != "12345" || req.ID != "c-alias" || req.DeliveryID != "d-alias" || len(req.Args) != 2 || req.Args[1] != "Keep  EmoteCase" {
+				t.Fatal("lost message fields")
+			}
+			return "simulated", nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, reply, err := router.Dispatch(t.Context(), <-h.out); err != nil || reply != "simulated" {
+		t.Fatal("command was not routed", err)
 	}
 }

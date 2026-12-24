@@ -2,13 +2,15 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.2 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.3 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
 
 ## Try the offline preview
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. Search the 12 starter commands by name or alias. Ten are listed as planned. Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Test messages stay in the tab.
+Try `~ping` or `~help remind`. The directory opens with 12 starters. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 20m stretch` to see how the parser resolves an alias and counts arguments. The preview creates no timer.
+
+Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Test messages stay in the tab.
 
 Closing the tab leaves the app running locally. Launch it again to reopen the dashboard. Use **Quit app** to stop it.
 
@@ -71,6 +73,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Add PostgreSQL migrations, stable Twitch identities and transactional personal timers.
 - [x] Implement [Twitch sign-in and token management](docs/DEVELOPMENT.md#twitch-authentication) in a separate developer tool.
 - [x] Test the [EventSub receiver](docs/DEVELOPMENT.md#eventsub-receiver) with simulated Twitch events, reconnects and replays.
+- [x] Route [commands and aliases](docs/DEVELOPMENT.md#command-routing) through the shared parser.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.

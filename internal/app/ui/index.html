@@ -24,7 +24,7 @@
 <div class="title"><h2>Command tester</h2><button class="link" id="clear">Clear</button></div>
 <div id="transcript" role="log" aria-label="Local messages" tabindex="0"></div>
 <form id="test">
-<div class="chips"><span>Try</span><button type="button">~ping</button><button type="button">~help</button><button type="button">~help remind</button></div>
+<div class="chips"><span>Try</span><button type="button">~ping</button><button type="button">~help</button><button type="button">~remindme 20m stretch</button></div>
 <div class="entry"><input id="line" maxlength="256" autocomplete="off" spellcheck="false" placeholder="Type a command…" aria-label="Test a command" required>
 <button id="send" class="primary">Run <span aria-hidden="true">↵</span></button></div>
 </form>
@@ -34,7 +34,7 @@
 <div class="setting"><div><strong>Command help</strong><p>Respond to ~help and ~commands</p></div><button class="switch" role="switch" aria-label="Command help" aria-checked="false" id="help"></button></div>
 <dl><div><dt>Target channel</dt><dd id="channel">—</dd></div><div><dt>Local uptime</dt><dd id="uptime">—</dd></div><div><dt>Prefix</dt><dd>~</dd></div></dl>
 <p id="saved" role="status">Settings save on this device.</p></section></div>
-<section class="directory"><div class="title"><h2>Starter commands <small id="count"></small></h2><input type="search" id="filter" placeholder="Find a command" aria-label="Filter commands"></div>
+<section class="directory"><div class="title"><h2>Commands <small id="count" role="status"></small></h2><button type="button" class="link" id="toggleDirectory" aria-controls="catalog" hidden>Show all</button><input type="search" id="filter" placeholder="Command or alias" aria-label="Search all commands and aliases" aria-controls="catalog"></div>
 <div id="catalog"></div></section>
 <footer>Closing this tab leaves RageGPT running. Choose Quit app to stop it.</footer>
 </main>

@@ -7,12 +7,11 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/preview"
 )
 
-type Message struct {
-	ID, DeliveryID, UserID, Text string
-}
+type Message = command.Input
 
 const (
 	maxMessageAge  = 10 * time.Minute

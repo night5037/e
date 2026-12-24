@@ -1,6 +1,7 @@
 package preview
 
 import (
+	"github.com/night5037/e/internal/command"
 	"strings"
 	"testing"
 )
@@ -9,23 +10,17 @@ func TestCatalog(t *testing.T) {
 	if Channel != "yourragegaming" || BroadcasterID != "36926489" || Prefix != "~" {
 		t.Fatal("wrong channel or prefix")
 	}
-	if len(catalog) != 12 {
-		t.Fatal("starter scope changed")
+	if len(Catalog()) != 12 || len(Directory()) != 256 {
+		t.Fatal("wrong directory size")
 	}
-	seen := map[string]bool{}
-	for _, c := range catalog {
-		if c.name == "" || c.description == "" {
-			t.Fatal("incomplete entry")
+	for _, label := range Catalog() {
+		name, _, _ := strings.Cut(label, " ")
+		c, ok := command.Lookup(strings.TrimPrefix(name, Prefix))
+		if !ok {
+			t.Fatal("missing entry")
 		}
-		for _, key := range []string{c.name, c.alias} {
-			if key == "" {
-				continue
-			}
-			if seen[key] || key != strings.ToLower(key) {
-				t.Fatalf("invalid or duplicate trigger %s", key)
-			}
-			seen[key] = true
-			if got := Reply("~help " + key); !strings.HasPrefix(got, "~"+c.name) || got != Reply("~commands ~"+c.name) {
+		for _, key := range append([]string{c.Name}, c.Aliases...) {
+			if got := Reply("~help " + key); got != label || got != Reply("~commands "+name) {
 				t.Errorf("lookup failed for %s", key)
 			}
 		}
@@ -40,5 +35,24 @@ func TestIsolation(t *testing.T) {
 	}
 	if !strings.Contains(Reply("~PiNg"), "Local preview") || Reply("~commands") != Reply("~help") || !strings.Contains(Reply("~help"), "~optin") {
 		t.Fatal("preview unavailable")
+	}
+}
+
+func TestLocalDiagnostics(t *testing.T) {
+	for _, tc := range []struct{ line, diagnostic string }{
+		{"~remindme 20m private-note", "~remind | 2 arguments | Planned, no action taken"},
+		{"~cancel private-note", "Usage: ~unset <id>"},
+		{"~rem 20m private-note", ""},
+	} {
+		answer, hint := Try(t.Context(), tc.line, true, true)
+		if answer != "" || hint != tc.diagnostic {
+			t.Errorf("unexpected diagnostic %q", hint)
+		}
+	}
+	if got := Reply("~help 7tv"); !strings.HasPrefix(got, "~seventv") || !strings.HasSuffix(got, "(Planned)") {
+		t.Errorf("bad numeric alias %q", got)
+	}
+	if Reply("~help poll") != "" {
+		t.Error("listed an owner-only command")
 	}
 }

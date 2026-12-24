@@ -1,108 +1,82 @@
-// Package preview describes the first release without connecting to Twitch.
+// Package preview binds only read-only offline handlers to the command router.
 package preview
 
-import "strings"
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/night5037/e/internal/command"
+)
 
 const (
 	Channel       = "yourragegaming"
 	BroadcasterID = "36926489"
-	Prefix        = "~"
+	Prefix        = command.Prefix
 )
 
-type entry struct {
-	name, alias, args, description string
-}
+func Catalog() []string   { return command.Directory(true) }
+func Directory() []string { return command.Directory(false) }
 
-// Names here document the design. Listing an entry never enables a handler.
-var catalog = [...]entry{
-	{"commands", "help", "[command]", "Show the starter list or inspect one command."},
-	{"ping", "", "", "Check the local preview."},
-	{"afk", "away", "[reason]", "Set a public away status."},
-	{"gn", "goodnight", "[note]", "Set a goodnight status until you return."},
-	{"rafk", "", "", "Restore a status within 60 seconds of an accidental return."},
-	{"remind", "remindme", "<duration> <note>", "Plan a personal timer. Chat input is public."},
-	{"reminders", "myreminders", "[page]", "List your pending reminder IDs and due times."},
-	{"unset", "cancel", "<id>", "Cancel a reminder you own."},
-	{"block", "", "<@user> <feature>", "Block targeted bot interactions."},
-	{"unblock", "", "<@user> <feature>", "Remove a block while keeping opt-outs."},
-	{"optout", "", "<feature>", "Turn off a targeted interaction."},
-	{"optin", "", "<feature>", "Enable a feature while keeping blocks."},
-}
-
-func describe(name string) string {
-	name = strings.ToLower(strings.TrimPrefix(name, Prefix))
-	for _, cmd := range catalog {
-		if cmd.name == name || (cmd.alias != "" && cmd.alias == name) {
-			label := Prefix + cmd.name
-			if cmd.args != "" {
-				label += " " + cmd.args
-			}
-			if cmd.alias != "" {
-				label += " (" + Prefix + cmd.alias + ")"
-			}
-			return label + " — " + cmd.description
-		}
+func help(_ context.Context, r command.Request) (string, error) {
+	if len(r.Args) == 0 {
+		return "Starter command catalog — " + strings.Join(command.StarterNames(), " "), nil
 	}
-	return ""
+	s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], Prefix))
+	if !ok {
+		return "", nil
+	}
+	if s.Stage != "First 12" {
+		if s.Access != "Anyone" {
+			return "", nil
+		}
+		return s.Describe() + " (Planned)", nil
+	}
+	return s.Describe(), nil
 }
 
-// Reply only handles synthetic input. Neither user-provided text nor command
-// arguments are copied into the response.
+func router(ping, commands bool) command.Router {
+	disabled := func(context.Context, command.Request) (string, error) { return "", command.ErrDisabled }
+	handlers := map[string]command.Handler{"commands": disabled, "ping": disabled}
+	if commands {
+		handlers["commands"] = help
+	}
+	if ping {
+		handlers["ping"] = func(context.Context, command.Request) (string, error) { return "Pong! Local preview only.", nil }
+	}
+	r, err := command.New(handlers)
+	if err != nil {
+		panic(err)
+	}
+	return r
+}
+
+var routes = map[[2]bool]command.Router{
+	{false, false}: router(false, false), {false, true}: router(false, true),
+	{true, false}: router(true, false), {true, true}: router(true, true),
+}
+
+// Try returns separate bot output and local-only diagnostics. Neither echoes
+// user arguments. The console consumes only the reply.
+func Try(ctx context.Context, line string, ping, commands bool) (reply, diagnostic string) {
+	r, answer, err := routes[[2]bool{ping, commands}].Dispatch(ctx, command.Input{Text: line})
+	switch err {
+	case command.ErrUsage:
+		return "", "Usage: " + r.Command.Syntax()
+	case command.ErrPlanned:
+		noun := "arguments"
+		if len(r.Args) == 1 {
+			noun = "argument"
+		}
+		return "", fmt.Sprintf("~%s | %d %s | Planned, no action taken", r.Command.Name, len(r.Args), noun)
+	case command.ErrDisabled:
+		return "", "~" + r.Command.Name + " is switched off."
+	default:
+		return answer, ""
+	}
+}
+
 func Reply(line string) string {
-	if len(line) > 2048 || !strings.HasPrefix(line, Prefix) || strings.ContainsAny(line, "\r\n") {
-		return ""
-	}
-	fields := strings.Fields(line)
-	if len(fields) == 0 {
-		return ""
-	}
-	switch strings.ToLower(fields[0]) {
-	case "~ping":
-		if len(fields) == 1 {
-			return "Pong! Local preview only."
-		}
-	case "~commands", "~help":
-		if len(fields) == 1 {
-			names := make([]string, 0, len(catalog))
-			for _, cmd := range catalog {
-				names = append(names, Prefix+cmd.name)
-			}
-			return "Starter command catalog — " + strings.Join(names, " ")
-		}
-		if len(fields) == 2 {
-			return describe(fields[1])
-		}
-	}
-	return ""
-}
-
-// Catalog returns descriptions in display order without exposing the registry.
-func Catalog() []string {
-	out := make([]string, 0, len(catalog))
-	for _, item := range catalog {
-		out = append(out, describe(item.name))
-	}
-	return out
-}
-
-// EnabledReply checks canonical feature switches before evaluating a command.
-func EnabledReply(line string, ping, help bool) string {
-	if len(line) > 2048 {
-		return ""
-	}
-	fields := strings.Fields(line)
-	if len(fields) == 0 {
-		return ""
-	}
-	switch strings.ToLower(fields[0]) {
-	case "~ping":
-		if !ping {
-			return ""
-		}
-	case "~help", "~commands":
-		if !help {
-			return ""
-		}
-	}
-	return Reply(line)
+	reply, _ := Try(context.Background(), line, true, true)
+	return reply
 }

@@ -62,3 +62,7 @@ dialog p{margin:14px 0 26px}
 dialog .controls{justify-content:flex-end}
 #error{padding:12px;background:#37251c;border-radius:9px;margin-bottom:15px}
 @media(max-width:780px){.grid{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column;gap:20px;margin-top:28px}.intro .controls{width:100%;justify-content:space-between}section{padding:16px}.brand{font-size:21px}#version{display:none}.bar{height:65px}.directory .title{align-items:stretch;flex-direction:column}#filter{width:100%}.item b{overflow-wrap:anywhere}#transcript{height:200px}}
+
+#toggleDirectory[hidden]{display:none}
+.directory .title{flex-wrap:wrap}
+.item>div{min-width:0;overflow-wrap:anywhere}

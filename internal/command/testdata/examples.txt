@@ -1,0 +1,256 @@
+~commands unset
+~ping
+~afk studying
+~gn early class
+~rafk
+~remind 20m homework
+~reminders 1
+~unset 42
+~block @alex all
+~unblock @alex all
+~optout remind
+~optin remind
+~brb food
+~back
+~status @alex
+~awayuntil 17:30 class
+~quiet 1h
+~resume
+~remindat 2027-02-10 18:00 practice
+~snooze 42 10m
+~reschedule 43 2h
+~repeatreminder 1d 3 stretch
+~reminduser @alex 30m meetup
+~nextchat @alex check schedule
+~nextreminder
+~pausealerts 2h
+~unpausealerts
+~timezone America/New_York
+~clockformat 24h
+~unping on
+~compact on
+~silent on
+~language en
+~privacy
+~mydata
+~forgetme
+~alias pending reminders
+~aliases 1
+~unalias pending
+~profile @alex
+~bio Here for offline chat
+~clearbio
+~titlebadge Night Owl
+~joindate
+~profilecolor #CC1122
+~linecount @alex 7d
+~topchatters 7d
+~offlinerscore @alex
+~offliners 30d
+~streak
+~activity 7d
+~wrapped 2026
+~myrank 30d
+~commandstats 7d
+~cookie @alex
+~cookies @alex
+~cookiestats
+~gifters 7d
+~cookiejar 30d
+~achievements 1
+~progress Regular
+~milestones 1
+~poll "Next meetup?" Friday Saturday
+~vote 2
+~pollstatus
+~endpoll
+~pollresults
+~suggest Add a monthly meetup
+~withdraw 12
+~noticeboard
+~streaminfo yourragegaming
+~uptime yourragegaming
+~title yourragegaming
+~game yourragegaming
+~viewers yourragegaming
+~channel yourragegaming
+~tags yourragegaming
+~streamlanguage yourragegaming
+~schedule yourragegaming
+~nextstream yourragegaming
+~chatmode yourragegaming
+~slowmode yourragegaming
+~followmode yourragegaming
+~mc exampleuser
+~vc exampleuser
+~sharedchat yourragegaming
+~channelid yourragegaming
+~badges yourragegaming
+~categoryid Just Chatting
+~channelage yourragegaming
+~downtime yourragegaming
+~laststream yourragegaming
+~vod yourragegaming
+~vods yourragegaming
+~streamhistory yourragegaming
+~gamesplayed yourragegaming
+~lastplayed Minecraft
+~peak 7d
+~hourslive 30d
+~avgviewers 7d
+~streamcount 7d
+~chatactivity yourragegaming
+~uniquechatters 7d
+~chatvolume 24h
+~logs
+~events yourragegaming 2026
+~recentevents yourragegaming
+~eventsearch raid 2026
+~eventday 2026-12-10
+~coverage yourragegaming
+~subgifters 2026
+~giftbomb 2026
+~subevents 2026
+~raids yourragegaming 2026
+~announcements 2026
+~comparechannels kaicenat 2026
+~giftvolume 2026
+~emote Kappa
+~set yourragegaming
+~seventv yourragegaming
+~bttv yourragegaming
+~ffz yourragegaming
+~twitchemotes yourragegaming
+~emotes yourragegaming
+~ecount yourragegaming
+~emotesearch clap
+~emoteid Kappa
+~emotelink Kappa
+~animated yourragegaming
+~emoteconflicts yourragegaming
+~recentlyadded yourragegaming
+~removedemotes yourragegaming
+~topemotes 7d
+~emoteoftheday
+~globalemotes twitch
+~song @CB
+~scrobbles @CB
+~plays SZA @CB
+~trackplays SZA / Saturn @CB
+~whoknows SZA
+~topartists 7day @CB
+~toptracks 1month @CB
+~topalbums 1month @CB
+~compat @Jay
+~topcompat 3month
+~recenttracks 2
+~weekplays
+~linklastfm
+~unlinklastfm
+~similarartists SZA
+~artisttags Tems
+~nba MIA 2026-03-10
+~nbateam MIA
+~nbaplayer Bam Adebayo
+~nbah2h MIA WAS 2025
+~nfl MIA 2
+~mlb NYY
+~nhl NYR
+~cbb Duke
+~cfb Miami 5
+~pl Arsenal
+~ucl Inter
+~laliga Sevilla
+~seriea Roma
+~bundesliga Dortmund
+~weather Miami FL
+~forecast Chicago IL
+~rain Seattle WA
+~sunset Boston MA
+~time Asia/Tokyo
+~timeconvert 2026-12-24 20:00 America/New_York Europe/London
+~until 2027-01-01 UTC
+~weekday 2026-12-24
+~show Under the Dome
+~episode Under the Dome S01E01
+~nextair Under the Dome
+~movie Inception 2010
+~cast Inception 2010
+~director Inception 2010
+~anime Cowboy Bebop
+~manga Death Note
+~airing Cowboy Bebop
+~studio Cowboy Bebop
+~gameinfo Portal
+~platforms Portal
+~release Portal PC
+~developer Portal
+~steamplayers 730
+~pokemon pikachu
+~ability pikachu
+~move thunderbolt
+~define orbit
+~synonyms quick
+~antonyms hot
+~translate es good morning
+~book Kindred
+~isbn 9780140328721
+~author Octavia Butler
+~convert 10 km mi
+~calculate (8+4)*3
+~lore chairbounce
+~dictionary grunts
+~pit Creed
+~iceberg Rose
+~vaulted on my soul
+~quote dogs
+~throwback 2018
+~thisday 01-03
+~era 2021
+~collabs Duke
+~source yrg
+~timeline gta rp
+~loresearch dog
+~correction creed
+~trivia science
+~yrgtrivia 2017
+~a Hammer Time
+~hint
+~skip
+~score
+~wordgame 5
+~guess crane
+~hangman
+~letter e
+~unscramble
+~emotequiz
+~whoquoted
+~geography
+~riddle
+~daily
+~chain
+~associate river
+~tictactoe
+~connect4
+~play
+~place B2
+~drop 3
+~gameboard
+~leavegame
+~rps rock
+~choose pizza,tacos
+~wouldyourather
+~gpt What is a VOD?
+~ask Who was Creed?
+~explain offline chat
+~rewrite back in ten
+~factcheck YRG means YourRAGE Gang
+~catchup 15
+~summarize We start at six and end at eight
+~upload
+~paste
+~studioemote
+~chatterino
+~sharex
+~botstatus
+~changelog

@@ -14,15 +14,21 @@ function reset() {
   el('transcript').replaceChildren();
   message('RageGPT','Try ~ping to check the preview or ~help remind to see a planned command.','bot');
 }
+let showAll = false;
 function library() {
   if (!current) return;
   const filter = el('filter').value.trim().toLowerCase(), list = el('catalog');
-  list.replaceChildren();
-  for (const entry of current.Commands) {
-    const [usage, description] = entry.split(' — ');
+  const full = current.Directory?.length ? current.Directory : current.Commands;
+  const toggle = el('toggleDirectory');
+  toggle.hidden = full.length <= current.Commands.length;
+  toggle.textContent = filter ? 'Clear search' : showAll ? 'Show starters' : 'Show all';
+  const rows = document.createDocumentFragment();
+  for (const entry of (filter || showAll ? full : current.Commands)) {
+    const split = entry.indexOf(' — ');
+    const usage = entry.slice(0,split), description = entry.slice(split + 3);
     const name = usage.split(' ')[0];
-    const alias = usage.match(/\((~\w+)\)/)?.[1] || '';
-    if (!name.includes(filter) && !alias.includes(filter)) continue;
+    const aliases = usage.match(/\((~[^)]*)\)$/)?.[1].split(/,\s*/) || [];
+    if (filter && ![name,...aliases].some(token => token.toLowerCase().includes(filter))) continue;
     const key = name === '~commands' ? 'help' : name === '~ping' ? 'ping' : '';
     const row = document.createElement('div'), body = document.createElement('div');
     const label = document.createElement('b'), note = document.createElement('p'), status = document.createElement('span');
@@ -33,9 +39,11 @@ function library() {
     if (status.textContent === 'Enabled') status.className = 'enabled';
     body.append(label,note);
     row.append(body,status);
-    list.append(row);
+    rows.append(row);
   }
-  el('count').textContent = list.children.length + ' / ' + current.Commands.length;
+  list.replaceChildren(rows);
+  const count = list.children.length + ' / ' + full.length;
+  if (el('count').textContent !== count) el('count').textContent = count;
   if (!list.children.length) list.textContent = 'No matching commands.';
 }
 function lock() {
@@ -75,6 +83,7 @@ function disconnected() {
   el('state').classList.add('paused');
   el('uptime').textContent = '—';
   el('catalog').replaceChildren();
+  el('toggleDirectory').hidden = true;
   el('count').textContent = '';
   error('Preview unavailable. Reopen RageGPT and reload this page.');
   lock();
@@ -98,9 +107,11 @@ async function post(path, body = '') {
     }
     if (path === '/try') {
       const answer = await r.text();
+      const diagnostic = r.headers.get('X-RageGPT-Preview')?.trim();
       message('You',body);
       if (answer) message('RageGPT',answer,'bot');
-      else message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
+      if (diagnostic) message('Preview',diagnostic,'note');
+      else if (!answer) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
     } else {
       el('saved').textContent = 'Changes saved on this device.';
     }
@@ -125,6 +136,14 @@ document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
   el('line').value=b.textContent; el('test').requestSubmit();
 });
 el('filter').oninput=library;
+el('toggleDirectory').onclick=()=>{
+  const search = el('filter');
+  if (search.value.trim()) {
+    search.value = '';
+    search.focus();
+  } else showAll = !showAll;
+  library();
+};
 el('clear').onclick=reset;
 el('quit').onclick=()=>el('confirm').showModal();
 el('cancel').onclick=()=>el('confirm').close();

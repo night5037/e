@@ -16,10 +16,14 @@ The dashboard listens on `127.0.0.1:37989`. Launching twice reopens a matching p
 
 ## Local preferences
 
-Switches save to `RageGPT/config.local.json` under the OS user configuration directory. For a Windows x64 GUI build, run the following on Windows.
+Switches save to `RageGPT/config.local.json` under the OS user configuration directory. On Windows, look under `%APPDATA%\RageGPT`. Closing the browser tab leaves the app running. Quit an older preview before opening a new build on the same port.
+
+## Build and verify
+
+Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.2.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.3.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -36,7 +40,8 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 | internal/app | Loopback HTTP server, embedded dashboard, lifecycle and feature switches |
 | internal/config | Validated local settings and file replacement |
 | internal/desktop | Platform-specific browser launch and startup errors |
-| internal/preview | Starter catalog and two read-only preview handlers |
+| internal/preview | Two read-only handlers and local feedback |
+| internal/command | Catalog, argument validation and routing |
 | .github/workflows/ci.yml | Formatting, static analysis, race tests and compilation |
 | PROJECT_OUTLINE.txt | Ordered roadmap and operating rules |
 
@@ -127,6 +132,25 @@ The lifecycle test receives a command on the old connection during a transfer, t
 - The reader handles protocol pings through the WebSocket library and monitors Twitch's advertised keepalive deadline. A Twitch-requested handoff keeps the old socket open until the replacement welcome. Only secure reconnect URLs on the EventSub host are accepted.
 - Unexpected losses count as gaps and trigger a fresh subscription with randomized exponential backoff capped at 32 seconds. Messages missed during a gap are unavailable. Never reconstruct commands from logs.
 - Only initial `~` command candidates for the configured channel reach the queue. The filter excludes the bot, ignored IDs, shared-chat source fields, stale messages and mismatched subscriptions. It retains up to 8,192 pairs of delivery and chat IDs for 10 minutes and 30 seconds in memory across reconnects. At capacity it rejects new candidates until entries expire. Process restarts clear this cache.
-- A full consumer queue drops the new candidate and increments the drop count. Counters contain no raw chat. The listener cannot send replies. Step 12 will parse command names, aliases and arguments.
+- A full consumer queue drops the new candidate and increments the drop count. Counters contain no raw chat. The listener cannot send replies. Step 12 feeds simulated notifications into the shared command router.
 
 [Twitch WebSocket lifecycle](https://dev.twitch.tv/docs/eventsub/handling-websocket-events/) · [Chat events](https://dev.twitch.tv/docs/eventsub/reference/chat/)
+
+## Command routing
+
+The [embedded catalog](../internal/command/catalog.json) contains the 256 designs and 52 aliases from the Phase 1 specification. Only the preview handlers for `~ping` and `~commands` (also `~help`) are active. The dashboard starts with 12 entries. Search and **Show all** cover the full catalog.
+
+| Local input | Interpretation |
+| --- | --- |
+| `~HeLp cancel` | Look up the syntax for `~unset`. |
+| `~remindme 1h30m Bring  YRG Merch` | Resolve to `remind` with a duration and one free-text note. |
+| `~cancel abc` | Reject the invalid ID and show `~unset <id>` locally. |
+| `~movie "Blade Runner 2049" 2017` | Keep the title together and parse the year separately. |
+| `~compare @Alex` | Resolve to `compat`. |
+| `~rem 5m hello` | Ignore the reserved, unassigned trigger. |
+
+The parser requires an initial tilde and folds ASCII command names only. It preserves emote case, apostrophes and internal spacing in free text. Double quotes group words at a word boundary. No shell expansion runs. Messages over 2,048 bytes, malformed UTF-8 and multiline inputs are ignored. Positive compound durations use lowercase s, m, h, d or w. The parser validates syntax. Provider checks remain with each handler.
+
+The receiver and local tester share `command.Input`. Dispatch resolves aliases before invoking an explicitly registered canonical handler. The request carries the chat ID, delivery ID and sender ID separately from the arguments. Keep arguments out of logs. The local tester displays planned status or usage separately from bot output. It never turns a planned command into an action.
+
+Run `go test ./internal/command ./internal/preview ./internal/eventsub` to check all catalog examples and aliases, invalid inputs and simulated WebSocket dispatch. When editing the catalog, update the corresponding [example](../internal/command/testdata/examples.txt) in the same order. Access, mode and cooldown fields describe future policy. Step 13 must enforce permissions, blocks, cooldowns and the shared send queue before any public replies.

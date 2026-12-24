@@ -39,7 +39,7 @@ func TestFilterRejects(t *testing.T) {
 	if _, ok := f.accept([]byte(good), "other", now); ok {
 		t.Fatal("subscription mismatch")
 	}
-	if got, ok := f.accept([]byte(good), "sub", now); !ok || got != (Message{"chat", "delivery", "12345", "~Ping"}) {
+	if got, ok := f.accept([]byte(good), "sub", now); !ok || got != (Message{ID: "chat", DeliveryID: "delivery", UserID: "12345", Text: "~Ping"}) {
 		t.Fatal("valid notification rejected or corrupted")
 	}
 }
