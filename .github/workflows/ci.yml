@@ -57,3 +57,16 @@ jobs:
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/ragedb.exe" ./cmd/ragedb
           GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/rageauth-arm64" ./cmd/rageauth
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/rageauth.exe" ./cmd/rageauth
+  windows-signin:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./cmd/ragesignin ./internal/twitchauth
+      - run: go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin

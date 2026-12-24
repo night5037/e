@@ -102,3 +102,9 @@ On a 401, one caller rotates the pair and checks it again. If rotation succeeds 
 [Twitch validation](https://dev.twitch.tv/docs/authentication/validate-tokens/) · [Token refresh](https://dev.twitch.tv/docs/authentication/refresh-tokens/) · [Revocation](https://dev.twitch.tv/docs/authentication/revoke-tokens/)
 
 Step 11 adds the EventSub connection, reconnect handling and event deduplication.
+
+### Windows sign-in helper
+
+Build on Windows with `go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin`. Double-click the executable, paste the public Client ID into the loopback form and approve the request as RageGPT. Return to the first tab to check the result. The helper expects bot ID 1621990854 and broadcaster ID 36926489. It exits after an attempt or a ten-minute timeout.
+
+The Windows profile stores an encrypted token pair in `RageGPT/windows.vault` and a DPAPI-protected key in `RageGPT/windows.key` under the user configuration directory. This profile is separate from the environment-keyed developer CLI. The helper has no chat connection or background refresh worker. To disconnect, remove the app grant in Twitch Connections and delete those two local files with the helper closed.

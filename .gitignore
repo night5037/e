@@ -35,3 +35,4 @@ backups/
 # Encrypted credentials and atomic writes
 *.vault
 .vault-*
+windows.key

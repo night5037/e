@@ -1,0 +1,71 @@
+// Command ragesignin is the Windows-only, browser-based Twitch setup utility.
+package main
+
+import (
+	"html/template"
+	"net/http"
+	"regexp"
+	"sync/atomic"
+)
+
+const botID = "1621990854"
+
+var clientID = regexp.MustCompile("^[a-zA-Z0-9]{30}$")
+var page = template.Must(template.New("setup").Parse(`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RageGPT · Twitch sign-in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0c10;color:#fafafa;font:16px/1.55 system-ui;display:grid;min-height:100vh;place-items:center;padding:20px}
+main{width:min(100%,500px);background:#17171d;border:1px solid #303038;padding:clamp(20px,5vw,36px);border-radius:18px}
+b{color:#ff5266;font-size:14px;letter-spacing:2px}h1{font-size:30px;line-height:1.2;letter-spacing:-1px}p,small{color:#c3c3cd}strong{color:white}
+input,button{display:block;width:100%;font:inherit;padding:12px 14px;border-radius:9px;margin:8px 0 18px}
+input{background:#0c0c10;border:1px solid #52525b;color:white}button{background:#d81533;border:0;color:white;font-weight:700;cursor:pointer}small{display:block}
+</style>
+<main><b>RAGEGPT / YRG</b>
+{{if .Finished}}{{if .Error}}<h1>Sign-in incomplete</h1><p>{{.Error}}</p><p>Reopen the sign-in app to try again.</p>
+{{else}}<h1>RageGPT verified</h1><p>Login saved for this Windows account. Target channel <strong>yourragegaming</strong> verified.</p>
+<p>Chat is disconnected. You can close this tab.</p>{{end}}
+{{else}}<h1>Connect RageGPT</h1>
+<p>Use Twitch account <strong>RageGPT</strong> (1621990854). Twitch will open in a separate tab. Return here to see the result.</p>
+<form method="post" action="/login" autocomplete="off"><label>Public Client ID<input name="client" required pattern="[A-Za-z0-9]{30}" maxlength="30" placeholder="From the Twitch Developer Console"></label>
+<button>Continue to Twitch →</button></form>
+<small>Never enter a client secret or token. This setup checks identity and saves the login locally. It cannot post to chat.</small>{{end}}</main></html>`))
+
+func setup(host string, login func(string) error, done chan struct{}) http.Handler {
+	var busy atomic.Bool
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if r.Host != host || r.URL.RawQuery != "" {
+			http.Error(w, "Local requests only", 403)
+			return
+		}
+		var result struct {
+			Finished bool
+			Error    string
+		}
+		switch {
+		case r.Method == "GET" && r.URL.Path == "/":
+		case r.Method == "POST" && r.URL.Path == "/login" && r.Header.Get("Origin") == "http://"+host:
+			r.Body = http.MaxBytesReader(w, r.Body, 512)
+			if r.ParseForm() != nil || len(r.PostForm["client"]) != 1 || !clientID.MatchString(r.PostForm.Get("client")) {
+				http.Error(w, "Invalid Client ID. Go back and check the public ID.", 400)
+				return
+			}
+			if !busy.CompareAndSwap(false, true) {
+				http.Error(w, "Sign-in already started", 409)
+				return
+			}
+			defer close(done)
+			result.Finished = true
+			if err := login(r.PostForm.Get("client")); err != nil {
+				result.Error = err.Error()
+			}
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		_ = page.Execute(w, result)
+	})
+}
