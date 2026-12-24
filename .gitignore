@@ -36,3 +36,4 @@ backups/
 *.vault
 .vault-*
 windows.key
+channel.local.json

@@ -12,7 +12,7 @@ function message(who, text, cls = '') {
 }
 function reset() {
   el('transcript').replaceChildren();
-  message('RageGPT','Try ~ping to check the preview or ~help remind to see a planned command.','bot');
+  message('RageGPT','Try ~afk dinner, switch to @guest and type @you. Use ~help remind for timer syntax.','bot');
 }
 let showAll = false;
 function library() {
@@ -30,14 +30,14 @@ function library() {
     const name = usage.split(' ')[0];
     const aliases = usage.match(/\((~[^)]*)\)$/)?.[1].split(/,\s*/) || [];
     if (filter && ![name,...aliases].some(token => token.toLowerCase().includes(filter))) continue;
-    const key = name === '~commands' ? 'help' : name === '~ping' ? 'ping' : '';
+    const key = name === '~commands' ? 'help' : name === '~ping' ? 'ping' : current.Commands.includes(entry) ? 'starter' : '';
     if (scope && scope !== (key ? 'ready' : 'planned')) continue;
     const row = document.createElement('div'), body = document.createElement('div');
     const label = document.createElement('b'), note = document.createElement('p'), status = document.createElement('span');
     row.className = 'item';
     label.textContent = usage;
     note.textContent = description;
-    status.textContent = !key ? 'Planned' : !current.Settings[key] ? 'Off' : current.Settings.paused ? 'Paused' : 'Enabled';
+    status.textContent = !key ? 'Planned' : key !== 'starter' && !current.Settings[key] ? 'Off' : current.Settings.paused ? 'Paused' : 'Enabled';
     if (status.textContent === 'Enabled') status.className = 'enabled';
     body.append(label,note);
     row.append(body,status);
@@ -49,7 +49,7 @@ function library() {
   if (!list.children.length) list.textContent = 'No matching commands.';
 }
 function lock() {
-  document.querySelectorAll('button:not(.link), #line').forEach(b => {
+  document.querySelectorAll('button:not(.link), #line, #actor').forEach(b => {
     if (b.id === 'emergency') { b.disabled = ended || stopping; return; }
     const test = b.closest('#test');
     b.disabled = ended || busy || (!current && b.id !== 'quit' && !b.closest('dialog')) ||
@@ -96,7 +96,7 @@ async function refresh() {
     el('saved').textContent = state.Recovery ? 'Changes apply only until you quit.' : 'Settings save on this device.';
   }
   current = state;
-  el('enabled').textContent = [state.Settings.ping,state.Settings.help].filter(Boolean).length+' / 2';
+  el('enabled').textContent = (state.Commands.length - [state.Settings.ping,state.Settings.help].filter(v=>!v).length)+' / '+state.Commands.length;
   el('totals').textContent = state.Tests+' / '+state.Replies;
   el('stopInfo').textContent = state.Recovery ? 'Stops immediately. Recovery settings are temporary.' : 'Stops immediately and saves a paused restart.';
   el('version').textContent = 'v'+state.Version;
@@ -106,6 +106,7 @@ async function refresh() {
   el('pause').textContent = state.Settings.paused ? 'Resume preview' : 'Pause preview';
   for (const k of ['ping','help']) el(k).setAttribute('aria-checked',String(state.Settings[k]));
   clock(); if (redraw) library(); lock();
+  if (!state.Settings.paused) checkNotices();
   scheduleRefresh();
 }
 function disconnected(status) {
@@ -121,15 +122,47 @@ function disconnected(status) {
     : 'Connection lost. Retrying automatically while this tab is visible.');
   lock();
 }
+// Keep only opaque receipts in browser storage. Serialize delivery across tabs.
+const receipts = new Map();
+async function checkNotices() {
+  const user = el('actor').value, key = 'ragegpt.receipt.'+user;
+  const active = () => current && !current.Settings.paused && !ended && !stopping &&
+    !document.hidden && el('actor').value === user;
+  async function receive() {
+    if (!active()) return;
+    let ack = receipts.get(user) || '';
+    try { ack = localStorage.getItem(key) || ack; } catch {}
+    const res = await fetch('/notices',{method:'POST',signal:AbortSignal.timeout(5000),redirect:'error',
+      headers:{'X-RageGPT':'preview','X-RageGPT-User':user,'X-RageGPT-Receipt':ack}});
+    if (!res.ok) throw Error();
+    el('delivery').hidden = true;
+    if (res.status === 204) return;
+    const batch = await res.json();
+    if (!active() || batch.ID === ack) return;
+    for (const text of batch.Messages) message('Reminder for @'+user,text,'bot');
+    receipts.set(user,batch.ID);
+    try { localStorage.setItem(key,batch.ID); } catch {}
+  }
+  try {
+    if (navigator.locks) await navigator.locks.request(key,receive);
+    else await receive();
+  } catch {
+    if (!active()) return;
+    el('delivery').textContent = 'Reminder check failed. Retrying automatically. Check access to channel.local.json if this continues.';
+    el('delivery').hidden = false;
+  }
+}
+el('actor').onchange=checkNotices;
 let stopping = false;
 async function post(path, body = '') {
+  const user = el('actor').value;
   const emergency = path === '/emergency';
   if (ended || stopping || (busy && !emergency)) return;
   stopping = emergency;
   clearTimeout(pollTimer);
   busy = true; generation++; lock(); error('');
   try {
-    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview'},body});
+    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview','X-RageGPT-User':user},body});
     if (stopping && !emergency) return;
     if (emergency && !r.ok) throw Error();
     if (!r.ok) {
@@ -161,10 +194,10 @@ async function post(path, body = '') {
       const answer = await r.text();
       if (stopping) return;
       const diagnostic = r.headers.get('X-RageGPT-Preview')?.trim();
-      message('You',body);
+      message('@'+user,body);
       if (answer) message('RageGPT',answer,'bot');
       if (diagnostic) message('Preview',diagnostic,'note');
-      else if (!answer) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
+      else if (!answer && body.startsWith('~')) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
     } else {
       el('saved').textContent = current?.Recovery ? 'Temporary change applied until you quit.' : 'Changes saved on this device.';
     }

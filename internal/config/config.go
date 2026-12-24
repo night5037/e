@@ -103,6 +103,11 @@ func Save(path string, c Config) error {
 	if !validPort(int64(c.Port)) {
 		return errInvalid
 	}
+	return WriteLocal(path, c)
+}
+
+// WriteLocal atomically replaces a local JSON file after syncing its contents.
+func WriteLocal(path string, c any) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return errors.New("cannot create preview settings directory")

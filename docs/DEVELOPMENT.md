@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.5.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.6.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -40,7 +40,7 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 | internal/app | Loopback HTTP server, embedded dashboard, lifecycle and feature switches |
 | internal/config | Validated local settings and file replacement |
 | internal/desktop | Platform-specific browser launch and startup errors |
-| internal/preview | Two read-only handlers and local feedback |
+| internal/preview | Simulated channel, personal timers, preferences and away statuses |
 | internal/diagnostics | Bounded in-memory event history and safe HTTP errors |
 | internal/policy | Permission checks, cooldowns and one shared reply queue |
 | internal/command | Catalog, argument validation and routing |
@@ -140,7 +140,7 @@ The lifecycle test receives a command on the old connection during a transfer, t
 
 ## Command routing
 
-The [embedded catalog](../internal/command/catalog.json) contains the 256 designs and 52 aliases from the Phase 1 specification. Only the preview handlers for `~ping` and `~commands` (also `~help`) are active. The dashboard starts with 12 entries. Search and **Show all** cover the full catalog.
+The [embedded catalog](../internal/command/catalog.json) contains the 256 designs and 52 aliases from the Phase 1 specification. The dashboard runs the first 12 commands. The isolated console retains only ping and help. The dashboard starts with 12 entries. Search and **Show all** cover the full catalog.
 
 | Local input | Interpretation |
 | --- | --- |
@@ -159,7 +159,7 @@ Run `go test ./internal/command ./internal/preview ./internal/eventsub` to check
 
 ## Chat policy and send queue
 
-Step 13 runs against simulated chat. No executable starts a public sender, and no additional command handlers are enabled. The local dashboard is a parser and reply preview. It cannot change viewer consents or blocks.
+Step 13 runs against simulated chat. No executable starts a public sender. The local dashboard changes simulated preferences only.
 
 ### Integration contract
 
@@ -178,7 +178,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.5 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.6 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -198,3 +198,13 @@ Tests use fake time, synthetic credentials, local sockets and disposable Postgre
 The desktop preview trusts local users on the same computer. Keep it on loopback. There is no Twitch authorization check for dashboard access. The browser checks local state every five seconds while visible. Twitch remains offline by design. Tests count unpaused preview submissions, including syntax checks. Replies count nonempty handler responses. Both reset on process exit.
 
 POST /emergency uses the existing local origin and header checks. The shutdown flag blocks pending settings changes and tests under the same mutex. The response header X-RageGPT-Pause reports saved, temporary (recovery mode) or failed. Shutdown proceeds in all three cases. Ordinary Quit preserves the existing pause setting.
+
+## Step 16 — Controlled local channel
+
+Select @you or @guest in the dashboard. Both are simulated, share the transcript and can be selected by anyone with local access. They do not represent authenticated Twitch users. The local tester bypasses live pacing to make repeated tests easy. Help displays the catalog cooldowns. The separate policy tests exercise pacing.
+
+Use `afk`, `reminders` or `all` for preferences. Blocking @guest for afk suppresses notices to that profile. Timers are personal and cannot target other people. Opting out removes pending interactions for that feature. Opting in keeps existing blocks. Away state is in memory.
+
+The app stores reminder notes, opaque delivery IDs and preferences in plain text in `channel.local.json` beside the settings. Use only sample data. Temporary recovery sessions skip that file. If the file is unreadable, quit and move it aside before restarting. The app leaves the original untouched. Use a single app instance per configuration directory.
+
+The visible dashboard polls every five seconds for the selected profile. Pausing defers notices. The app persists a due batch before returning it, keeps its ID across retries and removes it after the browser confirms display. The browser stores the latest receipt per profile at the local origin. Different browsers, ports or cleared site storage may repeat an unconfirmed delivery. This is a local test of restart and reconnect behavior. Live Twitch delivery and PostgreSQL integration with the sender remain unverified.

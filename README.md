@@ -2,17 +2,17 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.5 dashboard runs offline and supports `~ping`, `~commands` and its alias `~help`. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.6 dashboard runs offline and supports the first 12 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
 
 ## Try the offline preview
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 12 starters. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 20m stretch` to see how the parser resolves an alias and counts arguments. The preview creates no timer.
+Try `~ping` or `~help remind`. The directory opens with 12 starters. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows preview status, uptime and session totals. Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
-Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Test messages stay in the tab.
+Pause the preview or switch off individual handlers to test how the bot stays quiet. These settings survive restarts. Both simulated users share the transcript. Pending reminder text and preferences save in plain text in `channel.local.json` beside the settings file. Use sample data. Due notices appear for the selected profile while the dashboard is visible and unpaused. Recovery mode uses temporary data.
 
 For troubleshooting, choose **Download diagnostics** at the bottom of the dashboard before quitting. The file contains timestamps and predefined operational messages. If settings cannot load, the preview starts paused with temporary switches. See [recovery instructions](docs/DEVELOPMENT.md#diagnostics-and-recovery).
 
@@ -80,6 +80,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Route [commands and aliases](docs/DEVELOPMENT.md#command-routing) through the shared parser.
 - [x] Test [permissions, blocks, cooldowns and reply pacing](docs/DEVELOPMENT.md#chat-policy-and-send-queue) with simulated chat.
 - [x] Add local diagnostics, temporary settings recovery and isolated failure handling.
+- [x] Exercise all 12 starter commands in the simulated channel, including restart and reminder delivery.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.

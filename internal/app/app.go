@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"sync"
 	"time"
@@ -23,7 +24,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.5"
+const Version = "0.0.6"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
@@ -36,6 +37,7 @@ type application struct {
 	started        time.Time
 	stop           context.CancelFunc
 	stopping       bool
+	channel        *preview.Session
 	tests, replies uint64
 }
 
@@ -58,6 +60,15 @@ func (a *application) snapshot() state {
 }
 
 func (a *application) handler(host string) http.Handler {
+	channelPath := ""
+	if a.path != "" {
+		channelPath = filepath.Join(filepath.Dir(a.path), "channel.local.json")
+	}
+	session, err := preview.OpenSession(channelPath)
+	if err != nil {
+		diagnostics.Record(diagnostics.SaveFailed)
+	}
+	a.channel = session
 	mux := http.NewServeMux()
 	for _, asset := range []struct{ route, file, typ string }{
 		{"/{$}", "index.html", "text/html; charset=utf-8"},
@@ -142,7 +153,15 @@ func (a *application) handler(host string) http.Handler {
 			return
 		}
 		a.tests++
-		reply, diagnostic := preview.Try(r.Context(), string(b), a.settings.Ping, a.settings.Help)
+		user := r.Header.Get("X-RageGPT-User")
+		if user == "" {
+			user = "you"
+		}
+		if a.channel == nil {
+			http.Error(w, "Local channel unavailable", 503)
+			return
+		}
+		reply, diagnostic := a.channel.Try(r.Context(), user, string(b), a.settings.Ping, a.settings.Help, time.Now())
 		if diagnostic != "" {
 			w.Header().Set("X-RageGPT-Preview", diagnostic)
 		}
@@ -152,6 +171,30 @@ func (a *application) handler(host string) http.Handler {
 		}
 		a.replies++
 		io.WriteString(w, reply)
+	})
+	mux.HandleFunc("POST /notices", func(w http.ResponseWriter, r *http.Request) {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if a.stopping || a.settings.Paused {
+			w.WriteHeader(204)
+			return
+		}
+		if a.channel == nil {
+			http.Error(w, "Local channel unavailable", 503)
+			return
+		}
+		batch, err := a.channel.Notices(r.Header.Get("X-RageGPT-User"), r.Header.Get("X-RageGPT-Receipt"), time.Now())
+		if err != nil {
+			diagnostics.Record(diagnostics.SaveFailed)
+			http.Error(w, "Cannot save reminders", 500)
+			return
+		}
+		if batch.ID == "" {
+			w.WriteHeader(204)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(batch)
 	})
 	// Serialize shutdown with changes and tests so a queued resume cannot undo a stop.
 	shutdown := func(w http.ResponseWriter, r *http.Request) {

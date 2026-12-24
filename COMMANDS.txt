@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   ~ping and ~commands work locally. ~help is an alias for ~commands.
-Planned   The other 254 entries describe intended behavior. The tester
+Preview   The first 12 commands run locally as @you or @guest.
+Planned   The other 244 entries describe intended behavior. The tester
           checks their syntax without running the action. Chat is offline.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -57,57 +57,57 @@ FIRST 12
 002  ~ping    [Preview]
      Check whether the bot can respond.
 
-003  ~afk [reason]    [Planned]
+003  ~afk [reason]    [Preview]
      Alias    ~away
      Mark yourself away until ordinary chat resumes. Respond once to a direct
      mention.
      Example  ~afk studying
      Access   Self
 
-004  ~gn [note]    [Planned]
+004  ~gn [note]    [Preview]
      Alias    ~goodnight
      Set a goodnight status until your next ordinary message.
      Example  ~gn early class
      Access   Self
 
-005  ~rafk    [Planned]
+005  ~rafk    [Preview]
      Restore the last status within 60 seconds of accidental return.
      Access   Self
 
-006  ~remind <duration> <note>    [Planned]
+006  ~remind <duration> <note>    [Preview]
      Alias    ~remindme
      Create a personal reminder with a persistent ID.
      Example  ~remind 20m homework
      Access   Self
 
-007  ~reminders [page]    [Planned]
+007  ~reminders [page]    [Preview]
      Alias    ~myreminders
      List your pending IDs and due times.
      Example  ~reminders 1
      Access   Self
 
-008  ~unset <id>    [Planned]
+008  ~unset <id>    [Preview]
      Alias    ~cancel
      Cancel one of your pending reminders.
      Example  ~unset 42
      Access   Self
 
-009  ~block <@user> <feature>    [Planned]
+009  ~block <@user> <feature>    [Preview]
      Prevent targeting by a user for a feature or all features.
-     Example  ~block @alex all
+     Example  ~block @guest all
      Access   Self
 
-010  ~unblock <@user> <feature>    [Planned]
+010  ~unblock <@user> <feature>    [Preview]
      Remove your chosen block without changing opt-outs.
-     Example  ~unblock @alex all
+     Example  ~unblock @guest all
      Access   Self
 
-011  ~optout <feature>    [Planned]
+011  ~optout <feature>    [Preview]
      Disable a feature and suppress matching pending interactions.
      Example  ~optout remind
      Access   Self
 
-012  ~optin <feature>    [Planned]
+012  ~optin <feature>    [Preview]
      Enable a selected feature while retaining blocks.
      Example  ~optin remind
      Access   Self

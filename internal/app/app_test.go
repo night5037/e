@@ -214,7 +214,7 @@ func TestOwnerControls(t *testing.T) {
 			}
 			post("/emergency", "", "https://example.org", 403)
 			post("/try", "~ping", origin, 200)
-			post("/try", "~remindme 20m stretch", origin, 204)
+			post("/try", "~song", origin, 204)
 			if s := a.snapshot(); s.Tests != 2 || s.Replies != 1 {
 				t.Fatal("session totals")
 			}
