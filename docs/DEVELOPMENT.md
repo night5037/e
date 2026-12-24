@@ -31,6 +31,7 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 | cmd/ragebot | Offline input and output, clean exit and errors |
 | cmd/rageauth and internal/twitchauth | Browser consent, identity checks and encrypted token management |
 | cmd/ragedb | Explicit migration command for PostgreSQL |
+| internal/eventsub | Read-only chat intake, connection recovery and duplicate filtering |
 | internal/storage | Embedded migrations, user IDs, reminders and delivery attempts |
 | internal/app | Loopback HTTP server, embedded dashboard, lifecycle and feature switches |
 | internal/config | Validated local settings and file replacement |
@@ -101,10 +102,31 @@ On a 401, one caller rotates the pair and checks it again. If rotation succeeds 
 
 [Twitch validation](https://dev.twitch.tv/docs/authentication/validate-tokens/) · [Token refresh](https://dev.twitch.tv/docs/authentication/refresh-tokens/) · [Revocation](https://dev.twitch.tv/docs/authentication/revoke-tokens/)
 
-Step 11 adds the EventSub connection, reconnect handling and event deduplication.
-
 ### Windows sign-in helper
 
 Build on Windows with `go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin`. Double-click the executable, paste the public Client ID into the loopback form and approve the request as RageGPT. Return to the first tab to check the result. The helper expects bot ID 1621990854 and broadcaster ID 36926489. It exits after an attempt or a ten-minute timeout.
 
 The Windows profile stores an encrypted token pair in `RageGPT/windows.vault` and a DPAPI-protected key in `RageGPT/windows.key` under the user configuration directory. This profile is separate from the environment-keyed developer CLI. The helper has no chat connection or background refresh worker. To disconnect, remove the app grant in Twitch Connections and delete those two local files with the helper closed.
+
+## EventSub receiver
+
+Step 11 provides a receiver library. No executable starts it automatically. The offline preview, sign-in helper and auth checks stay disconnected from chat. Live authorization, channel access and real reconnect behavior remain unverified.
+
+Run the local simulation from the repository root. It uses loopback WebSockets and a simulated Helix API. No Twitch account, PostgreSQL instance or chat credentials are needed.
+
+```sh
+go test -v -count=1 ./internal/eventsub
+```
+
+The lifecycle test receives a command on the old connection during a transfer, then suppresses duplicates after both a transfer and an unexpected disconnect. It checks that a transfer preserves the subscription, a cold reconnect creates a new one, and revocation stops the listener. The silent connection test takes about ten seconds. Use `-short` to skip that wait.
+
+### Runtime contract
+
+- A future worker calls `eventsub.Listen` with a cancellable context, verified session, ignored numeric user IDs, buffered message channel and stats. The worker owns the channel. Close it only after the listener returns.
+- A fresh connection checks the RageGPT and broadcaster identities before dialing. The receiver registers `channel.chat.message` v1 after welcome and verifies the Helix acknowledgement. Authorization failures, permanent subscription errors and revocations stop the receiver. A new session requires successful validation.
+- The reader handles protocol pings through the WebSocket library and monitors Twitch's advertised keepalive deadline. A Twitch-requested handoff keeps the old socket open until the replacement welcome. Only secure reconnect URLs on the EventSub host are accepted.
+- Unexpected losses count as gaps and trigger a fresh subscription with randomized exponential backoff capped at 32 seconds. Messages missed during a gap are unavailable. Never reconstruct commands from logs.
+- Only initial `~` command candidates for the configured channel reach the queue. The filter excludes the bot, ignored IDs, shared-chat source fields, stale messages and mismatched subscriptions. It retains up to 8,192 pairs of delivery and chat IDs for 10 minutes and 30 seconds in memory across reconnects. At capacity it rejects new candidates until entries expire. Process restarts clear this cache.
+- A full consumer queue drops the new candidate and increments the drop count. Counters contain no raw chat. The listener cannot send replies. Step 12 will parse command names, aliases and arguments.
+
+[Twitch WebSocket lifecycle](https://dev.twitch.tv/docs/eventsub/handling-websocket-events/) · [Chat events](https://dev.twitch.tv/docs/eventsub/reference/chat/)

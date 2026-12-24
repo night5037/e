@@ -192,3 +192,26 @@ func TestRefreshFailures(t *testing.T) {
 		})
 	}
 }
+
+func TestChatCredentials(t *testing.T) {
+	s := mockSession(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.String() {
+		case issuer + "validate":
+			io.WriteString(w, identity)
+		case users:
+			io.WriteString(w, channel)
+		default:
+			t.Error("unexpected endpoint")
+		}
+	})
+	if err := s.vault.Save(Pair{"verified", "not-for-eventsub"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, token, _, err := s.ChatCredentials(t.Context(), "456"); err != ErrIdentity || token != "" {
+		t.Fatal("wrong account accepted")
+	}
+	client, token, ttl, err := s.ChatCredentials(t.Context(), "123")
+	if err != nil || client != "app" || token != "verified" || ttl > time.Hour || ttl <= 0 {
+		t.Fatal("missing validated credentials", err)
+	}
+}

@@ -70,7 +70,8 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Build the local dashboard with saved switches, startup and shutdown.
 - [x] Add PostgreSQL migrations, stable Twitch identities and transactional personal timers.
 - [x] Implement [Twitch sign-in and token management](docs/DEVELOPMENT.md#twitch-authentication) in a separate developer tool.
-- [ ] Verify a live grant and connect EventSub chat.
+- [x] Test the [EventSub receiver](docs/DEVELOPMENT.md#eventsub-receiver) with simulated Twitch events, reconnects and replays.
+- [ ] Verify a live grant and activate chat in a controlled test channel.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.
 

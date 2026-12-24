@@ -177,34 +177,61 @@ func (s *Session) load() (Pair, error) {
 func (s *Session) Check(ctx context.Context) (time.Duration, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	_, delay, err := s.checkLocked(ctx)
+	return delay, err
+}
+
+// ChatCredentials verifies the pinned identity before a fresh subscription.
+// Only the access token leaves the session, never the refresh token.
+func (s *Session) ChatCredentials(ctx context.Context, expected string) (client, access string, validFor time.Duration, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if expected != s.bot {
+		return "", "", 0, ErrIdentity
+	}
+	started := time.Now()
+	validated, delay, err := s.checkLocked(ctx)
+	if err != nil {
+		return "", "", 0, err
+	}
+	return s.client, validated, max(time.Second, time.Until(started.Add(delay))), nil
+}
+
+func (s *Session) checkLocked(ctx context.Context) (string, time.Duration, error) {
 	p, err := s.load()
 	if err != nil {
-		return 0, err
+		return "", 0, err
 	}
 	delay, err := s.verify(ctx, p)
+	if err == nil {
+		return p.Access, delay, nil
+	}
 	if err != errUnauthorized {
-		return delay, err
+		return "", 0, err
 	}
 	next, err := s.exchange(ctx, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {p.Refresh}})
 	if err == ErrLogin {
 		if s.vault.Clear() != nil {
-			return 0, ErrStorage
+			return "", 0, ErrStorage
 		}
-		return 0, ErrLogin
+		return "", 0, ErrLogin
 	}
 	if err != nil {
-		return 0, err
+		return "", 0, err
 	}
 	// A rotated refresh token can be single-use. Persist the pair before
 	// network checks, but never authorize work until verification succeeds.
 	if s.vault.Save(next) != nil {
-		return 0, ErrStorage
+		return "", 0, ErrStorage
 	}
 	delay, err = s.verify(ctx, next)
 	if err == errUnauthorized {
-		return 0, ErrLogin
+		return "", 0, ErrLogin
 	}
-	return delay, err
+	if err != nil {
+		return "", 0, err
+	}
+	return next.Access, delay, nil
 }
 
 // Watch stops on verification failure. It never opens a login prompt on its own.
