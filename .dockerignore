@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!go.mod
+!go.sum
+!cmd/rageserver/main_linux.go
+!internal/app/*.go
+!internal/app/ui/app.js
+!internal/app/ui/style.css
+!internal/app/ui/index.html
+!internal/command/*.go
+!internal/command/catalog.json
+!internal/config/*.go
+!internal/diagnostics/*.go
+!internal/preview/*.go
+**/*_test.go

@@ -70,3 +70,35 @@ jobs:
           cache: false
       - run: go test ./cmd/ragesignin ./internal/twitchauth ./internal/eventsub ./internal/command ./internal/policy ./internal/diagnostics ./internal/app
       - run: go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
+  docker-persistence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Replace the container and verify the saved channel
+        run: |
+          set -euo pipefail
+          export COMPOSE_PROJECT_NAME="ragegptcheck${GITHUB_RUN_ID}"
+          trap 'docker compose logs; docker compose down -v' EXIT
+          docker compose config -q
+          docker compose up -d --build
+          url=http://127.0.0.1:37989
+          wait_for_app() {
+            curl -fsS --retry 15 --retry-delay 1 --retry-all-errors "$url/health" | grep -q ragegpt-local-preview
+          }
+          post() {
+            curl -fsS -H "Origin: $url" -H "X-RageGPT: preview" -d "$2" "$url/$1"
+          }
+          wait_for_app
+          test "$(docker compose port ragegpt 37989)" = "127.0.0.1:37989"
+          post try '~remind 1h sample' | grep -q 'Reminder #1 set'
+          post settings/paused/on ''
+          docker compose up -d --force-recreate
+          wait_for_app
+          curl -fsS "$url/state" | jq -e '.Settings.paused == true'
+          test -z "$(post try '~ping')"
+          post settings/paused/off ''
+          post try '~reminders' | grep -q '#1 '
+          post try '~unset 1' | grep -q 'canceled'

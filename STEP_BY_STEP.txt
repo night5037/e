@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 2, Step 016 tested locally. Live channel verification is pending.
+Phase 3, Step 017 packaged locally. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -71,7 +71,8 @@ C. Project progress
 014      Local diagnostics and failure recovery tested offline.
 015      Local owner dashboard, session counters and emergency stop tested.
 016      12 commands tested in simulation. A live Twitch test is pending.
-017+     Hosting and later features. No 24/7 deployment has been started.
+017      Docker packaging with a persistent volume. See docs/DOCKER.md.
+018      Next, automate release builds. No 24/7 host has been deployed.
 
 Full roadmap, steps 001 through 123
 https://github.com/night5037/e/blob/main/PROJECT_OUTLINE.txt

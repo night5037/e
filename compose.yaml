@@ -1,0 +1,14 @@
+services:
+  ragegpt:
+    build: .
+    ports:
+      - "127.0.0.1:37989:37989"
+    volumes:
+      - channel:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 8s
+volumes:
+  channel:

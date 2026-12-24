@@ -1,5 +1,5 @@
-// Package app owns the lifecycle of the offline preview. The HTTP listener
-// is loopback-only. No Twitch transport exists in this build.
+// Package app owns the lifecycle of the offline preview. Desktop and Compose
+// publish the dashboard on host loopback only. No Twitch transport exists in this build.
 package app
 
 import (
@@ -282,13 +282,35 @@ func serve(ctx context.Context, path string, cfg config.Config, open func(string
 		}
 		return fmt.Errorf("%w or unavailable at %s", ErrBusy, addr)
 	}
+	return serveListener(ctx, path, cfg, open, ln, ln.Addr().String())
+}
+
+// RunContainer is for the isolated Docker network only. The published host
+// and browser Origin stay fixed even though Docker forwards over a bridge.
+func RunContainer(ctx context.Context, dir string) error {
+	path := filepath.Join(dir, "config.local.json")
+	cfg, err := config.Load(path)
+	if err != nil || cfg.Port != 37989 {
+		return ErrSettings
+	}
+	ln, err := net.Listen("tcp4", "0.0.0.0:37989")
+	if err != nil {
+		return ErrBusy
+	}
+	return serveListener(ctx, path, cfg, func(string) error { return nil }, ln, "127.0.0.1:37989")
+}
+
+func serveListener(ctx context.Context, path string, cfg config.Config, open func(string) error, ln net.Listener, host string) error {
 	defer ln.Close()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	host := ln.Addr().String()
+
 	a := &application{path: path, settings: cfg, started: time.Now(), stop: cancel}
 	diagnostics.Record(diagnostics.Started)
 	server := &http.Server{ErrorLog: diagnostics.HTTPLog(), Handler: a.handler(host), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 8192}
+	if a.channel == nil {
+		return errors.New("cannot load channel.local.json")
+	}
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(ln) }()
 	launchErr := open("http://" + host + "/")

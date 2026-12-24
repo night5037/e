@@ -4,6 +4,10 @@
 
 RageGPT is an independent fan project in early development. The v0.0.6 dashboard runs offline and supports the first 12 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
 
+## Run with Docker
+
+Run `docker compose up -d --build` from this repository and open [the local dashboard](http://127.0.0.1:37989). Quit the desktop preview first. The container has its own persistent volume. [Docker guide and restart test](docs/DOCKER.md).
+
 ## Try the offline preview
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
@@ -81,6 +85,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Test [permissions, blocks, cooldowns and reply pacing](docs/DEVELOPMENT.md#chat-policy-and-send-queue) with simulated chat.
 - [x] Add local diagnostics, temporary settings recovery and isolated failure handling.
 - [x] Exercise all 12 starter commands in the simulated channel, including restart and reminder delivery.
+- [x] Package the local test channel for Docker with a persistent data volume.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.
