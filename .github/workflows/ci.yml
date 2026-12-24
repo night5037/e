@@ -102,7 +102,39 @@ jobs:
           test -z "$(post try '~ping')"
           post settings/paused/off ''
           post try '~reminders' | grep -q '#1 '
+          check_exit() {
+            local id=$1 expected=$2
+            for i in {1..40}; do
+              if [ "$(docker inspect -f '{{.State.Status}}' "$id")" = exited ]; then
+                test "$(docker inspect -f '{{.State.ExitCode}} {{.RestartCount}}' "$id")" = "$expected"
+                return
+              fi
+              sleep 1
+            done
+            docker logs "$id"
+            return 1
+          }
+          id=$(docker compose ps -q ragegpt)
+          post emergency ''
+          check_exit "$id" '0 0'
+
+          # Make only this disposable test volume read-only. A failed write
+          # probe should exhaust the actual Compose policy without editing data.
+          override="$RUNNER_TEMP/failure.yaml"
+          echo 'services: {ragegpt: {volumes: ["channel:/data:ro"]}}' > "$override"
+          docker compose -f compose.yaml -f "$override" up -d --force-recreate
+          failed=$(docker compose ps -aq ragegpt)
+          check_exit "$failed" '1 3'
+          docker logs "$failed" 2>&1 | grep -q 'data volume'
+
+          docker compose up -d --force-recreate
+          wait_for_app
+          curl -fsS "$url/state" | jq -e '.Settings.paused == true'
+          post settings/paused/off ''
           post try '~unset 1' | grep -q 'canceled'
+          id=$(docker compose ps -q ragegpt)
+          post quit ''
+          check_exit "$id" '0 0'
   package:
     needs: [verify, windows-signin, docker-persistence]
     if: github.event_name != 'pull_request'

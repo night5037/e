@@ -1,6 +1,7 @@
 services:
   ragegpt:
     build: .
+    restart: "on-failure:3"
     ports:
       - "127.0.0.1:37989:37989"
     volumes:

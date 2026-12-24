@@ -94,6 +94,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Package the local test channel for Docker with a persistent data volume.
 - [x] Automate Windows downloads and tag-based prereleases with GitHub Actions.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
+- [x] Deploy the private offline test channel on Railway and limit failure retries to three.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.
 
