@@ -27,3 +27,11 @@ func validURL(url string) bool {
 	n, err := strconv.ParseUint(port, 10, 16)
 	return err == nil && n > 0 && strconv.FormatUint(n, 10) == port
 }
+
+// OpenConsent is separate from the dashboard's loopback-only opener.
+func OpenConsent(target string) error {
+	if !strings.HasPrefix(target, "https://id.twitch.tv/oauth2/authorize?") || strings.ContainsAny(target, "\r\n\x00") {
+		return errors.New("invalid Twitch consent URL")
+	}
+	return openBrowser(target)
+}

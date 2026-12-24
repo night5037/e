@@ -31,3 +31,7 @@ backups/
 .vscode/
 .idea/
 .DS_Store
+
+# Encrypted credentials and atomic writes
+*.vault
+.vault-*

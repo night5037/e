@@ -29,6 +29,7 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 | Path | Purpose |
 | --- | --- |
 | cmd/ragebot | Offline input and output, clean exit and errors |
+| cmd/rageauth and internal/twitchauth | Browser consent, identity checks and encrypted token management |
 | cmd/ragedb | Explicit migration command for PostgreSQL |
 | internal/storage | Embedded migrations, user IDs, reminders and delivery attempts |
 | internal/app | Loopback HTTP server, embedded dashboard, lifecycle and feature switches |
@@ -42,7 +43,7 @@ Store future secrets outside Git. Ignore rules help with local files but do not 
 
 ## PostgreSQL storage
 
-Step 9 adds a Go storage package and a separate maintenance command. The dashboard still uses local preferences. It never opens a database or sends reminders. The next step is Twitch OAuth and identity verification.
+Step 9 adds a Go storage package and a separate maintenance command. The dashboard still uses local preferences. It never opens a database or sends reminders.
 
 Use a dedicated PostgreSQL 16 database with a private schema and a migration role that can create tables there. Supply the connection URL through the environment. For local development with a configured password file and a disposable database named ragegpt_dev, run the following from the repository root.
 
@@ -74,3 +75,30 @@ go test -race -count=1 ./...
 - Call `Recover` at startup and periodically. After 60 seconds, unconfirmed sends become uncertain and require review. They are never automatically resent. Database transactions alone cannot guarantee exactly one external chat delivery.
 
 Only personal one-shot timers are implemented here. Chat routing, an active scheduler, recurring timers, Twitch sends and production deployment remain separate work.
+
+## Twitch authentication
+
+Step 10 adds an opt-in developer command. It does not alter the offline Windows preview, join chat, send messages or start a permanent worker. Tests use synthetic credentials, a loopback callback and mock Twitch responses. A live sign-in still needs verification.
+
+### One-time setup
+
+1. Register a **public** Twitch client for the [PKCE authorization code flow](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/). Register exactly `http://localhost:37990/callback`. Run login on the computer with your browser. The local callback expires after three minutes.
+2. Supply `RAGEGPT_CLIENT_ID` and `RAGEGPT_BOT_ID` in the process environment. The latter must be the independently verified numeric Twitch ID of **RageGPT**. The broadcaster ID 36926489 belongs to **yourragegaming** and is rejected as the bot ID. No owner or moderator access is granted.
+3. Set `RAGEGPT_VAULT_KEY` from a private secret manager to standard padded Base64 of 32 cryptographically random bytes. Keep the same key across restarts. Keep it separate from the vault. Never paste credentials into chat, command arguments, test fixtures or Git. This flow uses no client secret or manually supplied access token.
+4. Run `go run ./cmd/rageauth login`. Sign in as RageGPT on Twitch and approve only `user:read:chat` and `user:write:chat`. Check the command result after the browser callback. A callback alone does not establish identity.
+
+### Operation
+
+| Command | Behavior |
+| --- | --- |
+| `go run ./cmd/rageauth check` | Validate the saved pair once and verify the broadcaster through Helix. |
+| `go run ./cmd/rageauth watch` | Validate at startup, then at least hourly while running. Stop with Ctrl+C. |
+| `go run ./cmd/rageauth revoke` | Request access token revocation and remove the readable local pair even if Twitch is unreachable. |
+
+Run one command at a time. Port 37991 on loopback guards against concurrent processes. Stop watch before signing in again or revoking. The command checks the app ID, login, numeric user ID and exact scope set. It verifies the target separately by login and ID. The encrypted pair lives under the user configuration directory in `RageGPT/twitch.vault` and is bound to the app and bot IDs.
+
+On a 401, one caller rotates the pair and checks it again. If rotation succeeds but validation is temporarily unavailable, the newly encrypted credentials remain available for the next check. No work is authorized by a failed check. Watch exits on failure. Retry after an outage. If Twitch rejects the refresh grant, sign in again. For a lost key, unreadable file, unconfirmed revocation or complete removal of the app grant, disconnect it in [Twitch Connections](https://www.twitch.tv/settings/connections) before replacing local credentials.
+
+[Twitch validation](https://dev.twitch.tv/docs/authentication/validate-tokens/) · [Token refresh](https://dev.twitch.tv/docs/authentication/refresh-tokens/) · [Revocation](https://dev.twitch.tv/docs/authentication/revoke-tokens/)
+
+Step 11 adds the EventSub connection, reconnect handling and event deduplication.
