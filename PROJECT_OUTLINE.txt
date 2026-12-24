@@ -1,0 +1,297 @@
+RageGPT
+Full project outline | 24 December 2026 | Research and design
+
+An independent community Twitch bot for YourRAGE Gang
+https://www.twitch.tv/yourragegaming
+
+1. PROJECT BRIEF
+================
+
+RageGPT should be useful even when Rage has been offline for days. A viewer
+can set an away status, return to a reminder, look up an old YRG reference,
+or start a trivia round. When a stream starts, the bot should quiet down.
+
+Bot account        RageGPT
+Channel login      yourragegaming
+Broadcaster ID     36926489
+Command prefix     ~
+Chat role          Regular chatter
+Hosting goal       24/7, independent of the owner's desktop
+Language           Go
+Command target     250+ distinct commands, excluding aliases
+Status             Pre-release. No public deployment or executable yet.
+
+The project stands alone. YourClipper integration is outside its scope.
+The channel login must resolve to the expected ID before chat is enabled.
+The shorter login yourrage belongs to another account.
+
+Hvdras is the primary reference for command meanings, social interactions,
+music and personal controls. PotatBotat informs emote tools and offline
+settings. Supibot informs aliases and command chaining. Fossabot,
+StreamElements and Nightbot inform management and scheduling. These are
+design references. RageGPT is independent of those services and of the
+streamer. No endorsement or access to their private systems is assumed.
+
+2. FIRST RELEASE AND PRODUCT RULES
+=================================
+
+The first user-facing release should support twelve canonical commands.
+
+  ~commands  ~ping                    Help and connection health
+  ~afk       ~gn         ~rafk         Away status and recovery
+  ~remind    ~reminders  ~unset        Personal timers and cancellation
+  ~block     ~unblock    ~optout       Personal contact preferences
+  ~optin                              Restore a selected interaction
+
+Examples
+
+  ~afk dinner            Clear on return. Allow recovery after a mistake.
+  ~remind 20m stretch    Return an ID and due time without echoing the note.
+  ~unset 42              Cancel a pending reminder owned by the requester.
+  ~block @name all       Prevent targeted interactions through this bot.
+
+Use ~help as a shortcut for ~commands. Share cooldowns across aliases.
+Keep ~mc for moderator checks, ~linecount for counts, ~gifters for cookie
+rankings, ~subgifters for Twitch gifts, ~compare for music compatibility
+and ~comparechannels for channel comparisons. Keep ~set read-only and
+~unset scoped to personal timers. Leave ~rem unassigned.
+
+Chat is public. Never solicit secrets in chat. Keep private notes on the
+authenticated dashboard. Check consent when scheduling and delivering.
+Give users access to opt-out and deletion controls. Retain only necessary
+data, and do not build a public archive of viewer messages.
+
+Use separate live and offline policies. Pause offline-only prompts when
+stream state is uncertain. Ignore self messages, duplicate events, quoted
+commands and other bots' triggers. Start with a proposed shared ceiling of
+10 replies per rolling 30 seconds, spaced at least two seconds apart, and
+respect stricter channel settings. Hold automated Shared Chat replies until
+routing is verified. Test in a controlled channel before public operation.
+
+3. ROADMAP
+==========
+
+Each number identifies one work item. Version labels are targets. Step 7
+formalizes the repository that was initialized early with a README.
+The starter release includes a small working slice of later modules.
+Later steps expand those features without changing familiar commands.
+
+PHASE 1 | Research and planning
+  001  Compare bot commands, accessibility, cooldowns and feature gaps.
+  002  Verify public APIs, permissions, quotas, costs and data retention.
+  003  Research YRG history, offline culture, language and command conflicts.
+  004  Specify 250+ commands with examples, aliases, arguments, access,
+       cooldowns, modes, dependencies, errors and privacy behavior.
+  005  Design the Go service, module boundaries, data model and security.
+  006  Compare 24/7 hosts, storage, domains and monthly operating costs.
+
+  Outputs: competitive review, feature database, API registry, YRG knowledge
+  base, command encyclopedia, technical design and cost comparison.
+  Steps 001–003 have research editions. Some questions remain open.
+  Authenticated tests and all implementation milestones are still pending.
+
+PHASE 2 | Foundation | v0.0.1 through v0.1.0
+  007  Set up the repository structure, Go toolchain and development guide.
+  008  Create the application entry point, configuration and module lifecycle.
+  009  Add database migrations, stable IDs and transactional timer storage.
+  010  Implement Twitch OAuth, identity checks, token refresh and revocation.
+  011  Connect EventSub, handle reconnects and suppress duplicate events.
+  012  Parse commands, aliases and arguments and route to handlers.
+  013  Enforce access, targeted blocks, cooldowns and a shared send queue.
+  014  Add redacted logs, error handling and recovery paths.
+  015  Build the initial owner dashboard with status and stop controls.
+  016  Release the first 12 commands for controlled channel testing.
+
+  Exit check: restart with a pending timer, reconnect after a dropped
+  session and confirm a single delivery, correct ownership and quiet mode.
+
+PHASE 3 | Hosting and reliability | v0.2.0
+  017  Package the service with Docker and persistent storage.
+  018  Automate tests and builds with GitHub Actions.
+  019  Deploy to an approved always-on host independent of the desktop.
+  020  Configure automatic restarts and bounded recovery attempts.
+  021  Schedule database backups and document retention.
+  022  Monitor service health, connection state and delayed jobs.
+  023  Add versioned updates and rollback with migration checks.
+  024  Run extended uptime, reconnect and recovery tests.
+
+PHASE 4 | Core community functionality | v0.3.0
+  025  Expand AFK, goodnight, temporary absence and status recovery.
+  026  Add recurring, timezone-aware and event-triggered reminders.
+  027  Store personal language, timezone and notification preferences.
+  028  Support personal shortcuts with clear alias precedence.
+  029  Add consensual social interactions and virtual cookies.
+  030  Extend blocking, opt-outs, deletion and privacy controls.
+  031  Provide Twitch account and stream utilities.
+  032  Build owner-controlled custom commands and safe template variables.
+  033  Configure separate online and offline command groups.
+  034  Allow bounded read-only command chains without arbitrary code.
+
+PHASE 5 | Twitch history and analytics | v0.4.0
+  035  Integrate Lurkology for supported aggregate lookups.
+  036  Integrate Jaylen's indexed Twitch event summaries.
+  037  Add verified PotatBotat lookup routes where permitted.
+  038  Query historical events with dates, pagination and coverage labels.
+  039  Build stream history, categories, duration and title lookups.
+  040  Compare channels using matching dates and metric definitions.
+  041  Compute permitted chat activity and emote aggregates.
+  042  Build opt-in offline statistics with clearly defined denominators.
+  043  Add a timezone-aware stream calendar.
+  044  Track verified historical milestones and data gaps.
+
+PHASE 6 | Emotes and image hosting | v0.5.0
+  045  Read 7TV sets and changes.
+  046  Distinguish BetterTTV shared and channel emotes.
+  047  Add FrankerFaceZ and handle missing rooms gracefully.
+  048  Include Twitch emotes and preserve exact case.
+  049  Add provider-aware search, usage statistics and history.
+  050  Build a separate image upload service with revocable access.
+  051  Build browser and mobile uploads with paste and drag-and-drop.
+  052  Support Chatterino multipart upload and private deletion links.
+  053  Provide a ShareX uploader configuration.
+  054  Validate, resize, convert and compress images and animated GIFs.
+  055  Create an emote studio with cropping, previews and format checks.
+  056  Manage storage quotas, expiry, deletion and migration.
+  057  Add abuse reports, review tools and upload rate limits.
+  058  Offer a separate plain-text paste tool with expiry controls.
+
+  Goal: short image URLs that users can paste in chat when links are
+  allowed. Begin with authenticated uploads. Strip sensitive metadata,
+  verify actual file content and test deletion before opening uploads.
+  Consider short video formats only after storage and moderation review.
+
+PHASE 7 | Entertainment and utilities | v0.6.0
+  059  Link Last.fm accounts with consent and support unlinking.
+  060  Calculate clearly labeled listening overlap.
+  061  Add opt-in music leaderboards and artist lookup.
+  062  Provide sports schedules and scores with NBA support first.
+  063  Add city-level forecasts and time conversion.
+  064  Look up public game information.
+  065  Support anime and manga queries.
+  066  Add film and television information.
+  067  Offer definitions and user-requested translation.
+  068  Add unit conversion, calculations and general utilities.
+  069  Create source-backed trivia and answer checking.
+  070  Add multiplayer word, board and guessing games.
+  071  Schedule optional daily challenges.
+  072  Build community polls with one vote per eligible participant.
+
+PHASE 8 | Community profiles and recaps | v0.7.0
+  073  Create opt-in profiles with private defaults.
+  074  Offer banners, colors, bios and favorite emotes.
+  075  Add nonmonetary achievements, titles and badges.
+  076  Offer personal activity breakdowns with coverage dates.
+  077  Create voluntary leaderboards with removal controls.
+  078  Produce monthly community recaps.
+  079  Create annual YRG Wrapped summaries.
+  080  Celebrate verified milestones with configurable notifications.
+  081  Collect feature suggestions and votes.
+
+PHASE 9 | Artificial intelligence | v0.8.0
+  082  Compare models on quality, latency, privacy and operating cost.
+  083  Retrieve source-linked YRG history, terms and trivia.
+  084  Define a concise community voice distinct from the streamer.
+  085  Handle slang, case-sensitive emotes and historical context.
+  086  Bound conversation context and honor deletion preferences.
+  087  Respond only to enabled direct mentions and explicit invocations.
+  088  Add question answering, explanation and rewriting commands.
+  089  Summarize permitted recent discussion without exposing private data.
+  090  Produce evidence-based stream recaps.
+  091  Retrieve related older moments and callbacks.
+  092  Cite sources and disclose uncertainty about dates and origins.
+  093  Isolate untrusted content, restrict tools and enforce usage budgets.
+  094  Test factual accuracy, personality, refusal behavior and silence.
+
+PHASE 10 | Public website and administration | v0.9.0
+  095  Create original red, black and white RageGPT branding.
+  096  Build the homepage with an honest service status.
+  097  Publish a searchable directory of enabled commands and examples.
+  098  Implement Twitch sign-in with separate owner and viewer roles.
+  099  Display consented profiles and leaderboards.
+  100  Present aggregate statistics with definitions and date ranges.
+  101  Manage reminders and private notes.
+  102  Provide music settings and listening comparisons.
+  103  Integrate image history, uploads, expiry and deletion.
+  104  Publish a searchable emote directory.
+  105  Build the YRG dictionary and source-backed community archive.
+  106  Expand the private dashboard with configuration and service health.
+  107  Document a versioned public API for approved original data.
+  108  Publish service and provider status.
+  109  Maintain changelogs, bug reports and support information.
+  110  Verify mobile layouts, keyboard navigation and accessibility.
+
+PHASE 11 | Production readiness | v1.0.0
+  111  Audit every enabled command, alias and permission.
+  112  Test provider errors, timeouts, quota responses and stale data.
+  113  Verify database integrity, migrations and duplicate handling.
+  114  Review security, consent, retention and data deletion.
+  115  Measure resource consumption and optimize slow paths.
+  116  Simulate busy chat with synthetic events and no public sends.
+  117  Test host restarts, network interruptions and failed updates.
+  118  Restore backups into an isolated environment and verify results.
+  119  Test website flows and owner access boundaries.
+  120  Run an extended soak test with monitored recovery.
+  121  Finish installation, recovery and operator documentation.
+  122  Repeat the final review and record any remaining limitations.
+  123  Deploy the approved release, verify health and retain rollback.
+
+4. PROVIDERS AND ENGINEERING DECISIONS
+=====================================
+
+Twitch is the core dependency. The proposed single-account client uses
+EventSub WebSockets with user:read:chat and user:write:chat for replies.
+Validate the token on startup and hourly. Test refresh and reauthorization
+before relying on unattended operation. Review app-token grants separately.
+
+Consider SQLite for a single process and PostgreSQL for concurrent services.
+Choose after measuring workload and testing backup recovery. The main bot,
+dashboard and upload service should fail independently. Give every external
+provider a timeout, cache policy, quota handling and a disable switch.
+Do not turn missing data into a zero or claim an indexed record is live.
+
+Provider candidates by feature
+
+  Streams       Twitch, Lurkology, Jaylen, DecAPI and TwitchTracker
+  Emotes        7TV, BetterTTV, FrankerFaceZ, Twitch and PotatBotat
+  Music         Last.fm and MusicBrainz
+  Sports        BALLDONTLIE and other licensed score feeds
+  Utilities     Open-Meteo, dictionaries and translation services
+  Entertainment IGDB, Steam, AniList, TVmaze, Open Trivia DB and PokeAPI
+  Storage       S3-compatible object storage with usage caps and expiry
+
+Prefer free and open-source options. No paid subscriptions, domains,
+storage or AI services without owner approval. A cheap application server
+may need a separate AI provider. Core commands must work when AI is off.
+No credentials, private logs, user records or deletion keys belong in Git.
+
+5. YRG RESEARCH AND REVIEW
+==========================
+
+Keep publication dates separate from broadcast dates. Distinguish what
+Rage said, what an upload title shows and what fans call a running joke.
+Never infer someone's current role from an old appearance. Preserve exact
+emote names. Only quote material with a reliable speaker and source.
+
+The first research passes compared 16 projects and 41 service interfaces.
+The current YRG research edition contains 75 draft entries, 18 trivia
+questions and 19 chapter links. Chapter markers are navigation aids.
+The complete iceberg dialogue, first use of some jokes, full roster of
+dogs and live channel command inventory remain unverified.
+
+For every numbered step
+
+  Swarm       Split the work by specialty where independent work helps.
+  Zerg        Check sources, permissions, edge cases and failure paths.
+  Gauntlet    Correct defects and rerun the relevant checks.
+  Checkpoint  Record evidence, decisions, test results and open questions.
+
+Reference links
+
+  https://hvdras.dev/commands
+  https://potat.app/help
+  https://github.com/Supinic/supibot
+  https://dev.twitch.tv/docs/chat/
+  https://legal.twitch.com/en/legal/developer-agreement/
+  https://lurkology.com/developers/docs
+  https://twitch-events.itsjaylen.com/api/docs
+  https://wiki.chatterino.com/Image%20Uploader/
