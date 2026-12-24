@@ -12,6 +12,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/policy"
 )
 
 const welcome = `{"metadata":{"message_type":"session_welcome"},"payload":{"session":{"id":"session-1","status":"connected","keepalive_timeout_seconds":10}}}`
@@ -216,6 +217,12 @@ func TestTransferDestinationsAndRetry(t *testing.T) {
 	}
 }
 
+type testPreferences struct{}
+
+func (testPreferences) Allowed(context.Context, string, string, string, bool) (bool, error) {
+	return true, nil
+}
+
 func TestNotificationDispatch(t *testing.T) {
 	h := startLocal(t, 4)
 	c := h.connect(t, endpoint)
@@ -223,28 +230,39 @@ func TestNotificationDispatch(t *testing.T) {
 	raw := strings.Replace(notice("alias"), "~Ping", "~remindme 30m Keep  EmoteCase", 1)
 	h.send(t, c, raw)
 	h.send(t, c, raw)
-	h.send(t, c, revoked)
-	if err := receive(t, h, h.done); err != ErrRevoked || len(h.out) != 1 {
-		t.Fatal("unexpected input count", err)
-	}
+	handled := make(chan struct{}, 2)
 	router, err := command.New(map[string]command.Handler{
 		"remind": func(_ context.Context, req command.Request) (string, error) {
 			if req.UserID != "12345" || req.ID != "c-alias" || req.DeliveryID != "d-alias" || len(req.Args) != 2 || req.Args[1] != "Keep  EmoteCase" {
 				t.Fatal("lost message fields")
 			}
+			handled <- struct{}{}
 			return "simulated", nil
 		},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
+	worker, err := policy.New(router, policy.Controls{Preferences: testPreferences{}, Snapshot: func(name, id string) policy.Snapshot {
+		return policy.Snapshot{ChannelID: "36926489", Generation: h.stats.Generation.Load(), Active: true, Enabled: true, Connected: h.stats.Ready.Load(), SingleChannel: true}
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	finished := make(chan error, 1)
+	go func() {
+		finished <- worker.Run(h.ctx, h.out, func(context.Context, policy.Reply) (policy.Receipt, error) {
+			t.Error("unexpected send during cold start")
+			return policy.Receipt{}, nil
+		})
+	}()
+	receive(t, h, handled)
+	h.send(t, c, revoked)
+	if err := receive(t, h, h.done); err != ErrRevoked {
+		t.Fatal(err)
+	}
 	close(h.out)
-	var replies []string
-	err = router.Consume(t.Context(), h.out, func(_ context.Context, reply string) error {
-		replies = append(replies, reply)
-		return nil
-	})
-	if err != nil || len(replies) != 1 || replies[0] != "simulated" {
-		t.Fatal("command was not routed", err)
+	if err := receive(t, h, finished); err != nil || len(handled) != 0 {
+		t.Fatal("duplicate or failed dispatch", err)
 	}
 }

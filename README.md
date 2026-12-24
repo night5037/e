@@ -74,6 +74,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Implement [Twitch sign-in and token management](docs/DEVELOPMENT.md#twitch-authentication) in a separate developer tool.
 - [x] Test the [EventSub receiver](docs/DEVELOPMENT.md#eventsub-receiver) with simulated Twitch events, reconnects and replays.
 - [x] Route [commands and aliases](docs/DEVELOPMENT.md#command-routing) through the shared parser.
+- [x] Test [permissions, blocks, cooldowns and reply pacing](docs/DEVELOPMENT.md#chat-policy-and-send-queue) with simulated chat.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [ ] Finalize hosting and production storage.
 - [ ] Test the first 12 commands in a controlled channel before a public rollout.

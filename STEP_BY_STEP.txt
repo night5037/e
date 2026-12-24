@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 2, Step 012 implemented. Step 013 is next.
+Phase 2, Step 013 tested offline. Step 014 is next.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -54,8 +54,8 @@ C. Project progress
 011      EventSub tested with local WebSockets. No live chat connection.
 012      Shared parser and routing tested for 256 commands and 52 aliases.
          Only ~ping and ~commands (also ~help) have preview reply handlers.
-013      Next: permissions, targeted blocks, cooldowns and shared send queue.
-014      Redacted logging and recovery.
+013      Permissions, blocks, cooldowns and reply queue tested offline.
+014      Next step is redacted logging and recovery.
 015      Owner controls and status.
 016      Controlled test of the first 12 commands before public rollout.
 017+     Hosting and later features. No 24/7 deployment has been started.

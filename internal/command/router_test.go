@@ -56,7 +56,7 @@ func TestDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	delete(handlers, "remind")
-	in := Input{"chat", "event", "42", "~ReMiNdME 1h30m Bring  YRG Merch"}
+	in := Input{ID: "chat", DeliveryID: "event", UserID: "42", Text: "~ReMiNdME 1h30m Bring  YRG Merch"}
 	if _, reply, err := router.Dispatch(t.Context(), in); reply != "handled" || err != nil {
 		t.Fatal(err)
 	}
@@ -94,31 +94,5 @@ func TestRegistryIntegrity(t *testing.T) {
 	check, _ := Lookup("commands")
 	if check.Aliases[0] != "help" {
 		t.Fatal("registry was mutated")
-	}
-}
-
-func TestConsume(t *testing.T) {
-	r, err := New(map[string]Handler{"ping": func(context.Context, Request) (string, error) { return "pong", nil }})
-	if err != nil {
-		t.Fatal(err)
-	}
-	q := make(chan Input, 4)
-	for _, text := range []string{"hi", "~ping extra", "~away", "~ping"} {
-		q <- Input{Text: text}
-	}
-	close(q)
-	fail := errors.New("consumer stopped")
-	if err := r.Consume(t.Context(), q, func(_ context.Context, text string) error {
-		if text != "pong" {
-			t.Fatal("unexpected reply")
-		}
-		return fail
-	}); err != fail {
-		t.Fatal("sink error lost", err)
-	}
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
-	if err := r.Consume(ctx, make(chan Input), func(context.Context, string) error { return nil }); err != context.Canceled {
-		t.Fatal(err)
 	}
 }

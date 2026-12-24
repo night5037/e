@@ -19,6 +19,7 @@ const endpoint = "wss://eventsub.wss.twitch.tv/ws"
 // Stats contains no user IDs, message bodies or reconnect URLs.
 type Stats struct {
 	Ready                    atomic.Bool
+	Generation               atomic.Uint64
 	Gaps, Transfers, Dropped atomic.Uint64
 }
 
@@ -240,6 +241,7 @@ func (l *listener) session(parent context.Context, client, token string, ttl tim
 				if err != nil {
 					return err
 				}
+				l.stats.Generation.Add(1)
 				l.stats.Ready.Store(true)
 			case "session_reconnect":
 				if pending != nil {
@@ -256,6 +258,7 @@ func (l *listener) session(parent context.Context, client, token string, ttl tim
 			case "notification":
 				msg, accept := l.filter.accept(f.raw, sub, time.Now())
 				if accept {
+					msg.Generation = l.stats.Generation.Load()
 					select {
 					case l.out <- msg:
 					default:

@@ -124,5 +124,9 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 	}
 	f.deliveries[m.ID], f.chats[e.ID] = true, true
 	f.queue = append(f.queue, replayRecord{m.ID, e.ID, now.Add(maxMessageAge + futureSkew)})
-	return Message{ID: e.ID, DeliveryID: m.ID, UserID: e.User, Text: text}, true
+	stamp := m.Stamp
+	if stamp.After(now) {
+		stamp = now
+	}
+	return Message{Received: stamp, ID: e.ID, DeliveryID: m.ID, UserID: e.User, Text: text}, true
 }

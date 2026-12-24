@@ -41,6 +41,7 @@ CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Lin
 | internal/config | Validated local settings and file replacement |
 | internal/desktop | Platform-specific browser launch and startup errors |
 | internal/preview | Two read-only handlers and local feedback |
+| internal/policy | Permission checks, cooldowns and one shared reply queue |
 | internal/command | Catalog, argument validation and routing |
 | .github/workflows/ci.yml | Formatting, static analysis, race tests and compilation |
 | PROJECT_OUTLINE.txt | Ordered roadmap and operating rules |
@@ -153,4 +154,23 @@ The parser requires an initial tilde and folds ASCII command names only. It pres
 
 The receiver and local tester share `command.Input`. Dispatch resolves aliases before invoking an explicitly registered canonical handler. The request carries the chat ID, delivery ID and sender ID separately from the arguments. Keep arguments out of logs. The local tester displays planned status or usage separately from bot output. It never turns a planned command into an action.
 
-Run `go test ./internal/command ./internal/preview ./internal/eventsub` to check all catalog examples and aliases, invalid inputs and simulated WebSocket dispatch. When editing the catalog, update the corresponding [example](../internal/command/testdata/examples.txt) in the same order. Access, mode and cooldown fields describe future policy. Step 13 must enforce permissions, blocks, cooldowns and the shared send queue before any public replies.
+Run `go test ./internal/command ./internal/preview ./internal/eventsub` to check all catalog examples and aliases, invalid inputs and simulated WebSocket dispatch. When editing the catalog, update the corresponding [example](../internal/command/testdata/examples.txt) in the same order. The chat worker enforces the catalog access, mode and cooldown fields. Local preview replies remain independent of the worker.
+
+## Chat policy and send queue
+
+Step 13 runs against simulated chat. No executable starts a public sender, and no additional command handlers are enabled. The local dashboard is a parser and reply preview. It cannot change viewer consents or blocks.
+
+### Integration contract
+
+Use one `policy.Worker` for the bot account. Run it with the bounded EventSub input channel, an explicitly configured router and a sender that honors cancellation. The preview's direct `Dispatch` method is for synthetic input only. Run migration 002 with the existing migration tool before using the PostgreSQL preferences store.
+
+Supply a concurrency-safe snapshot of the channel ID, active and pause settings, feature switch, confirmed single-channel routing, stream mode, slow mode, deletion state, and EventSub readiness and generation. The zero value denies dispatch. A new subscription increments the generation, invalidating earlier work. A planned WebSocket handoff preserves the generation. Live sources for these controls and a Twitch sender still need integration.
+
+1. Resolve aliases and arguments. Reject missing identities, unknown commands, unregistered handlers, stale events, wrong channels and inactive features. Offline-only commands require confirmed offline state.
+2. Use the verified sender ID for self access and a separately configured numeric ID for owner access. Resolve target logins through a trusted lookup. Keep the account that owns a block separate from the blocked peer. Handler code must use the verified IDs and enforce ownership of any stored record.
+3. Check PostgreSQL preferences before the handler and again before delivery. Opt-in features require both parties to consent. A recipient can block the sender for one canonical command or all features. Unblocking preserves opt-outs. Self-service privacy controls remain available to undo a prior choice. Storage errors suppress the affected action.
+4. Reserve global and per-user cooldowns together under the canonical name before invoking a handler. A rejected invocation consumes neither limit. At 16,384 active reservations, refuse new reservations until space expires. These cooldowns are in memory.
+5. Use one queue of up to 32 pending replies. Discard overflow, empty or multiline text and replies over 450 Unicode characters. Discard work 15 seconds after the source event, on shutdown, or when a final eligibility check fails. Queue entries omit incoming argument lists.
+6. Wait 30 seconds on worker startup. Allow at most 10 attempts per rolling 30 seconds, separated by at least two seconds or a longer channel slow-mode interval. Honor a later provider reset time. Count only confirmed success. An ambiguous result consumes a slot and is never automatically retried.
+
+Run `go test -race ./internal/policy ./internal/eventsub` for simulated events and timing checks. Run the PostgreSQL integration tests above for consent, block direction, persistence and alias coverage. No live account is needed.

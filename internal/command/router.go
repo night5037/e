@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 )
@@ -123,12 +124,17 @@ func Directory(starterOnly bool) []string {
 
 type Input struct {
 	ID, DeliveryID, UserID, Text string
+	Received                     time.Time
+	Generation                   uint64
 }
 
 type Request struct {
 	ID, DeliveryID, UserID string
-	Command                Spec
-	Args                   []string
+	// SubjectID is the affected account. PeerID identifies the other party
+	// for self-owned block settings. Neither comes directly from chat text.
+	SubjectID, PeerID string
+	Command           Spec
+	Args              []string
 }
 
 var (
@@ -158,7 +164,7 @@ func Parse(in Input) (Request, error) {
 	if !ok {
 		return Request{Command: spec}, ErrUsage
 	}
-	return Request{in.ID, in.DeliveryID, in.UserID, spec, args}, nil
+	return Request{ID: in.ID, DeliveryID: in.DeliveryID, UserID: in.UserID, Command: spec, Args: args}, nil
 }
 
 type Handler func(context.Context, Request) (string, error)
@@ -177,57 +183,31 @@ func New(handlers map[string]Handler) (Router, error) {
 	return r, nil
 }
 
-// Dispatch returns the parsed request for local inspection. Do not log Args.
+// Resolve does not invoke the handler. Chat workers must authorize first.
+func (r Router) Resolve(in Input) (Request, Handler, error) {
+	req, err := Parse(in)
+	if err != nil {
+		return req, nil, err
+	}
+	h := r.handlers[req.Command.Name]
+	if h == nil {
+		return req, nil, ErrPlanned
+	}
+	return req, h, nil
+}
+
+// Dispatch is for the isolated local preview. EventSub uses policy.Worker.
 func (r Router) Dispatch(ctx context.Context, in Input) (Request, string, error) {
 	if err := ctx.Err(); err != nil {
 		return Request{}, "", err
 	}
-	req, err := Parse(in)
+	req, h, err := r.Resolve(in)
 	if err != nil {
 		return req, "", err
-	}
-	h := r.handlers[req.Command.Name]
-	if h == nil {
-		return req, "", ErrPlanned
 	}
 	reply, err := h(ctx, req)
 	if err != nil {
 		return req, "", err
 	}
 	return req, reply, nil
-}
-
-// Consume runs on the consumer side of the bounded EventSub queue. A local
-// sink receives only successful replies, never raw input or usage errors.
-// No production caller starts this worker until access policies are in place.
-func (r Router) Consume(ctx context.Context, queue <-chan Input, sink func(context.Context, string) error) error {
-	if queue == nil || sink == nil {
-		return errors.New("missing command queue or sink")
-	}
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case in, ok := <-queue:
-			if !ok {
-				return ctx.Err()
-			}
-			_, reply, err := r.Dispatch(ctx, in)
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			switch err {
-			case ErrUnknown, ErrUsage, ErrPlanned, ErrDisabled:
-				continue
-			case nil:
-				if reply != "" {
-					if err := sink(ctx, reply); err != nil {
-						return err
-					}
-				}
-			default:
-				return err
-			}
-		}
-	}
 }

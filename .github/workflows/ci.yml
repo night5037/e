@@ -68,5 +68,5 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: go test ./cmd/ragesignin ./internal/twitchauth ./internal/eventsub ./internal/command
+      - run: go test ./cmd/ragesignin ./internal/twitchauth ./internal/eventsub ./internal/command ./internal/policy
       - run: go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
