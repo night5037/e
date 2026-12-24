@@ -1,0 +1,1311 @@
+RageGPT  /  YRG command directory
+=================================
+
+256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
+
+Preview   ~ping and ~commands work locally. ~help is an alias for ~commands.
+Planned   The other 254 entries describe intended behavior. The tester
+          checks their syntax without running the action. Chat is offline.
+
+Use <...> for required arguments and [...] for optional ones. Leave the
+brackets out when typing. Keep emote capitalization. Use double quotes to
+group words. Chat is public, so keep private information out of commands.
+Examples use placeholder names. Access requirements describe the design.
+
+INDEX
+-----
+001-012   First 12
+013-018   Status
+019-027   Reminders
+028-033   Preferences
+034-036   Privacy
+037-039   Aliases
+040-045   Profiles
+046-054   Stats
+055-059   Cookies
+060-062   Achievements
+063-067   Polls
+068-070   Community
+071-090   Twitch
+091-105   Stream history
+106-117   Events
+118-135   Emotes
+136-151   Music
+152-165   Sports
+166-169   Weather
+170-173   Time
+174-176   TV
+177-179   Movies
+180-183   Anime
+184-191   Gaming
+192-195   Language
+196-198   Books
+199-200   Utilities
+201-214   YRG
+215-242   Games
+243-249   AI
+250-256   Tools
+
+FIRST 12
+========
+
+001  ~commands [command]    [Preview]
+     Alias    ~help
+     List the starter commands or check command syntax and aliases.
+     Example  ~commands unset
+
+002  ~ping    [Preview]
+     Check whether the bot can respond.
+
+003  ~afk [reason]    [Planned]
+     Alias    ~away
+     Mark yourself away until ordinary chat resumes. Respond once to a direct
+     mention.
+     Example  ~afk studying
+     Access   Self
+
+004  ~gn [note]    [Planned]
+     Alias    ~goodnight
+     Set a goodnight status until your next ordinary message.
+     Example  ~gn early class
+     Access   Self
+
+005  ~rafk    [Planned]
+     Restore the last status within 60 seconds of accidental return.
+     Access   Self
+
+006  ~remind <duration> <note>    [Planned]
+     Alias    ~remindme
+     Create a personal reminder with a persistent ID.
+     Example  ~remind 20m homework
+     Access   Self
+
+007  ~reminders [page]    [Planned]
+     Alias    ~myreminders
+     List your pending IDs and due times.
+     Example  ~reminders 1
+     Access   Self
+
+008  ~unset <id>    [Planned]
+     Alias    ~cancel
+     Cancel one of your pending reminders.
+     Example  ~unset 42
+     Access   Self
+
+009  ~block <@user> <feature>    [Planned]
+     Prevent targeting by a user for a feature or all features.
+     Example  ~block @alex all
+     Access   Self
+
+010  ~unblock <@user> <feature>    [Planned]
+     Remove your chosen block without changing opt-outs.
+     Example  ~unblock @alex all
+     Access   Self
+
+011  ~optout <feature>    [Planned]
+     Disable a feature and suppress matching pending interactions.
+     Example  ~optout remind
+     Access   Self
+
+012  ~optin <feature>    [Planned]
+     Enable a selected feature while retaining blocks.
+     Example  ~optin remind
+     Access   Self
+
+
+STATUS
+======
+
+013  ~brb [reason]    [Planned]
+     Set a short break with automatic expiry after 15 minutes.
+     Example  ~brb food
+     Access   Self
+
+014  ~back    [Planned]
+     Alias    ~return
+     Clear your current away status explicitly.
+     Access   Self
+
+015  ~status [@user]    [Planned]
+     Show a voluntarily shared status.
+     Example  ~status @alex
+
+016  ~awayuntil <time> [note]    [Planned]
+     Set an away status until the next specified local time.
+     Example  ~awayuntil 17:30 class
+     Access   Self
+
+017  ~quiet <duration>    [Planned]
+     Temporarily mute bot mentions aimed at you.
+     Example  ~quiet 1h
+     Access   Self
+
+018  ~resume    [Planned]
+     End your temporary quiet period.
+     Access   Self
+
+
+REMINDERS
+=========
+
+019  ~remindat <date> <time> <note>    [Planned]
+     Schedule a one-time local reminder.
+     Example  ~remindat 2027-02-10 18:00 practice
+     Access   Self
+
+020  ~snooze <id> <duration>    [Planned]
+     Delay your recent reminder from now.
+     Example  ~snooze 42 10m
+     Access   Self
+
+021  ~reschedule <id> <duration>    [Planned]
+     Move a pending reminder relative to now.
+     Example  ~reschedule 43 2h
+     Access   Self
+
+022  ~repeatreminder <interval> <count> <note>    [Planned]
+     Schedule up to seven daily or weekly notices.
+     Example  ~repeatreminder 1d 3 stretch
+     Access   Self
+
+023  ~reminduser <@user> <duration> <note>    [Planned]
+     Schedule a reminder for a consenting recipient.
+     Example  ~reminduser @alex 30m meetup
+     Access   Opt-in
+
+024  ~nextchat <@user> <note>    [Planned]
+     Queue a notice for a consenting user's next chat here.
+     Example  ~nextchat @alex check schedule
+     Access   Opt-in
+
+025  ~nextreminder    [Planned]
+     Show time remaining on your nearest scheduled notice.
+     Access   Self
+
+026  ~pausealerts <duration>    [Planned]
+     Hold your scheduled notices temporarily.
+     Example  ~pausealerts 2h
+     Access   Self
+
+027  ~unpausealerts    [Planned]
+     Resume paused scheduled notices.
+     Access   Self
+
+
+PREFERENCES
+===========
+
+028  ~timezone <zone>    [Planned]
+     Alias    ~tz
+     Set your preferred IANA timezone.
+     Example  ~timezone America/New_York
+     Access   Self
+
+029  ~clockformat <format>    [Planned]
+     Choose 12h or 24h reminder times.
+     Example  ~clockformat 24h
+     Access   Self
+
+030  ~unping <on/off>    [Planned]
+     Suppress direct tags in replies to you.
+     Example  ~unping on
+     Access   Self
+
+031  ~compact <on/off>    [Planned]
+     Choose shorter replies for your requests.
+     Example  ~compact on
+     Access   Self
+
+032  ~silent <on/off>    [Planned]
+     Suppress routine error replies to your commands.
+     Example  ~silent on
+     Access   Self
+
+033  ~language <code>    [Planned]
+     Alias    ~lang
+     Choose an installed interface language.
+     Example  ~language en
+     Access   Self
+
+
+PRIVACY
+-------
+
+034  ~privacy    [Planned]
+     Explain how to control saved bot data.
+
+035  ~mydata    [Planned]
+     Explain how to get a private copy of saved data.
+     Access   Self
+
+036  ~forgetme    [Planned]
+     Open the process for verified data deletion.
+     Access   Self
+
+
+ALIASES
+-------
+
+037  ~alias <shortcut> <command> [args]    [Planned]
+     Save a private shortcut for an allowed command.
+     Example  ~alias pending reminders
+     Access   Self
+
+038  ~aliases [page]    [Planned]
+     List your shortcut names only.
+     Example  ~aliases 1
+     Access   Self
+
+039  ~unalias <shortcut>    [Planned]
+     Remove one of your shortcuts.
+     Example  ~unalias pending
+     Access   Self
+
+
+PROFILES
+========
+
+040  ~profile [@user]    [Planned]
+     Display an opted-in public profile card.
+     Example  ~profile @alex
+     Access   Opt-in
+
+041  ~bio <text>    [Planned]
+     Set a short public profile introduction.
+     Example  ~bio Here for offline chat
+     Access   Opt-in
+
+042  ~clearbio    [Planned]
+     Remove your public introduction.
+     Access   Self
+
+043  ~titlebadge <title>    [Planned]
+     Equip an earned profile title.
+     Example  ~titlebadge Night Owl
+     Access   Opt-in
+
+044  ~joindate    [Planned]
+     Show when you opted into community profiles.
+     Access   Opt-in
+
+045  ~profilecolor <hex>    [Planned]
+     Select a color for your website profile.
+     Example  ~profilecolor #CC1122
+     Access   Opt-in
+
+
+STATS
+=====
+
+046  ~linecount [@user] [period]    [Planned]
+     Count eligible messages recorded during opt-in.
+     Example  ~linecount @alex 7d
+     Access   Opt-in
+
+047  ~topchatters [period]    [Planned]
+     Rank consenting participants by recorded message totals.
+     Example  ~topchatters 7d
+     Access   Opt-in
+
+048  ~offlinerscore [@user]    [Planned]
+     Show the percentage of recorded messages sent offline.
+     Example  ~offlinerscore @alex
+     Access   Opt-in
+
+049  ~offliners [period]    [Planned]
+     Show leading offline participants by active days.
+     Example  ~offliners 30d
+     Access   Opt-in | Offline only
+
+050  ~streak    [Planned]
+     Show consecutive active UTC days.
+     Access   Opt-in
+
+051  ~activity [period]    [Planned]
+     Show your active days and average messages per active day.
+     Example  ~activity 7d
+     Access   Opt-in
+
+052  ~wrapped [year]    [Planned]
+     Summarize your recorded year of community activity.
+     Example  ~wrapped 2026
+     Access   Opt-in
+
+053  ~myrank [period]    [Planned]
+     Show your position among sharing participants.
+     Example  ~myrank 30d
+     Access   Opt-in
+
+054  ~commandstats [period]    [Planned]
+     List your three most frequently used commands.
+     Example  ~commandstats 7d
+     Access   Opt-in
+
+
+COOKIES
+-------
+
+055  ~cookie <@user>    [Planned]
+     Alias    ~giftcookie
+     Give one symbolic cookie to a consenting participant.
+     Example  ~cookie @alex
+     Access   Opt-in | Offline only
+
+056  ~cookies [@user]    [Planned]
+     Alias    ~checkcookie
+     Show total virtual cookies received.
+     Example  ~cookies @alex
+     Access   Opt-in
+
+057  ~cookiestats    [Planned]
+     Compare your sent and received cookies.
+     Access   Opt-in
+
+058  ~gifters [period]    [Planned]
+     Rank virtual cookie senders.
+     Example  ~gifters 7d
+     Access   Opt-in | Offline only
+
+059  ~cookiejar [period]    [Planned]
+     Count community cookies exchanged.
+     Example  ~cookiejar 30d
+     Access   Anyone | Offline only
+
+
+ACHIEVEMENTS
+============
+
+060  ~achievements [page]    [Planned]
+     Show your unlocked community milestones.
+     Example  ~achievements 1
+     Access   Opt-in
+
+061  ~progress <achievement>    [Planned]
+     Check progress toward a listed milestone.
+     Example  ~progress Regular
+     Access   Opt-in
+
+062  ~milestones [page]    [Planned]
+     List public achievement criteria.
+     Example  ~milestones 1
+
+
+POLLS
+=====
+
+063  ~poll <question> <choice1> <choice2>    [Planned]
+     Open a five-minute poll using quoted text for multiword entries.
+     Example  ~poll "Next meetup?" Friday Saturday
+     Access   Owner | Offline only
+
+064  ~vote <option>    [Planned]
+     Select or update your vote in the open poll.
+     Example  ~vote 2
+     Access   Anyone | Offline only
+
+065  ~pollstatus    [Planned]
+     Show the current choices and time remaining.
+     Access   Anyone | Offline only
+
+066  ~endpoll    [Planned]
+     Close the open poll early and publish aggregate totals.
+     Access   Owner | Offline only
+
+067  ~pollresults    [Planned]
+     Show totals from the last completed poll.
+
+
+COMMUNITY
+=========
+
+068  ~suggest <idea>    [Planned]
+     Send a public idea to the bot owner's review queue.
+     Example  ~suggest Add a monthly meetup
+     Access   Anyone | Offline only
+
+069  ~withdraw <id>    [Planned]
+     Remove your own pending suggestion.
+     Example  ~withdraw 12
+     Access   Self
+
+070  ~noticeboard    [Planned]
+     Alias    ~board
+     Show the latest approved community notice.
+
+
+TWITCH
+======
+
+071  ~streaminfo [channel]    [Planned]
+     Alias    ~si
+     Summarize the stream in one line.
+     Example  ~streaminfo yourragegaming
+
+072  ~uptime [channel]    [Planned]
+     Show elapsed time since the broadcast began.
+     Example  ~uptime yourragegaming
+
+073  ~title [channel]    [Planned]
+     Show the current channel title.
+     Example  ~title yourragegaming
+
+074  ~game [channel]    [Planned]
+     Alias    ~category
+     Show the configured Twitch category.
+     Example  ~game yourragegaming
+
+075  ~viewers [channel]    [Planned]
+     Show current concurrent viewers.
+     Example  ~viewers yourragegaming
+
+076  ~channel [channel]    [Planned]
+     Link to the official Twitch channel.
+     Example  ~channel yourragegaming
+
+077  ~tags [channel]    [Planned]
+     List up to five channel tags.
+     Example  ~tags yourragegaming
+
+078  ~streamlanguage [channel]    [Planned]
+     Show the channel broadcast language.
+     Example  ~streamlanguage yourragegaming
+
+079  ~schedule [channel]    [Planned]
+     Link to the broadcaster's public schedule.
+     Example  ~schedule yourragegaming
+
+080  ~nextstream [channel]    [Planned]
+     Show the next uncanceled scheduled segment in UTC.
+     Example  ~nextstream yourragegaming
+
+081  ~chatmode [channel]    [Planned]
+     Summarize public chat restrictions.
+     Example  ~chatmode yourragegaming
+
+082  ~slowmode [channel]    [Planned]
+     Check the channel's minimum interval between messages.
+     Example  ~slowmode yourragegaming
+
+083  ~followmode [channel]    [Planned]
+     Explain the channel's minimum follow duration for chat.
+     Example  ~followmode yourragegaming
+
+084  ~mc <login>    [Planned]
+     Alias    ~modcheck
+     Check a moderator badge on recent channel activity.
+     Example  ~mc exampleuser
+
+085  ~vc <login>    [Planned]
+     Alias    ~vipcheck
+     Check a VIP badge on recent channel activity.
+     Example  ~vc exampleuser
+
+086  ~sharedchat [channel]    [Planned]
+     List channels participating in a shared chat session.
+     Example  ~sharedchat yourragegaming
+
+087  ~channelid [channel]    [Planned]
+     Resolve a broadcaster login to a Twitch channel ID.
+     Example  ~channelid yourragegaming
+
+088  ~badges [channel]    [Planned]
+     List available channel badge sets.
+     Example  ~badges yourragegaming
+
+089  ~categoryid <category>    [Planned]
+     Resolve an exact game or category name to a Twitch ID.
+     Example  ~categoryid Just Chatting
+
+090  ~channelage [channel]    [Planned]
+     Show when the broadcaster account was created.
+     Example  ~channelage yourragegaming
+
+
+STREAM HISTORY
+==============
+
+091  ~downtime [channel]    [Planned]
+     Time since the last recorded stream ended.
+     Example  ~downtime yourragegaming
+
+092  ~laststream [channel]    [Planned]
+     Summarize the most recent completed broadcast.
+     Example  ~laststream yourragegaming
+
+093  ~vod [channel]    [Planned]
+     Link the latest available public Twitch archive.
+     Example  ~vod yourragegaming
+
+094  ~vods [channel]    [Planned]
+     Link to the public past broadcasts directory.
+     Example  ~vods yourragegaming
+
+095  ~streamhistory [channel]    [Planned]
+     List dates and durations for three completed streams.
+     Example  ~streamhistory yourragegaming
+
+096  ~gamesplayed [channel]    [Planned]
+     Show category changes in the latest recorded stream.
+     Example  ~gamesplayed yourragegaming
+
+097  ~lastplayed <category>    [Planned]
+     Find the latest appearance of a category in 30 days of records.
+     Example  ~lastplayed Minecraft
+
+098  ~peak [period]    [Planned]
+     Return the highest recorded concurrent viewer count.
+     Example  ~peak 7d
+
+099  ~hourslive [period]    [Planned]
+     Total broadcast hours over a supported period.
+     Example  ~hourslive 30d
+
+100  ~avgviewers [period]    [Planned]
+     Show mean concurrent viewers over a streaming window.
+     Example  ~avgviewers 7d
+
+101  ~streamcount [period]    [Planned]
+     Count completed broadcasts in the requested window.
+     Example  ~streamcount 7d
+
+102  ~chatactivity [channel]    [Planned]
+     Show the latest available stream chat rate.
+     Example  ~chatactivity yourragegaming
+
+103  ~uniquechatters [period]    [Planned]
+     Report distinct chatters from an aggregated channel window.
+     Example  ~uniquechatters 7d
+
+104  ~chatvolume [period]    [Planned]
+     Show the channel's aggregate message volume.
+     Example  ~chatvolume 24h
+
+105  ~logs    [Planned]
+     Link to Lurkology's public channel log search.
+
+
+EVENTS
+======
+
+106  ~events [channel] [year]    [Planned]
+     Summarize indexed event counts by category.
+     Example  ~events yourragegaming 2026
+
+107  ~recentevents [channel]    [Planned]
+     List the three latest indexed public event types and times.
+     Example  ~recentevents yourragegaming
+
+108  ~eventsearch <type> [year]    [Planned]
+     Count indexed events of a public type for the channel.
+     Example  ~eventsearch raid 2026
+
+109  ~eventday <date>    [Planned]
+     Summarize public events recorded on a calendar date.
+     Example  ~eventday 2026-12-10
+
+110  ~coverage [channel]    [Planned]
+     Show the indexed date range and source availability.
+     Example  ~coverage yourragegaming
+
+111  ~subgifters [year]    [Planned]
+     Show gift totals for the top three ranks without naming accounts.
+     Example  ~subgifters 2026
+
+112  ~giftbomb [year]    [Planned]
+     Show the largest recorded single gift drop.
+     Example  ~giftbomb 2026
+
+113  ~subevents [year]    [Planned]
+     Separate new sub events and resub events in the index.
+     Example  ~subevents 2026
+
+114  ~raids [channel] [year]    [Planned]
+     Show recent incoming raid dates and sizes where available.
+     Example  ~raids yourragegaming 2026
+
+115  ~announcements [year]    [Planned]
+     Show recent announcement dates and link to the event index.
+     Example  ~announcements 2026
+
+116  ~comparechannels <channel> [year]    [Planned]
+     Compare aggregated gifter overlap against YourRAGE.
+     Example  ~comparechannels kaicenat 2026
+
+117  ~giftvolume [year]    [Planned]
+     Show total gifted subscriptions recorded for the channel.
+     Example  ~giftvolume 2026
+
+
+EMOTES
+======
+
+118  ~emote <code>    [Planned]
+     Resolve an active emote by exact case-sensitive name.
+     Example  ~emote Kappa
+
+119  ~set [channel]    [Planned]
+     Alias    ~emoteset
+     Count entries in the selected 7TV set.
+     Example  ~set yourragegaming
+
+120  ~seventv [channel]    [Planned]
+     Alias    ~7tv
+     Link to the channel's public 7TV profile.
+     Example  ~seventv yourragegaming
+
+121  ~bttv [channel]    [Planned]
+     Count channel and shared BetterTTV emotes separately.
+     Example  ~bttv yourragegaming
+
+122  ~ffz [channel]    [Planned]
+     List up to five primary FrankerFaceZ emotes.
+     Example  ~ffz yourragegaming
+
+123  ~twitchemotes [channel]    [Planned]
+     Count Twitch channel emotes by type.
+     Example  ~twitchemotes yourragegaming
+
+124  ~emotes [channel]    [Planned]
+     List representative channel emotes across providers.
+     Example  ~emotes yourragegaming
+
+125  ~ecount [channel]    [Planned]
+     Count distinct active emote codes across providers.
+     Example  ~ecount yourragegaming
+
+126  ~emotesearch <fragment>    [Planned]
+     Find up to five active codes matching a substring.
+     Example  ~emotesearch clap
+
+127  ~emoteid <code>    [Planned]
+     Show provider-specific IDs for an active code.
+     Example  ~emoteid Kappa
+
+128  ~emotelink <code>    [Planned]
+     Link to a public provider page or official CDN asset.
+     Example  ~emotelink Kappa
+
+129  ~animated [channel]    [Planned]
+     List active channel codes confirmed to support animation.
+     Example  ~animated yourragegaming
+
+130  ~emoteconflicts [channel]    [Planned]
+     Find codes shared by multiple active emote providers.
+     Example  ~emoteconflicts yourragegaming
+
+131  ~recentlyadded [channel]    [Planned]
+     List recent additions observed on the active 7TV set.
+     Example  ~recentlyadded yourragegaming
+
+132  ~removedemotes [channel]    [Planned]
+     Show recently observed removals from the active 7TV set.
+     Example  ~removedemotes yourragegaming
+
+133  ~topemotes [period]    [Planned]
+     Rank the most used channel emotes in a supported time window.
+     Example  ~topemotes 7d
+
+134  ~emoteoftheday    [Planned]
+     Alias    ~eotd
+     Select a stable daily feature from the active channel set.
+
+135  ~globalemotes <provider>    [Planned]
+     Count available global emotes for a supported provider.
+     Example  ~globalemotes twitch
+
+
+MUSIC
+=====
+
+136  ~song [@user]    [Planned]
+     Aliases  ~fm, ~np, ~lastfm
+     Show the current or most recent track.
+     Example  ~song @CB
+     Access   Opt-in
+
+137  ~scrobbles [@user]    [Planned]
+     Count plays recorded on a linked profile.
+     Example  ~scrobbles @CB
+     Access   Opt-in
+
+138  ~plays <artist> [@user]    [Planned]
+     Count plays of a named artist.
+     Example  ~plays SZA @CB
+     Access   Opt-in
+
+139  ~trackplays <artist> / <track> [@user]    [Planned]
+     Count plays of one song.
+     Example  ~trackplays SZA / Saturn @CB
+     Access   Opt-in
+
+140  ~whoknows <artist>    [Planned]
+     Alias    ~wk
+     Rank up to three participating listeners for an artist.
+     Example  ~whoknows SZA
+     Access   Opt-in
+
+141  ~topartists [period] [@user]    [Planned]
+     Alias    ~ta
+     List up to three favorite artists over a period.
+     Example  ~topartists 7day @CB
+     Access   Opt-in
+
+142  ~toptracks [period] [@user]    [Planned]
+     Alias    ~tt
+     List up to three most played songs.
+     Example  ~toptracks 1month @CB
+     Access   Opt-in
+
+143  ~topalbums [period] [@user]    [Planned]
+     Alias    ~tal
+     List up to three most played albums.
+     Example  ~topalbums 1month @CB
+     Access   Opt-in
+
+144  ~compat <@user>    [Planned]
+     Alias    ~compare
+     Compare your top 50 artists over 90 days using shared names.
+     Example  ~compat @Jay
+     Access   Opt-in
+
+145  ~topcompat [period]    [Planned]
+     Alias    ~musicmatch
+     Find your strongest shared-artist match among volunteers.
+     Example  ~topcompat 3month
+     Access   Opt-in
+
+146  ~recenttracks [count]    [Planned]
+     List your latest one to three completed scrobbles.
+     Example  ~recenttracks 2
+     Access   Opt-in
+
+147  ~weekplays    [Planned]
+     Count your completed plays over seven days.
+     Access   Opt-in
+
+148  ~linklastfm    [Planned]
+     Alias    ~linkfm
+     Start linking your Last.fm profile through the dashboard.
+     Access   Self
+
+149  ~unlinklastfm    [Planned]
+     Alias    ~unlinkfm
+     Remove your music link and cached rankings.
+     Access   Self
+
+150  ~similarartists <artist>    [Planned]
+     Suggest related artists using public similarity data.
+     Example  ~similarartists SZA
+
+151  ~artisttags <artist>    [Planned]
+     Show the leading genre tags for an artist.
+     Example  ~artisttags Tems
+
+
+SPORTS
+======
+
+152  ~nba [team] [date]    [Planned]
+     Get NBA scores or scheduled tipoffs for the selected day.
+     Example  ~nba MIA 2026-03-10
+
+153  ~nbateam <team>    [Planned]
+     Look up a franchise and its conference and division.
+     Example  ~nbateam MIA
+
+154  ~nbaplayer <player>    [Planned]
+     Look up a player’s listed position and team.
+     Example  ~nbaplayer Bam Adebayo
+
+155  ~nbah2h <team> <opponent> [season]    [Planned]
+     Summarize completed head-to-head games in a season.
+     Example  ~nbah2h MIA WAS 2025
+
+156  ~nfl [team] [week]    [Planned]
+     Get NFL scores by team or week.
+     Example  ~nfl MIA 2
+
+157  ~mlb [team] [date]    [Planned]
+     Show MLB games and inning status.
+     Example  ~mlb NYY
+
+158  ~nhl [team] [date]    [Planned]
+     Show NHL games with period and overtime status.
+     Example  ~nhl NYR
+
+159  ~cbb [school] [date]    [Planned]
+     Alias    ~ncaab
+     Get college basketball scores for a school.
+     Example  ~cbb Duke
+
+160  ~cfb [school] [week]    [Planned]
+     Alias    ~ncaaf
+     Get college football scores by school and week.
+     Example  ~cfb Miami 5
+
+161  ~pl [club] [date]    [Planned]
+     Alias    ~epl
+     Show Premier League fixtures or scores.
+     Example  ~pl Arsenal
+
+162  ~ucl [club] [date]    [Planned]
+     Show Champions League fixtures and scores.
+     Example  ~ucl Inter
+
+163  ~laliga [club] [date]    [Planned]
+     Show Spanish top-flight fixtures or results.
+     Example  ~laliga Sevilla
+
+164  ~seriea [club] [date]    [Planned]
+     Show Italian top-flight fixtures or results.
+     Example  ~seriea Roma
+
+165  ~bundesliga [club] [date]    [Planned]
+     Show German top-flight fixtures or scores.
+     Example  ~bundesliga Dortmund
+
+
+WEATHER
+-------
+
+166  ~weather <city>    [Planned]
+     Alias    ~wx
+     Show temperature and current conditions.
+     Example  ~weather Miami FL
+
+167  ~forecast <city>    [Planned]
+     Show the next three daily highs.
+     Example  ~forecast Chicago IL
+
+168  ~rain <city>    [Planned]
+     Show the highest rain probability over six hours.
+     Example  ~rain Seattle WA
+
+169  ~sunset <city>    [Planned]
+     Get local sunrise and sunset times.
+     Example  ~sunset Boston MA
+
+
+TIME
+====
+
+170  ~time <zone>    [Planned]
+     Alias    ~localtime
+     Show local time in a named time zone.
+     Example  ~time Asia/Tokyo
+
+171  ~timeconvert <date> <time> <from> <to>    [Planned]
+     Alias    ~tzconvert
+     Convert a date and time between zones.
+     Example  ~timeconvert 2026-12-24 20:00 America/New_York Europe/London
+
+172  ~until <date> [zone]    [Planned]
+     Count down to midnight on a date, defaulting to UTC.
+     Example  ~until 2027-01-01 UTC
+
+173  ~weekday <date>    [Planned]
+     Find the day of the week for a calendar date.
+     Example  ~weekday 2026-12-24
+
+
+TV
+==
+
+174  ~show <title>    [Planned]
+     Alias    ~tv
+     Find a TV series and its premiere year.
+     Example  ~show Under the Dome
+
+175  ~episode <series> <SxxExx>    [Planned]
+     Look up an episode title without spoilers.
+     Example  ~episode Under the Dome S01E01
+
+176  ~nextair <series>    [Planned]
+     Show the next scheduled episode.
+     Example  ~nextair Under the Dome
+
+
+MOVIES
+======
+
+177  ~movie <title> [year]    [Planned]
+     Find a film and its runtime.
+     Example  ~movie Inception 2010
+
+178  ~cast <film> [year]    [Planned]
+     List up to three leading cast members.
+     Example  ~cast Inception 2010
+
+179  ~director <film> [year]    [Planned]
+     Find credited film directors.
+     Example  ~director Inception 2010
+
+
+ANIME
+=====
+
+180  ~anime <title>    [Planned]
+     Look up anime format, year and episode count.
+     Example  ~anime Cowboy Bebop
+
+181  ~manga <title>    [Planned]
+     Look up manga publication status and volume count.
+     Example  ~manga Death Note
+
+182  ~airing <anime>    [Planned]
+     Check the next listed anime episode date.
+     Example  ~airing Cowboy Bebop
+
+183  ~studio <anime>    [Planned]
+     Find the main animation studio.
+     Example  ~studio Cowboy Bebop
+
+
+GAMING
+======
+
+184  ~gameinfo <title>    [Planned]
+     Find a video game and its genre.
+     Example  ~gameinfo Portal
+
+185  ~platforms <title>    [Planned]
+     List supported game platforms.
+     Example  ~platforms Portal
+
+186  ~release <title> [platform]    [Planned]
+     Look up a game release date.
+     Example  ~release Portal PC
+
+187  ~developer <title>    [Planned]
+     Find the credited game developer.
+     Example  ~developer Portal
+
+188  ~steamplayers <appid>    [Planned]
+     Show a Steam game’s current concurrent player count.
+     Example  ~steamplayers 730
+
+189  ~pokemon <name-or-number>    [Planned]
+     Alias    ~dex
+     Find a Pokémon and its types.
+     Example  ~pokemon pikachu
+
+190  ~ability <pokemon>    [Planned]
+     List standard and hidden abilities.
+     Example  ~ability pikachu
+
+191  ~move <name>    [Planned]
+     Look up a Pokémon move’s type and base power.
+     Example  ~move thunderbolt
+
+
+LANGUAGE
+========
+
+192  ~define <word>    [Planned]
+     Alias    ~dict
+     Give a short English definition.
+     Example  ~define orbit
+
+193  ~synonyms <word>    [Planned]
+     Alias    ~syn
+     Return up to three listed synonyms.
+     Example  ~synonyms quick
+
+194  ~antonyms <word>    [Planned]
+     Alias    ~ant
+     Return listed opposite words.
+     Example  ~antonyms hot
+
+195  ~translate <language> <text>    [Planned]
+     Alias    ~tr
+     Translate short public text into a target language.
+     Example  ~translate es good morning
+
+
+BOOKS
+=====
+
+196  ~book <title>    [Planned]
+     Find a book’s author and first publication year.
+     Example  ~book Kindred
+
+197  ~isbn <isbn>    [Planned]
+     Look up a specific edition by ISBN.
+     Example  ~isbn 9780140328721
+
+198  ~author <name>    [Planned]
+     Find an author and a representative work.
+     Example  ~author Octavia Butler
+
+
+UTILITIES
+=========
+
+199  ~convert <value> <from> <to>    [Planned]
+     Convert compatible units.
+     Example  ~convert 10 km mi
+
+200  ~calculate <expression>    [Planned]
+     Alias    ~calc
+     Evaluate a bounded arithmetic expression.
+     Example  ~calculate (8+4)*3
+
+
+YRG
+===
+
+201  ~lore <topic>    [Planned]
+     Explain a sourced community reference.
+     Example  ~lore chairbounce
+
+202  ~dictionary <term>    [Planned]
+     Alias    ~yrgdict
+     Explain YRG usage.
+     Example  ~dictionary grunts
+
+203  ~pit [dog]    [Planned]
+     Share a verified dog story.
+     Example  ~pit Creed
+
+204  ~iceberg [topic]    [Planned]
+     Find a video chapter.
+     Example  ~iceberg Rose
+
+205  ~vaulted [phrase]    [Planned]
+     Explain a public running bit.
+     Example  ~vaulted on my soul
+
+206  ~quote [topic]    [Planned]
+     Alias    ~ragequote
+     Find a sourced quote and timestamp.
+     Example  ~quote dogs
+
+207  ~throwback [year]    [Planned]
+     Return a dated archive pick.
+     Example  ~throwback 2018
+
+208  ~thisday [MM-DD]    [Planned]
+     Find uploads published on a calendar date.
+     Example  ~thisday 01-03
+
+209  ~era <year>    [Planned]
+     Summarize an archive year.
+     Example  ~era 2021
+
+210  ~collabs <name>    [Planned]
+     Find public appearances.
+     Example  ~collabs Duke
+
+211  ~source <key>    [Planned]
+     Return evidence for a card.
+     Example  ~source yrg
+
+212  ~timeline <topic>    [Planned]
+     Order related dated references.
+     Example  ~timeline gta rp
+
+213  ~loresearch <words>    [Planned]
+     Find matching knowledge keys.
+     Example  ~loresearch dog
+
+214  ~correction <key>    [Planned]
+     Open a private source correction form.
+     Example  ~correction creed
+
+
+GAMES
+=====
+
+215  ~trivia [topic]    [Planned]
+     Start a general quiz.
+     Example  ~trivia science
+     Access   Anyone | Offline only
+
+216  ~yrgtrivia [era]    [Planned]
+     Alias    ~ogcheck
+     Start sourced YRG trivia.
+     Example  ~yrgtrivia 2017
+     Access   Anyone | Offline only
+
+217  ~a <guess>    [Planned]
+     Alias    ~answer
+     Submit one quiz answer.
+     Example  ~a Hammer Time
+     Access   Anyone | Offline only
+
+218  ~hint    [Planned]
+     Reveal the next clue.
+     Access   Anyone | Offline only
+
+219  ~skip    [Planned]
+     Vote to skip a question.
+     Access   Anyone | Offline only
+
+220  ~score    [Planned]
+     Show current round scores.
+     Access   Anyone | Offline only
+
+221  ~wordgame [length]    [Planned]
+     Alias    ~wordle
+     Start a shared word puzzle.
+     Example  ~wordgame 5
+     Access   Anyone | Offline only
+
+222  ~guess <word>    [Planned]
+     Submit a puzzle word.
+     Example  ~guess crane
+     Access   Anyone | Offline only
+
+223  ~hangman    [Planned]
+     Start a letter puzzle.
+     Access   Anyone | Offline only
+
+224  ~letter <letter>    [Planned]
+     Reveal all occurrences of a letter.
+     Example  ~letter e
+     Access   Anyone | Offline only
+
+225  ~unscramble    [Planned]
+     Start an anagram.
+     Access   Anyone | Offline only
+
+226  ~emotequiz    [Planned]
+     Guess a provider emote from clues.
+     Access   Anyone | Offline only
+
+227  ~whoquoted    [Planned]
+     Guess the documented speaker.
+     Access   Anyone | Offline only
+
+228  ~geography    [Planned]
+     Start a geography challenge.
+     Access   Anyone | Offline only
+
+229  ~riddle    [Planned]
+     Start a riddle round.
+     Access   Anyone | Offline only
+
+230  ~daily    [Planned]
+     Open today’s challenge.
+     Access   Anyone | Offline only
+
+231  ~chain    [Planned]
+     Start word association.
+     Access   Anyone | Offline only
+
+232  ~associate <word>    [Planned]
+     Continue the active chain.
+     Example  ~associate river
+     Access   Anyone | Offline only
+
+233  ~tictactoe    [Planned]
+     Alias    ~ttt
+     Open a two-player grid.
+     Access   Anyone | Offline only
+
+234  ~connect4    [Planned]
+     Open a four-in-a-row board.
+     Access   Anyone | Offline only
+
+235  ~play    [Planned]
+     Join an open lobby.
+     Access   Anyone | Offline only
+
+236  ~place <square>    [Planned]
+     Place a mark on the grid.
+     Example  ~place B2
+     Access   Anyone | Offline only
+
+237  ~drop <column>    [Planned]
+     Drop a disc into a column.
+     Example  ~drop 3
+     Access   Anyone | Offline only
+
+238  ~gameboard    [Planned]
+     Show current board and turn.
+     Access   Anyone | Offline only
+
+239  ~leavegame    [Planned]
+     Leave the current match.
+     Access   Anyone | Offline only
+
+240  ~rps <move>    [Planned]
+     Play rock paper scissors against the bot.
+     Example  ~rps rock
+     Access   Anyone | Offline only
+
+241  ~choose <choices separated by commas>    [Planned]
+     Alias    ~pick
+     Select one supplied option.
+     Example  ~choose pizza,tacos
+     Access   Anyone | Offline only
+
+242  ~wouldyourather    [Planned]
+     Alias    ~wyr
+     Open a two-choice prompt.
+     Access   Anyone | Offline only
+
+
+AI
+==
+
+243  ~gpt <question>    [Planned]
+     Ask a general question.
+     Example  ~gpt What is a VOD?
+     Access   Opt-in
+
+244  ~ask <YRG question>    [Planned]
+     Answer from approved cards.
+     Example  ~ask Who was Creed?
+     Access   Opt-in
+
+245  ~explain <phrase>    [Planned]
+     Explain supplied wording.
+     Example  ~explain offline chat
+     Access   Opt-in
+
+246  ~rewrite <text>    [Planned]
+     Rephrase the supplied text.
+     Example  ~rewrite back in ten
+     Access   Opt-in
+
+247  ~factcheck <claim>    [Planned]
+     Compare a claim with reviewed sources.
+     Example  ~factcheck YRG means YourRAGE Gang
+     Access   Opt-in
+
+248  ~catchup [minutes]    [Planned]
+     Recap approved public event notes.
+     Example  ~catchup 15
+     Access   Opt-in
+
+249  ~summarize <text>    [Planned]
+     Condense the requester’s supplied text.
+     Example  ~summarize We start at six and end at eight
+     Access   Opt-in
+
+
+TOOLS
+=====
+
+250  ~upload    [Planned]
+     Alias    ~img
+     Open the image uploader.
+
+251  ~paste    [Planned]
+     Open the text tool.
+
+252  ~studioemote    [Planned]
+     Open the emote editor.
+
+253  ~chatterino    [Planned]
+     Show image uploader setup.
+
+254  ~sharex    [Planned]
+     Show ShareX setup.
+
+255  ~botstatus    [Planned]
+     Check service availability.
+
+256  ~changelog    [Planned]
+     Show release notes.
