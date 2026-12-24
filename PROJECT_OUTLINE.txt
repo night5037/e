@@ -19,7 +19,7 @@ Chat role          Regular chatter
 Hosting goal       24/7, independent of the owner's desktop
 Language           Go
 Command target     250+ distinct commands, excluding aliases
-Status             Pre-release. No public deployment or executable yet.
+Status             Offline preview available. See STEP_BY_STEP.txt for progress.
 
 The project stands alone. YourClipper integration is outside its scope.
 The channel login must resolve to the expected ID before chat is enabled.
@@ -88,7 +88,7 @@ PHASE 1 | Research and planning
   Outputs: competitive review, feature database, API registry, YRG knowledge
   base, command encyclopedia, technical design and cost comparison.
   Steps 001–003 have research editions. Some questions remain open.
-  Authenticated tests and all implementation milestones are still pending.
+  See STEP_BY_STEP.txt for implementation and live verification status.
 
 PHASE 2 | Foundation | v0.0.1 through v0.1.0
   007  Set up the repository structure, Go toolchain and development guide.

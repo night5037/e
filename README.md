@@ -14,7 +14,7 @@ Pause the preview or switch off individual handlers to test how the bot stays qu
 
 Closing the tab leaves the app running locally. Launch it again to reopen the dashboard. Use **Quit app** to stop it.
 
-[Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
+[Step-by-step guide](STEP_BY_STEP.txt) · [Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
 
 The [timer backend](docs/DEVELOPMENT.md#postgresql-storage) is tested separately. The offline preview still runs without PostgreSQL. Reminder commands are not live yet.
 
