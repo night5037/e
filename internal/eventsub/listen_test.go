@@ -238,7 +238,13 @@ func TestNotificationDispatch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, reply, err := router.Dispatch(t.Context(), <-h.out); err != nil || reply != "simulated" {
+	close(h.out)
+	var replies []string
+	err = router.Consume(t.Context(), h.out, func(_ context.Context, reply string) error {
+		replies = append(replies, reply)
+		return nil
+	})
+	if err != nil || len(replies) != 1 || replies[0] != "simulated" {
 		t.Fatal("command was not routed", err)
 	}
 }

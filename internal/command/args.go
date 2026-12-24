@@ -13,6 +13,8 @@ var (
 	argLogin    = regexp.MustCompile(`^[A-Za-z0-9_]{1,25}$`)
 	argFeature  = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,63}$`)
 	argEpisode  = regexp.MustCompile(`(?i)^s[0-9]{2}e[0-9]{2}$`)
+	argDateLike = regexp.MustCompile(`^[0-9]{4}-[0-9]+-[0-9]+$`)
+	argWeekLike = regexp.MustCompile(`^[+-]?[0-9]+$`)
 	argYear     = regexp.MustCompile(`^[0-9]{4}$`)
 	argDuration = regexp.MustCompile(`^([1-9][0-9]*[smhdw])+$`)
 )
@@ -55,7 +57,9 @@ func validArg(kind, s string) bool {
 		return argLogin.MatchString(s)
 	case "year", "season":
 		return argYear.MatchString(s)
-	case "feature", "shortcut":
+	case "shortcut":
+		return len(s) <= 64 && normalize(s) != "" && !strings.EqualFold(s, "rem")
+	case "feature":
 		return argFeature.MatchString(s)
 	case "command":
 		return normalize(strings.TrimPrefix(s, Prefix)) != ""
@@ -216,6 +220,9 @@ func parseArgs(name, pattern, tail string) ([]string, bool) {
 	case "<film> [year]", "<title> [year]", "<title> [platform]", "[team] [date]", "[club] [date]", "[school] [date]", "[team] [week]", "[school] [week]":
 		kind := strings.TrimSuffix(strings.Split(pattern, " [")[1], "]")
 		hasSuffix := validArg(kind, last.value)
+		if !last.quoted && !hasSuffix && ((kind == "date" && argDateLike.MatchString(last.value)) || (kind == "week" && argWeekLike.MatchString(last.value))) {
+			return nil, false
+		}
 		if kind == "platform" {
 			switch strings.ToLower(last.value) {
 			case "pc", "mac", "linux", "xbox", "ps4", "ps5", "switch", "ios", "android", "xboxone", "ps3", "windows":

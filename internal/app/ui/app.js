@@ -68,6 +68,8 @@ async function refresh() {
   if (!response.ok) throw Error();
   const state = await response.json();
   if (id !== generation || ended) return;
+  const redraw = !current || current.Version !== state.Version ||
+    ['ping','help','paused'].some(k => current.Settings[k] !== state.Settings[k]);
   current = state;
   el('version').textContent = 'v'+state.Version;
   el('channel').textContent = state.Channel;
@@ -75,7 +77,7 @@ async function refresh() {
   el('state').classList.toggle('paused',state.Settings.paused);
   el('pause').textContent = state.Settings.paused ? 'Resume preview' : 'Pause preview';
   for (const k of ['ping','help']) el(k).setAttribute('aria-checked',String(state.Settings[k]));
-  clock(); library(); lock();
+  clock(); if (redraw) library(); lock();
 }
 function disconnected() {
   current = null;

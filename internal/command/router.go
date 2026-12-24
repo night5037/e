@@ -196,3 +196,38 @@ func (r Router) Dispatch(ctx context.Context, in Input) (Request, string, error)
 	}
 	return req, reply, nil
 }
+
+// Consume runs on the consumer side of the bounded EventSub queue. A local
+// sink receives only successful replies, never raw input or usage errors.
+// No production caller starts this worker until access policies are in place.
+func (r Router) Consume(ctx context.Context, queue <-chan Input, sink func(context.Context, string) error) error {
+	if queue == nil || sink == nil {
+		return errors.New("missing command queue or sink")
+	}
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case in, ok := <-queue:
+			if !ok {
+				return ctx.Err()
+			}
+			_, reply, err := r.Dispatch(ctx, in)
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			switch err {
+			case ErrUnknown, ErrUsage, ErrPlanned, ErrDisabled:
+				continue
+			case nil:
+				if reply != "" {
+					if err := sink(ctx, reply); err != nil {
+						return err
+					}
+				}
+			default:
+				return err
+			}
+		}
+	}
+}

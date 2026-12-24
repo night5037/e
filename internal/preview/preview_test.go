@@ -1,9 +1,10 @@
 package preview
 
 import (
-	"github.com/night5037/e/internal/command"
 	"strings"
 	"testing"
+
+	"github.com/night5037/e/internal/command"
 )
 
 func TestCatalog(t *testing.T) {
@@ -18,6 +19,9 @@ func TestCatalog(t *testing.T) {
 		c, ok := command.Lookup(strings.TrimPrefix(name, Prefix))
 		if !ok {
 			t.Fatal("missing entry")
+		}
+		if c.Name != "commands" && c.Name != "ping" {
+			label += " (Planned)"
 		}
 		for _, key := range append([]string{c.Name}, c.Aliases...) {
 			if got := Reply("~help " + key); got != label || got != Reply("~commands "+name) {

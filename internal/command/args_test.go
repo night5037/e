@@ -40,6 +40,8 @@ func TestArgsExamples(t *testing.T) {
 
 func TestArgsInvalid(t *testing.T) {
 	for _, tt := range [][2]string{
+		{"<shortcut> <command> [args]", "my-short ping"}, {"<shortcut> <command> [args]", "my_short ping"}, {"<shortcut>", "rem"},
+		{"[team] [date]", "MIA 2026-02-30"}, {"[team] [week]", "MIA 0"},
 		{"", "extra"}, {"[command]", "foo bar"}, {"<id>", "0"}, {"<id>", "-4"}, {"[page]", "+2"}, {"[page]", "0"}, {"<id>", "18446744073709551616"},
 		{"<@user> <feature>", "Alex all"}, {"<@user>", "@foo-bar"}, {"<@user>", "@"}, {"<feature>", "one two"}, {"<feature>", `"one two"`},
 		{"<duration> <note>", "0m work"}, {"<duration> <note>", "2m"}, {"<duration>", "3"}, {"<duration>", "1m3"}, {"<duration>", "-1s"}, {"<duration>", "1.2h"}, {"<duration>", "9223372036854775807w"},

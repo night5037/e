@@ -26,8 +26,8 @@ func help(_ context.Context, r command.Request) (string, error) {
 	if !ok {
 		return "", nil
 	}
-	if s.Stage != "First 12" {
-		if s.Access != "Anyone" {
+	if s.Name != "commands" && s.Name != "ping" {
+		if s.Stage != "First 12" && s.Access != "Anyone" {
 			return "", nil
 		}
 		return s.Describe() + " (Planned)", nil
