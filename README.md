@@ -96,6 +96,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Schedule [container snapshots](docs/DOCKER.md#step-21--container-snapshots) of settings and test channel data on the existing volume.
 - [x] Monitor service readiness, Twitch transport state and overdue reminders.
 - [x] Verify [versioned updates and rollback](docs/DEVELOPMENT.md#release-checks) with saved state and migration checks.
+- [x] Exercise [WebSocket reconnects, replay handling and reminder recovery](docs/RELIABILITY.md) in isolation.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [x] Deploy the private offline test channel on Railway and limit failure retries to three.
 - [ ] Finalize hosting and production storage.

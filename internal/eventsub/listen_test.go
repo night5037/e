@@ -34,7 +34,11 @@ type harness struct {
 }
 
 func startLocal(t *testing.T, capacity int) *harness {
-	ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
+	return startLocalFor(t, capacity, 6*time.Second)
+}
+
+func startLocalFor(t *testing.T, capacity int, duration time.Duration) *harness {
+	ctx, cancel := context.WithTimeout(t.Context(), duration)
 	h := &harness{ctx: ctx, cancel: cancel, sockets: make(chan *websocket.Conn, 8), targets: make(chan string, 8), out: make(chan Message, capacity), done: make(chan error, 1)}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		conn, err := websocket.Accept(w, r, nil)

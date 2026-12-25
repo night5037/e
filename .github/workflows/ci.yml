@@ -60,6 +60,8 @@ jobs:
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/ragedb.exe" ./cmd/ragedb
           GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/rageauth-arm64" ./cmd/rageauth
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/rageauth.exe" ./cmd/rageauth
+      - name: Exercise process recovery with a disposable profile
+        run: timeout 90s python3 scripts/soak.py "$RUNNER_TEMP/ragebot" --seconds 15
   windows-signin:
     runs-on: windows-latest
     timeout-minutes: 10

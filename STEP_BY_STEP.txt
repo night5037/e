@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 3, Step 023 versioned updates. Live channel verification is pending.
+Phase 3, Step 024 offline reliability checks. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -82,7 +82,8 @@ C. Project progress
          Overdue and unconfirmed reminders trigger warnings after one minute.
          Twitch is disabled. The local dashboard monitors its own instance.
 023      Versioned updates, rollback tests and migration checks.
-024      Next, extended uptime, reconnect and recovery tests.
+024      Offline uptime, reconnect and recovery checks. See docs/RELIABILITY.md.
+025      Next, expand away statuses and recovery in Phase 4.
 
 Full roadmap, steps 001 through 123
 https://github.com/night5037/e/blob/main/PROJECT_OUTLINE.txt
