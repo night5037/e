@@ -27,7 +27,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.9"
+const Version = "0.0.10"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")

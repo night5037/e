@@ -7,6 +7,8 @@ import (
 	"errors"
 	"io"
 	"os"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -17,14 +19,15 @@ import (
 	"github.com/night5037/e/internal/config"
 )
 
-const ChannelVersion = 1
+const ChannelVersion = 2
 
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Only pending timers, their delivery receipts and preferences survive restart.
 type Session struct {
-	path string
-	away awayState
-	data channelData
+	path   string
+	away   awayState
+	data   channelData
+	recent map[string][]localReminder
 }
 
 type channelData struct {
@@ -37,10 +40,11 @@ type Batch struct {
 	ID       string
 	Messages []string
 	Issued   time.Time
+	Senders  []string `json:",omitempty"`
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{path: path, data: channelData{Version: ChannelVersion}}
+	s := &Session{path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -55,7 +59,7 @@ func OpenSession(path string) (*Session, error) {
 	s.data = channelData{}
 	const limit = 4 << 20
 	raw, err := io.ReadAll(io.LimitReader(f, limit+1))
-	if err != nil || len(raw) > limit || json.Unmarshal(raw, &s.data) != nil || s.data.Version != ChannelVersion {
+	if err != nil || len(raw) > limit || json.Unmarshal(raw, &s.data) != nil || (s.data.Version != 1 && s.data.Version != ChannelVersion) {
 		return nil, errors.New("invalid local test channel")
 	}
 	return s, nil
@@ -72,6 +76,10 @@ func (s *Session) update(change func(*channelData)) error {
 		return err
 	}
 	change(&next)
+	// Prevent old builds from ignoring consent, calendar or pause data.
+	if len(next.Timers.Hold) > 0 || len(next.Timers.Incoming) > 0 || slices.ContainsFunc(next.Timers.Pending, func(r localReminder) bool { return r.Sender != "" || len(r.Future) > 0 }) {
+		next.Version = ChannelVersion
+	}
 	after, err := json.Marshal(next)
 	if err != nil {
 		return err
@@ -94,6 +102,20 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 		return "", ""
 	}
 	if trimmed := strings.TrimSpace(line); trimmed != "" && !strings.HasPrefix(trimmed, Prefix) && len(line) <= 2048 && utf8.ValidString(line) && strings.IndexFunc(line, unicode.IsControl) < 0 {
+		if slices.ContainsFunc(s.data.Timers.Pending, func(r localReminder) bool { return r.User == user && r.OnChat }) {
+			if err := s.update(func(d *channelData) {
+				d.prune()
+				for i, r := range d.Timers.Pending {
+					if r.User == user && r.OnChat {
+						d.Timers.Pending[i].OnChat = false
+						d.Timers.Pending[i].At = now
+					}
+				}
+				d.Timers.sort()
+			}); err != nil {
+				return "", "Could not save next-chat delivery."
+			}
+		}
 		return s.away.chat(user, line, now, func(target string) bool { return s.data.Prefs.allowed(target, user, "afk") }), ""
 	}
 	r, err := command.Parse(command.Input{UserID: user, Text: line})
@@ -106,7 +128,8 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 	if !ok {
 		return Try(ctx, line, ping, commands)
 	}
-	if spec.Access != api.Anyone && spec.Access != api.Self || spec.Mode != api.Both && spec.Mode != api.Offline {
+	shared := spec.Access == api.OptIn && (name == "reminduser" || name == "nextchat")
+	if spec.Access != api.Anyone && spec.Access != api.Self && !shared || spec.Mode != api.Both && spec.Mode != api.Offline {
 		return "", "Unavailable in this preview."
 	}
 	if name == "ping" && !ping || name == "commands" && !commands {
@@ -127,20 +150,51 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 			if !write {
 				return s.data.Timers.command(user, name, r.Args, now), ""
 			}
-			return s.commitAction(func(d *channelData) string { return d.Timers.command(user, name, r.Args, now) })
+			if name == "snooze" {
+				return s.snooze(user, r.Args, now)
+			}
+			return s.commitAction(func(d *channelData) string {
+				if shared {
+					return d.shared(user, name, r.Args, now)
+				}
+				return d.Timers.command(user, name, r.Args, now)
+			})
 		},
 		Preference: func() (string, string) {
 			if (name == "block" || name == "unblock") && !validUser(strings.ToLower(strings.TrimPrefix(r.Args[0], "@"))) {
 				return "", "Choose @you or @guest in this test channel."
 			}
 			reply, diag := s.commitAction(func(d *channelData) string {
+				if (name == "optin" || name == "optout") && strings.EqualFold(r.Args[0], "incoming") {
+					if name == "optin" {
+						if !d.Prefs.allowed(user, user, "reminders") {
+							return "Use ~optin reminders first."
+						}
+						if d.Timers.Incoming == nil {
+							d.Timers.Incoming = make(map[string]bool)
+						}
+						d.Timers.Incoming[user] = true
+						return "Incoming reminders enabled."
+					}
+					delete(d.Timers.Incoming, user)
+					d.prune()
+					return "Incoming reminders disabled."
+				}
 				answer := d.Prefs.command(user, name, r.Args)
 				if !d.Prefs.allowed(user, user, "reminders") {
 					d.Timers.clear(user)
 					delete(d.Pending, user)
 				}
+				d.prune()
 				return answer
 			})
+			if diag == "" {
+				for target, items := range s.recent {
+					s.recent[target] = slices.DeleteFunc(items, func(r localReminder) bool {
+						return !s.data.Prefs.allowed(target, target, "reminders") || r.Sender != "" && !s.data.accepts(target, r.Sender)
+					})
+				}
+			}
 			if diag == "" && !allowed("afk") {
 				s.away.clear(user)
 			}
@@ -163,13 +217,19 @@ func (s *Session) Notices(user, ack string, now time.Time) (Batch, error) {
 		return Batch{}, nil
 	}
 	prev := s.data.Pending[user]
+	if s.data.Timers.Hold[user].After(now) {
+		if prev.ID != "" && prev.ID == ack {
+			return Batch{}, s.update(func(d *channelData) { delete(d.Pending, user) })
+		}
+		return Batch{}, nil
+	}
 	if prev.ID != "" && prev.ID != ack {
 		return prev, nil
 	}
 	if prev.ID == "" {
 		ready := false
 		for _, timer := range s.data.Timers.Pending {
-			if timer.User == user && !timer.At.After(now) {
+			if timer.User == user && !timer.OnChat && !timer.At.After(now) {
 				ready = true
 				break
 			}
@@ -179,10 +239,17 @@ func (s *Session) Notices(user, ack string, now time.Time) (Batch, error) {
 		}
 	}
 	var next Batch
+	var claimed []localReminder
 	err := s.update(func(d *channelData) {
 		delete(d.Pending, user)
-		if messages := d.Timers.due(user, now); len(messages) > 0 {
-			next = Batch{ID: rand.Text(), Messages: messages, Issued: now}
+		d.prune()
+		claimed = d.Timers.claim(user, now)
+		if len(claimed) > 0 {
+			next = Batch{ID: rand.Text(), Issued: now}
+			for _, r := range claimed {
+				next.Messages = append(next.Messages, r.message())
+				next.Senders = append(next.Senders, r.Sender)
+			}
 			if d.Pending == nil {
 				d.Pending = make(map[string]Batch)
 			}
@@ -191,6 +258,16 @@ func (s *Session) Notices(user, ack string, now time.Time) (Batch, error) {
 	})
 	if err != nil {
 		return Batch{}, err
+	}
+	if len(claimed) > 0 {
+		if s.recent == nil {
+			s.recent = make(map[string][]localReminder)
+		}
+		for i := range claimed {
+			claimed[i].At = now
+			claimed[i].Future = nil
+		}
+		s.recent[user] = claimed
 	}
 	return next, nil
 }
@@ -210,6 +287,10 @@ type QueueStats struct {
 func (s *Session) Stats(now time.Time) QueueStats {
 	var q QueueStats
 	for _, r := range s.data.Timers.Pending {
+		if r.OnChat || s.data.Timers.Hold[r.User].After(now) {
+			q.Scheduled++
+			continue
+		}
 		age := now.Sub(r.At)
 		if age < 0 {
 			q.Scheduled++
@@ -228,4 +309,48 @@ func (s *Session) Stats(now time.Time) QueueStats {
 		}
 	}
 	return q
+}
+
+// Revoke queued and unacknowledged shared notices without discarding personal ones.
+func (d *channelData) prune() {
+	d.Timers.Pending = slices.DeleteFunc(d.Timers.Pending, func(r localReminder) bool { return r.Sender != "" && !d.accepts(r.User, r.Sender) })
+	for user, b := range d.Pending {
+		if len(b.Senders) == 0 {
+			continue
+		}
+		if len(b.Senders) != len(b.Messages) {
+			delete(d.Pending, user)
+			continue
+		}
+		for i := len(b.Senders) - 1; i >= 0; i-- {
+			if sender := b.Senders[i]; sender != "" && !d.accepts(user, sender) {
+				b.Messages = slices.Delete(b.Messages, i, i+1)
+				b.Senders = slices.Delete(b.Senders, i, i+1)
+			}
+		}
+		if len(b.Messages) == 0 {
+			delete(d.Pending, user)
+		} else {
+			d.Pending[user] = b
+		}
+	}
+}
+
+// Only the last delivered batch is snoozable. Avoid a durable history of notes.
+func (s *Session) snooze(user string, args []string, now time.Time) (string, string) {
+	id, _ := strconv.ParseInt(args[0], 10, 64)
+	delay, ok := reminderDelay(args[1])
+	for i, r := range s.recent[user] {
+		if !ok || r.ID != id || now.Before(r.At) || now.Sub(r.At) > 10*time.Minute || r.Sender != "" && !s.data.accepts(user, r.Sender) {
+			continue
+		}
+		r.At = now.Add(delay)
+		last := s.data.Timers.Last
+		reply, diag := s.commitAction(func(d *channelData) string { return d.Timers.add(r) })
+		if s.data.Timers.Last != last {
+			s.recent[user] = slices.Delete(s.recent[user], i, i+1)
+		}
+		return reply, diag
+	}
+	return "No matching recent reminder.", ""
 }

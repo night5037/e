@@ -17,16 +17,21 @@ const (
 )
 
 type localReminder struct {
-	ID   int64
-	User string
-	At   time.Time
-	Note string
+	ID     int64
+	User   string
+	At     time.Time
+	Note   string
+	Sender string      `json:",omitempty"`
+	OnChat bool        `json:",omitempty"`
+	Future []time.Time `json:",omitempty"`
 }
 
 // timerState is owned by a locked local preview session. IDs are never reused.
 type timerState struct {
-	Last    int64
-	Pending []localReminder
+	Last     int64
+	Pending  []localReminder
+	Hold     map[string]time.Time `json:",omitempty"`
+	Incoming map[string]bool      `json:",omitempty"`
 }
 
 func reminderDelay(raw string) (time.Duration, bool) {
@@ -63,26 +68,9 @@ func (t *timerState) command(user, name string, args []string, now time.Time) st
 		if !ok || note == "" || !utf8.ValidString(note) || utf8.RuneCountInString(note) > 400 || strings.IndexFunc(note, unicode.IsControl) >= 0 {
 			return usage
 		}
-		if len(t.Pending) >= remindersPerSession || t.Last == 1<<63-1 {
-			return "Preview reminder capacity reached."
-		}
-		count := 0
-		for _, r := range t.Pending {
-			if r.User == user {
-				count++
-			}
-		}
-		if count >= remindersPerUser {
-			return "Reminder limit reached. Cancel a pending reminder with ~unset <id>."
-		}
-		t.Last++
-		r := localReminder{t.Last, user, now.Add(d), strings.Clone(note)}
-		i := len(t.Pending)
-		for i > 0 && r.At.Before(t.Pending[i-1].At) {
-			i--
-		}
-		t.Pending = slices.Insert(t.Pending, i, r)
-		return fmt.Sprintf("Reminder #%d set for %s UTC.", r.ID, r.At.UTC().Format(time.DateTime))
+		return t.add(localReminder{User: user, At: now.Add(d), Note: strings.Clone(note)})
+	case "remindat", "repeatreminder", "pausealerts", "unpausealerts", "nextreminder", "reschedule":
+		return t.schedule(user, name, args, now)
 	case "reminders":
 		page := 1
 		if len(args) > 1 {
@@ -111,7 +99,14 @@ func (t *timerState) command(user, name string, args []string, now time.Time) st
 		start := (page - 1) * remindersPerPage
 		var entries []string
 		for _, r := range mine[start:min(start+remindersPerPage, len(mine))] {
-			entries = append(entries, fmt.Sprintf("#%d %s", r.ID, r.At.UTC().Format(time.DateTime)))
+			when := r.At.UTC().Format(time.DateTime)
+			if r.OnChat {
+				when = "next chat"
+			}
+			if len(r.Future) > 0 {
+				when += fmt.Sprintf(" (%d left)", 1+len(r.Future))
+			}
+			entries = append(entries, fmt.Sprintf("#%d %s", r.ID, when))
 		}
 		return fmt.Sprintf("Reminders %d/%d (UTC) • %s", page, pages, strings.Join(entries, " • "))
 	case "unset":
@@ -134,17 +129,87 @@ func (t *timerState) command(user, name string, args []string, now time.Time) st
 }
 
 func (t *timerState) clear(user string) {
-	t.Pending = slices.DeleteFunc(t.Pending, func(r localReminder) bool { return r.User == user })
+	delete(t.Hold, user)
+	delete(t.Incoming, user)
+	t.Pending = slices.DeleteFunc(t.Pending, func(r localReminder) bool { return r.User == user || r.Sender == user })
+}
+
+func (t *timerState) sort() {
+	slices.SortStableFunc(t.Pending, func(a, b localReminder) int {
+		if a.OnChat != b.OnChat {
+			if a.OnChat {
+				return 1
+			}
+			return -1
+		}
+		return a.At.Compare(b.At)
+	})
+}
+
+func (t *timerState) add(r localReminder) string {
+	if len(t.Pending) >= remindersPerSession || t.Last == 1<<63-1 {
+		return "Preview reminder capacity reached."
+	}
+	count := 0
+	for _, item := range t.Pending {
+		if item.User == r.User {
+			count++
+		}
+	}
+	if count >= remindersPerUser {
+		return "Reminder limit reached. Cancel a pending reminder with ~unset <id>."
+	}
+	t.Last++
+	r.ID = t.Last
+	t.Pending = append(t.Pending, r)
+	t.sort()
+	if r.OnChat {
+		return fmt.Sprintf("Reminder #%d queued for next chat.", r.ID)
+	}
+	if len(r.Future) > 0 {
+		return fmt.Sprintf("Reminder #%d set for %d notices starting %s.", r.ID, 1+len(r.Future), r.At.Format("2006-01-02 15:04 MST"))
+	}
+	return fmt.Sprintf("Reminder #%d set for %s UTC.", r.ID, r.At.UTC().Format(time.DateTime))
 }
 
 func (t *timerState) due(user string, now time.Time) []string {
-	var out []string
-	t.Pending = slices.DeleteFunc(t.Pending, func(r localReminder) bool {
-		if r.User != user || r.At.After(now) {
-			return false
+	var messages []string
+	for _, r := range t.claim(user, now) {
+		messages = append(messages, r.message())
+	}
+	return messages
+}
+
+func (r localReminder) message() string {
+	from := ""
+	if r.Sender != "" {
+		from = " from @" + r.Sender
+	}
+	return fmt.Sprintf("Reminder #%d%s • %s", r.ID, from, r.Note)
+}
+
+// Collapse missed occurrences into one delivery. Keep the series ID for cancellation.
+func (t *timerState) claim(user string, now time.Time) []localReminder {
+	if t.Hold[user].After(now) {
+		return nil
+	}
+	var ready []localReminder
+	keep := t.Pending[:0]
+	for _, r := range t.Pending {
+		if r.User == user && !r.OnChat && !r.At.After(now) {
+			ready = append(ready, r)
+			for len(r.Future) > 0 && !r.Future[0].After(now) {
+				r.Future = r.Future[1:]
+			}
+			if len(r.Future) == 0 {
+				continue
+			}
+			r.At, r.Future = r.Future[0], r.Future[1:]
 		}
-		out = append(out, fmt.Sprintf("Reminder #%d • %s", r.ID, r.Note))
-		return true
-	})
-	return out
+		keep = append(keep, r)
+	}
+	clear(t.Pending[len(keep):])
+	t.Pending = keep
+	t.sort()
+	return ready
 }

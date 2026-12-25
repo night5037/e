@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.9.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.10.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -51,7 +51,7 @@ Store future secrets outside Git. Ignore rules help with local files but do not 
 
 ## PostgreSQL storage
 
-Step 9 adds a Go storage package and a separate maintenance command. The dashboard still uses local preferences. It never opens a database or sends reminders.
+Step 9 adds a Go storage package and a separate maintenance command. The dashboard still uses local preferences. It delivers reminders locally without opening PostgreSQL.
 
 Use a dedicated PostgreSQL 16 database with a private schema and a migration role that can create tables there. Supply the connection URL through the environment. For local development with a configured password file and a disposable database named ragegpt_dev, run the following from the repository root.
 
@@ -140,12 +140,12 @@ The lifecycle test receives a command on the old connection during a transfer, t
 
 ## Command routing
 
-The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 18 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
+The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 27 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
 
 ### Implementing a command
 
 1. Move its record out of [planned.json](../internal/command/planned.json). Preserve its number, triggers, permissions, mode, syntax and cooldowns.
-2. Define a Go type with `Spec` and `Execute` in the appropriate [category package](../internal/commands). See [BRB](../internal/commands/status/brb.go). Register it in [Active](../internal/commands/registry.go). Only registered handlers receive the Preview stage. Owner, opt-in and live-only actions are unavailable in the simulator.
+2. Define a Go type with `Spec` and `Execute` in the appropriate [category package](../internal/commands). See [BRB](../internal/commands/status/brb.go). Register it in [Active](../internal/commands/registry.go). Only registered handlers receive the Preview stage. Owner and live-only actions remain unavailable. Only the two shared reminder commands have opt-in handlers.
 3. Keep persistence and privacy checks in the session. Test aliases, invalid inputs and side effects, then update COMMANDS.txt and the example fixture. Run `go generate ./internal/command` and `go test ./...`. CI checks for catalog drift.
 
 ### Status lifetime
@@ -188,7 +188,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.9 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.10 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -213,7 +213,7 @@ POST /emergency uses the existing local origin and header checks. The shutdown f
 
 Select @you or @guest in the dashboard. Both are simulated, share the transcript and can be selected by anyone with local access. They do not represent authenticated Twitch users. The local tester bypasses live pacing to make repeated tests easy. Help displays the catalog cooldowns. The separate policy tests exercise pacing.
 
-Use `afk`, `reminders` or `all` for preferences. Blocking @guest for afk suppresses notices to that profile. Timers are personal and cannot target other people. Opting out removes pending interactions for that feature. Opting in keeps existing blocks. Away state is in memory.
+Use `afk`, `reminders` or `all` for preferences. Blocking @guest for afk suppresses notices to that profile. Incoming shared notices require separate consent through `~optin incoming`. Opting out removes pending interactions for that feature. Opting in keeps existing blocks. Away state is in memory.
 
 The app stores reminder notes, opaque delivery IDs and preferences in plain text in `channel.local.json` beside the settings. Use only sample data. Temporary recovery sessions skip that file. If the file is unreadable, quit and move it aside before restarting. The app leaves the original untouched. Use a single app instance per configuration directory.
 
@@ -235,19 +235,25 @@ While running, the container checks once per minute and logs status at startup, 
 
 Scheduled counts future timers. Due includes all timers past their due time still awaiting pickup. Overdue is the subset delayed at least 60 seconds. Unconfirmed counts notices issued to a browser without a receipt. SlowReceipts counts those waiting at least 60 seconds after issue. Older batches without a timestamp are included only in Unconfirmed. Check whether the correct profile is selected in a visible tab and whether delivery is paused. Monitoring never claims or resends a notice. Logs and diagnostics contain aggregate counts, without notes, usernames or receipts.
 
+## Step 26 — Reminder delivery
+
+Calendar commands use the browser zone and default to UTC without a zone header. The scheduler saves absolute deadlines. A daily or weekly series starts tomorrow or next week at the same local time and runs 1–7 times. The first occurrence wins during a repeated hour. A nonexistent time rejects the whole schedule. Missed repeats collapse into one notice. Rescheduling moves the next occurrence only and cannot cross the following deadline. Canceling removes the remaining series.
+
+`~pausealerts` holds delivery for the selected profile. Quiet mode affects away messages only. Snooze works once per ID in the latest delivered batch for ten minutes in memory. A new reminder gets its own ID. Only the recipient can manage incoming timers. Opting out of incoming notices or blocking a sender removes matching queued notices and unconfirmed retries. A next-chat notice becomes due on the recipient’s next ordinary message in the simulator. Commands do not count. Delivery requires that profile’s dashboard to be active.
+
 ## Release checks
 
 Use a successful build and record its commit, version and last known working commit. Windows archives include RELEASE.txt in SHA256SUMS. Install side by side and quit the old app first. See section E in STEP_BY_STEP.txt.
 
 ### Container updates
 
-For v0.0.9 the rollback target is v0.0.8 at `dd382803f58bd5320bf409c9cb5abc63c2374fe2`. Both read channel format 1. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
+For v0.0.10 the rollback target is v0.0.9 at `2dd1fda499678286b4b5309f141c27a40827e6da`. Both read channel format 1. Multi-occurrence schedules, incoming consent and alert holds upgrade the file to format 2. The old build refuses format 2. Roll back only with a separate format 1 backup in that case. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
 
 On Compose, save the previous image and stop the old writer. Build the candidate with `docker compose build`. Run `docker compose run --rm --no-deps ragegpt check` for an initialized volume. The check reads the mount marker, settings and channel without starting a server. On failure keep the old build. For a new installation use normal startup. On success run `docker compose up -d --no-build` and verify /ready and the dashboard version.
 
 On Railway pin the tested commit. Check deployment status, the release checkpoint log and /ready. If needed, pin the previous tested commit and verify readiness again. Rollback is operator initiated. Do not downgrade an incompatible schema or launch two writers. No automatic database reversal runs.
 
-Before serving, v0.0.9 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.9`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
+Before serving, v0.0.10 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.10`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
 
 ### PostgreSQL
 

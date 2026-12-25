@@ -191,7 +191,7 @@ async function post(path, body = '') {
   clearTimeout(pollTimer);
   busy = true; generation++; lock(); error('');
   try {
-    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview','X-RageGPT-User':user,'X-RageGPT-Zone':path==='/try' && /^~awayuntil\s/i.test(body) ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : ''},body});
+    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview','X-RageGPT-User':user,'X-RageGPT-Zone':path==='/try' && /^~(?:awayuntil|remindat|repeatreminder)\s/i.test(body) ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : ''},body});
     if (stopping && !emergency) return;
     if (emergency && !r.ok) throw Error();
     if (!r.ok) {

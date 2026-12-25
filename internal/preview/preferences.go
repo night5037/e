@@ -24,7 +24,7 @@ func preferenceFeature(name string) featureMask {
 	switch strings.ToLower(name) {
 	case "afk", "away", "gn", "goodnight", "rafk", "brb", "back", "return", "status", "awayuntil":
 		return prefAFK
-	case "reminders", "remind", "remindme", "myreminders", "unset", "cancel":
+	case "reminders", "remind", "remindme", "myreminders", "unset", "cancel", "remindat", "snooze", "reschedule", "repeatreminder", "nextreminder", "pausealerts", "unpausealerts", "nextchat", "reminduser", "incoming":
 		return prefReminders
 	case "all":
 		return prefAFK | prefReminders

@@ -1,6 +1,6 @@
 # RageGPT in Docker
 
-This runs the two-profile test channel on a trusted computer with Docker Compose. All 18 preview commands are available. No Twitch grants, PostgreSQL server or hosting subscription are required. The container has no Twitch sender. Keep the dashboard private because there is no account login.
+This runs the two-profile test channel on a trusted computer with Docker Compose. All 27 preview commands are available. No Twitch grants, PostgreSQL server or hosting subscription are required. The container has no Twitch sender. Keep the dashboard private because there is no account login.
 
 ## Start
 

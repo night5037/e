@@ -29,5 +29,14 @@ func Active() []api.Command {
 		status.AwayUntil{},
 		status.Quiet{},
 		status.Resume{},
+		reminders.RemindAt{},
+		reminders.Snooze{},
+		reminders.Reschedule{},
+		reminders.RepeatReminder{},
+		reminders.RemindUser{},
+		reminders.NextChat{},
+		reminders.NextReminder{},
+		reminders.PauseAlerts{},
+		reminders.UnpauseAlerts{},
 	}
 }

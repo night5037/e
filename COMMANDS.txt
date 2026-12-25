@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 18 commands run locally as @you or @guest.
-Planned   204 entries have syntax checks only. Chat is offline.
+Preview   These 27 commands run locally as @you or @guest.
+Planned   195 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -148,46 +148,46 @@ STATUS
 REMINDERS
 =========
 
-019  ~remindat <date> <time> <note>    [Planned]
+019  ~remindat <date> <time> <note>    [Preview]
      Schedule a one-time local reminder.
      Example  ~remindat 2027-02-10 18:00 practice
      Access   Self
 
-020  ~snooze <id> <duration>    [Planned]
+020  ~snooze <id> <duration>    [Preview]
      Delay your recent reminder from now.
      Example  ~snooze 42 10m
      Access   Self
 
-021  ~reschedule <id> <duration>    [Planned]
+021  ~reschedule <id> <duration>    [Preview]
      Move a pending reminder relative to now.
      Example  ~reschedule 43 2h
      Access   Self
 
-022  ~repeatreminder <interval> <count> <note>    [Planned]
+022  ~repeatreminder <interval> <count> <note>    [Preview]
      Schedule up to seven daily or weekly notices.
      Example  ~repeatreminder 1d 3 stretch
      Access   Self
 
-023  ~reminduser <@user> <duration> <note>    [Planned]
+023  ~reminduser <@user> <duration> <note>    [Preview]
      Schedule a reminder for a consenting recipient.
-     Example  ~reminduser @alex 30m meetup
+     Example  ~reminduser @guest 30m meetup
      Access   Opt-in
 
-024  ~nextchat <@user> <note>    [Planned]
+024  ~nextchat <@user> <note>    [Preview]
      Queue a notice for a consenting user's next chat here.
-     Example  ~nextchat @alex check schedule
+     Example  ~nextchat @guest check schedule
      Access   Opt-in
 
-025  ~nextreminder    [Planned]
+025  ~nextreminder    [Preview]
      Show time remaining on your nearest scheduled notice.
      Access   Self
 
-026  ~pausealerts <duration>    [Planned]
+026  ~pausealerts <duration>    [Preview]
      Hold your scheduled notices temporarily.
      Example  ~pausealerts 2h
      Access   Self
 
-027  ~unpausealerts    [Planned]
+027  ~unpausealerts    [Preview]
      Resume paused scheduled notices.
      Access   Self
 

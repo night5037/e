@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.9 dashboard runs offline and supports 18 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.10 dashboard runs offline and supports 27 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
 
 ## Download for Windows
 
@@ -18,7 +18,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 18 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
+Try `~ping` or `~help remind`. The directory opens with 27 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
@@ -60,6 +60,9 @@ RageGPT  Restored your dinner status and the original start time.
 | Take a break | `~brb`, `~awayuntil`, `~back` | Step away for 15 minutes, set a local return time or clear your status. |
 | Check visibility | `~status`, `~quiet`, `~resume` | Check a shared status, suppress away mentions and hide your status temporarily, or end quiet mode. |
 | Manage timers | `~remind`, `~reminders`, `~unset` | Create a personal timer, list pending IDs and cancel a timer you own. |
+| Schedule | `~remindat`, `~repeatreminder`, `~nextreminder` | Set a local time, repeat daily or weekly, or check the next delivery. |
+| Change alerts | `~snooze`, `~reschedule`, `~pausealerts`, `~unpausealerts` | Snooze a recent alert, move a pending one or hold deliveries. |
+| Share with consent | `~reminduser`, `~nextchat` | After the recipient uses `~optin incoming`, send a timed or next-message reminder in the simulator. |
 | Set boundaries | `~block`, `~unblock`, `~optout`, `~optin` | Control who can target you through RageGPT and which interactions you accept. |
 
 Try `~brb lunch`, then switch to @guest and type `~status @you`. As @you, use `~quiet 10m` to hide the status or `~back` to clear it. Away and quiet state expire on restart. Personal reminders continue in quiet mode.
@@ -102,6 +105,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Verify [versioned updates and rollback](docs/DEVELOPMENT.md#release-checks) with saved state and migration checks.
 - [x] Exercise [WebSocket reconnects, replay handling and reminder recovery](docs/RELIABILITY.md) in isolation.
 - [x] Register [Go commands](internal/commands) and test the six Phase 4 status commands in the dashboard.
+- [x] Schedule local, recurring and opt-in chat reminders in the two-profile simulator.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [x] Deploy the private offline test channel on Railway and limit failure retries to three.
 - [ ] Finalize hosting and production storage.

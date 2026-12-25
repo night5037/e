@@ -11,7 +11,7 @@ func TestCatalog(t *testing.T) {
 	if Channel != "yourragegaming" || BroadcasterID != "36926489" || Prefix != "~" {
 		t.Fatal("wrong channel or prefix")
 	}
-	if len(Catalog()) != 18 || len(Directory()) != 256 {
+	if len(Catalog()) != 27 || len(Directory()) != 256 {
 		t.Fatal("wrong directory size")
 	}
 	for _, label := range Catalog() {
