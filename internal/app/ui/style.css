@@ -79,7 +79,7 @@ footer a:hover{color:#fff}
 .metrics div+div{border-left:1px solid var(--border)}
 .metrics dt{font-size:13px;margin-bottom:5px}
 .metrics dd,.metrics #state{font:600 18px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
-#scope,#actor{font:inherit;font-size:14px;background:#111115;border:1px solid #3a3a43;border-radius:9px;padding:10px;color:inherit}
+#scope,#category,#actor{font:inherit;font-size:14px;background:#111115;border:1px solid #3a3a43;border-radius:9px;padding:10px;color:inherit}
 @media(max-width:780px){
  .intro .controls{grid-template-columns:1fr 1fr}
  .intro .controls button{padding:10px 4px;font-size:13px}

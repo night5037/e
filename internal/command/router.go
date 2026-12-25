@@ -13,53 +13,62 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/night5037/e/internal/commands"
+	"github.com/night5037/e/internal/commands/api"
 )
 
-const Prefix = "~"
+//go:generate go run ../../cmd/catalog
+const Prefix = api.Prefix
 
-//go:embed catalog.json
-var catalog []byte
+type Spec = api.Spec
 
-type Spec struct {
-	Name          string   `json:"command"`
-	Aliases       []string `json:"aliases"`
-	Pattern       string   `json:"arguments"`
-	Purpose       string   `json:"purpose"`
-	Stage         string   `json:"stage"`
-	Mode          string   `json:"mode"`
-	Access        string   `json:"access"`
-	GlobalSeconds int      `json:"global_s"`
-	UserSeconds   int      `json:"user_s"`
-}
-
-func (s Spec) Syntax() string {
-	if s.Pattern == "" {
-		return Prefix + s.Name
-	}
-	return Prefix + s.Name + " " + s.Pattern
-}
-
-func (s Spec) Describe() string {
-	label := s.Syntax()
-	if len(s.Aliases) > 0 {
-		label += " (" + Prefix + strings.Join(s.Aliases, ", "+Prefix) + ")"
-	}
-	return label + " — " + s.Purpose
-}
+//go:embed planned.json
+var planned []byte
 
 type registry struct {
 	entries  []Spec
 	triggers map[string]int
+	active   map[string]api.Command
 }
 
-func buildRegistry(raw []byte) (registry, error) {
+func buildRegistry(raw []byte, active []api.Command) (registry, error) {
 	r := registry{triggers: make(map[string]int)}
 	if err := json.Unmarshal(raw, &r.entries); err != nil {
 		return registry{}, err
 	}
+	if r.entries == nil {
+		return registry{}, errors.New("missing planned directory")
+	}
+	for _, s := range r.entries {
+		if s.Stage != api.Planned && s.Stage != api.Review {
+			return registry{}, fmt.Errorf("invalid unimplemented stage for %q", s.Name)
+		}
+	}
+	r.active = make(map[string]api.Command)
+	for _, cmd := range active {
+		if cmd == nil {
+			return registry{}, errors.New("nil command")
+		}
+		spec := cmd.Spec()
+		spec.Stage = api.Preview
+		r.entries = append(r.entries, spec)
+		r.active[spec.Name] = cmd
+	}
+	slices.SortFunc(r.entries, func(a, b Spec) int { return a.Number - b.Number })
 	for i, s := range r.entries {
-		if s.Purpose == "" || s.Stage == "" || s.Access == "" || s.Mode == "" || s.GlobalSeconds < 0 || s.UserSeconds < 0 {
+		if s.Number != i+1 || s.Purpose == "" || s.Category == "" || s.GlobalSeconds < 0 || s.UserSeconds < 0 {
 			return registry{}, fmt.Errorf("invalid command specification at row %d", i+1)
+		}
+		switch s.Access {
+		case api.Anyone, api.Self, api.Owner, api.OptIn:
+		default:
+			return registry{}, fmt.Errorf("invalid permission for %q", s.Name)
+		}
+		switch s.Mode {
+		case api.Both, api.Offline, api.Live:
+		default:
+			return registry{}, fmt.Errorf("invalid mode for %q", s.Name)
 		}
 		for _, key := range append([]string{s.Name}, s.Aliases...) {
 			_, exists := r.triggers[key]
@@ -76,7 +85,7 @@ func buildRegistry(raw []byte) (registry, error) {
 }
 
 var index = func() registry {
-	r, err := buildRegistry(catalog)
+	r, err := buildRegistry(planned, commands.Active())
 	if err != nil {
 		panic(err)
 	}
@@ -102,20 +111,33 @@ func Lookup(name string) (Spec, bool) {
 	return s, true
 }
 
-func StarterNames() []string {
+func Implementation(name string) (api.Command, bool) {
+	cmd, ok := index.active[name]
+	return cmd, ok
+}
+
+func Specs() []Spec {
+	result := slices.Clone(index.entries)
+	for i := range result {
+		result[i].Aliases = slices.Clone(result[i].Aliases)
+	}
+	return result
+}
+
+func ActiveNames() []string {
 	var names []string
 	for _, s := range index.entries {
-		if s.Stage == "First 12" {
+		if s.Stage == api.Preview {
 			names = append(names, Prefix+s.Name)
 		}
 	}
 	return names
 }
 
-func Directory(starterOnly bool) []string {
+func Directory(activeOnly bool) []string {
 	var out []string
 	for _, s := range index.entries {
-		if !starterOnly || s.Stage == "First 12" {
+		if !activeOnly || s.Stage == api.Preview {
 			out = append(out, s.Describe())
 		}
 	}

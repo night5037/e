@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.8.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.9.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -140,7 +140,17 @@ The lifecycle test receives a command on the old connection during a transfer, t
 
 ## Command routing
 
-The [embedded catalog](../internal/command/catalog.json) contains the 256 designs and 52 aliases from the Phase 1 specification. The dashboard runs the first 12 commands. The isolated console retains only ping and help. The dashboard starts with 12 entries. Search and **Show all** cover the full catalog.
+The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 18 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
+
+### Implementing a command
+
+1. Move its record out of [planned.json](../internal/command/planned.json). Preserve its number, triggers, permissions, mode, syntax and cooldowns.
+2. Define a Go type with `Spec` and `Execute` in the appropriate [category package](../internal/commands). See [BRB](../internal/commands/status/brb.go). Register it in [Active](../internal/commands/registry.go). Only registered handlers receive the Preview stage. Owner, opt-in and live-only actions are unavailable in the simulator.
+3. Keep persistence and privacy checks in the session. Test aliases, invalid inputs and side effects, then update COMMANDS.txt and the example fixture. Run `go generate ./internal/command` and `go test ./...`. CI checks for catalog drift.
+
+### Status lifetime
+
+Ordinary chat ends an absence. Use `~rafk` within 60 seconds to restore it before the original deadline. Explicit `~back` and opting out erase recovery data. Quiet mode suppresses automatic away replies and hides status from others. Both quiet mode and statuses live in memory. Blocks, opt-outs and timers use the existing channel file. The browser sends its IANA zone for `~awayuntil HH:MM`. Requests without a zone use UTC. A skipped local time is rejected.
 
 | Local input | Interpretation |
 | --- | --- |
@@ -178,7 +188,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.8 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.9 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -231,13 +241,13 @@ Use a successful build and record its commit, version and last known working com
 
 ### Container updates
 
-For v0.0.8 the rollback target is v0.0.7 at `0d2e6ed36fe94398b704dce1c327d577d4935b2e`. Both read channel format 1. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
+For v0.0.9 the rollback target is v0.0.8 at `dd382803f58bd5320bf409c9cb5abc63c2374fe2`. Both read channel format 1. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
 
 On Compose, save the previous image and stop the old writer. Build the candidate with `docker compose build`. Run `docker compose run --rm --no-deps ragegpt check` for an initialized volume. The check reads the mount marker, settings and channel without starting a server. On failure keep the old build. For a new installation use normal startup. On success run `docker compose up -d --no-build` and verify /ready and the dashboard version.
 
 On Railway pin the tested commit. Check deployment status, the release checkpoint log and /ready. If needed, pin the previous tested commit and verify readiness again. Rollback is operator initiated. Do not downgrade an incompatible schema or launch two writers. No automatic database reversal runs.
 
-Before serving, v0.0.8 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.8`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
+Before serving, v0.0.9 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.9`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
 
 ### PostgreSQL
 

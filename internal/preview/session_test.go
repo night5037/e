@@ -6,6 +6,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/commands/api"
 )
 
 func TestControlledChannel(t *testing.T) {
@@ -43,6 +46,22 @@ func TestControlledChannel(t *testing.T) {
 	check("you", "~optout afk", "Opted out")
 	check("guest", "@you", "")
 	check("you", "~optin afk", "Opted in")
+	check("you", "~brb getting food", "15 minutes")
+	check("guest", "~status @you", "getting food")
+	check("you", "~block @guest status", "Blocked")
+	check("guest", "~status @you", "No shared")
+	check("you", "~unblock @guest brb", "Unblocked")
+	check("you", "~quiet 1h", "enabled")
+	check("guest", "~status @you", "No shared")
+	check("you", "~resume", "ended")
+	check("guest", "~status @you", "getting food")
+	check("you", "~return", "cleared")
+	check("you", "~rafk", "No recent")
+	check("you", "~awayuntil 17:30 after class", "17:30")
+	check("you", "~optout awayuntil", "Opted out")
+	check("you", "~brb", "~optin")
+	check("you", "~optin afk", "Opted in")
+	check("guest", "~status @you", "No shared")
 	check("you", "~remind 3s first", "#1")
 	check("you", "~remindme 4s private", "#2")
 	check("guest", "~reminders", "No pending")
@@ -97,5 +116,32 @@ func TestChannelWriteFailure(t *testing.T) {
 	}
 	if _, err := OpenSession(bad); err == nil {
 		t.Fatal("unknown format accepted")
+	}
+}
+
+func TestEveryDashboardTrigger(t *testing.T) {
+	raw, err := os.ReadFile("../command/testdata/examples.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	examples := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	now := time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC)
+	for i, spec := range command.Specs() {
+		for _, name := range append([]string{spec.Name}, spec.Aliases...) {
+			line := "~" + strings.ToUpper(name) + strings.TrimPrefix(examples[i], "~"+spec.Name)
+			line = strings.ReplaceAll(line, "@alex", "@guest")
+			session, err := OpenSession(filepath.Join(t.TempDir(), "channel.local.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			reply, diag := session.Try(t.Context(), "you", line, true, true, now)
+			if spec.Stage == api.Preview {
+				if reply == "" || diag != "" {
+					t.Errorf("%s failed: %q %q", line, reply, diag)
+				}
+			} else if reply != "" || !strings.Contains(diag, "no action taken") {
+				t.Errorf("%s: unexpected execution %q %q", line, reply, diag)
+			}
+		}
 	}
 }

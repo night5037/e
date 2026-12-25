@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"os"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/config"
 )
 
@@ -97,60 +97,62 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 		return s.away.chat(user, line, now, func(target string) bool { return s.data.Prefs.allowed(target, user, "afk") }), ""
 	}
 	r, err := command.Parse(command.Input{UserID: user, Text: line})
-	if err != nil || r.Command.Stage != "First 12" || r.Command.Name == "ping" {
-		return Try(ctx, line, ping, commands)
-	}
-	name := r.Command.Name
-	allowed := func(feature string) bool { return s.data.Prefs.allowed(user, user, feature) }
-	switch name {
-	case "commands":
-		if !commands {
-			return "", "~commands is switched off."
-		}
-		if len(r.Args) > 0 {
-			if spec, ok := command.Lookup(strings.TrimPrefix(r.Args[0], Prefix)); ok && spec.Stage == "First 12" {
-				return fmt.Sprintf("%s · Cooldown %ds per user, %ds shared", spec.Describe(), spec.UserSeconds, spec.GlobalSeconds), ""
-			}
-		}
-		return Try(ctx, line, ping, commands)
-	case "afk", "gn", "rafk":
-		if !allowed("afk") {
-			return "", "Use ~optin afk to enable away statuses."
-		}
-		return s.away.set(user, name, strings.Join(r.Args, " "), now), ""
-	case "remind", "reminders", "unset":
-		if !allowed("reminders") {
-			return "", "Use ~optin reminders to enable timers."
-		}
-		if name == "reminders" {
-			return s.data.Timers.command(user, name, r.Args, now), ""
-		}
-	case "block", "unblock":
-		if !validUser(strings.ToLower(strings.TrimPrefix(r.Args[0], "@"))) {
-			return "", "Choose @you or @guest in this test channel."
-		}
-	case "optin", "optout":
-	default:
-		return "", ""
-	}
-	var reply string
-	err = s.update(func(d *channelData) {
-		switch name {
-		case "remind", "unset":
-			reply = d.Timers.command(user, name, r.Args, now)
-		default:
-			reply = d.Prefs.command(user, name, r.Args)
-			if !d.Prefs.allowed(user, user, "reminders") {
-				d.Timers.clear(user)
-				delete(d.Pending, user)
-			}
-		}
-	})
 	if err != nil {
-		return "", "Could not save local test data. No changes applied."
+		return Try(ctx, line, ping, commands)
 	}
-	if !allowed("afk") {
-		s.away.clear(user)
+	spec := r.Command
+	name := spec.Name
+	impl, ok := command.Implementation(name)
+	if !ok {
+		return Try(ctx, line, ping, commands)
+	}
+	if spec.Access != api.Anyone && spec.Access != api.Self || spec.Mode != api.Both && spec.Mode != api.Offline {
+		return "", "Unavailable in this preview."
+	}
+	if name == "ping" && !ping || name == "commands" && !commands {
+		return "", "~" + name + " is switched off."
+	}
+	allowed := func(feature string) bool { return s.data.Prefs.allowed(user, user, feature) }
+	if spec.Category == api.CategoryStatus && name != "resume" && name != "quiet" && name != "back" && !allowed("afk") {
+		return "", "Use ~optin afk to enable away statuses."
+	}
+	if spec.Category == api.CategoryReminders && !allowed("reminders") {
+		return "", "Use ~optin reminders to enable timers."
+	}
+	return impl.Execute(api.Context{
+		User: user, Args: r.Args, Now: now, Away: &s.away,
+		CanView: func(target string) bool { return validUser(target) && s.data.Prefs.allowed(target, user, "afk") },
+		Help:    func() string { return describe(r, false) },
+		Timer: func(write bool) (string, string) {
+			if !write {
+				return s.data.Timers.command(user, name, r.Args, now), ""
+			}
+			return s.commitAction(func(d *channelData) string { return d.Timers.command(user, name, r.Args, now) })
+		},
+		Preference: func() (string, string) {
+			if (name == "block" || name == "unblock") && !validUser(strings.ToLower(strings.TrimPrefix(r.Args[0], "@"))) {
+				return "", "Choose @you or @guest in this test channel."
+			}
+			reply, diag := s.commitAction(func(d *channelData) string {
+				answer := d.Prefs.command(user, name, r.Args)
+				if !d.Prefs.allowed(user, user, "reminders") {
+					d.Timers.clear(user)
+					delete(d.Pending, user)
+				}
+				return answer
+			})
+			if diag == "" && !allowed("afk") {
+				s.away.clear(user)
+			}
+			return reply, diag
+		},
+	})
+}
+
+func (s *Session) commitAction(action func(*channelData) string) (string, string) {
+	var reply string
+	if err := s.update(func(d *channelData) { reply = action(d) }); err != nil {
+		return "", "Could not save local test data. No changes applied."
 	}
 	return reply, ""
 }

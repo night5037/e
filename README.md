@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.8 dashboard runs offline and supports the first 12 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
+RageGPT is an independent fan project in early development. The v0.0.9 dashboard runs offline and supports 18 commands in a simulated two-person channel. It cannot connect to Twitch or send messages.
 
 ## Download for Windows
 
@@ -18,7 +18,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 12 starters. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
+Try `~ping` or `~help remind`. The directory opens with 18 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
@@ -51,14 +51,18 @@ Viewer   ~rafk
 RageGPT  Restored your dinner status and the original start time.
 ```
 
-## First 12 commands
+## Dashboard commands
 
 | Task | Commands | Intended behavior |
 | --- | --- | --- |
 | Get help | `~commands`, `~ping` | Find commands and check whether the bot is responding. |
 | Step away | `~afk`, `~gn`, `~rafk` | Set an optional public status or recover it after an accidental return. |
+| Take a break | `~brb`, `~awayuntil`, `~back` | Step away for 15 minutes, set a local return time or clear your status. |
+| Check visibility | `~status`, `~quiet`, `~resume` | Check a shared status, suppress away mentions and hide your status temporarily, or end quiet mode. |
 | Manage timers | `~remind`, `~reminders`, `~unset` | Create a personal timer, list pending IDs and cancel a timer you own. |
 | Set boundaries | `~block`, `~unblock`, `~optout`, `~optin` | Control who can target you through RageGPT and which interactions you accept. |
+
+Try `~brb lunch`, then switch to @guest and type `~status @you`. As @you, use `~quiet 10m` to hide the status or `~back` to clear it. Away and quiet state expire on restart. Personal reminders continue in quiet mode.
 
 Chat messages are public. A reminder such as `~remind 20m stretch` should return an ID. Use `~unset 42` to cancel reminder 42. Returning a list of reminders should reveal only your IDs and due times.
 
@@ -97,6 +101,7 @@ Before sending a reply, the bot should check the channel identity, live state, u
 - [x] Monitor service readiness, Twitch transport state and overdue reminders.
 - [x] Verify [versioned updates and rollback](docs/DEVELOPMENT.md#release-checks) with saved state and migration checks.
 - [x] Exercise [WebSocket reconnects, replay handling and reminder recovery](docs/RELIABILITY.md) in isolation.
+- [x] Register [Go commands](internal/commands) and test the six Phase 4 status commands in the dashboard.
 - [ ] Verify a live grant and activate chat in a controlled test channel.
 - [x] Deploy the private offline test channel on Railway and limit failure retries to three.
 - [ ] Finalize hosting and production storage.

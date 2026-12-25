@@ -11,7 +11,7 @@ func TestCatalog(t *testing.T) {
 	if Channel != "yourragegaming" || BroadcasterID != "36926489" || Prefix != "~" {
 		t.Fatal("wrong channel or prefix")
 	}
-	if len(Catalog()) != 12 || len(Directory()) != 256 {
+	if len(Catalog()) != 18 || len(Directory()) != 256 {
 		t.Fatal("wrong directory size")
 	}
 	for _, label := range Catalog() {
@@ -21,7 +21,7 @@ func TestCatalog(t *testing.T) {
 			t.Fatal("missing entry")
 		}
 		if c.Name != "commands" && c.Name != "ping" {
-			label += " (Planned)"
+			label += " (Dashboard only)"
 		}
 		for _, key := range append([]string{c.Name}, c.Aliases...) {
 			if got := Reply("~help " + key); got != label || got != Reply("~commands "+name) {
@@ -44,7 +44,7 @@ func TestIsolation(t *testing.T) {
 
 func TestLocalDiagnostics(t *testing.T) {
 	for _, tc := range []struct{ line, diagnostic string }{
-		{"~remindme 20m private-note", "~remind | 2 arguments | Planned, no action taken"},
+		{"~remindme 20m private-note", "~remind is available in the dashboard."},
 		{"~cancel private-note", "Usage: ~unset <id>"},
 		{"~rem 20m private-note", ""},
 	} {

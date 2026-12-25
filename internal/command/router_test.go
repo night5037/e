@@ -2,11 +2,15 @@ package command
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/night5037/e/internal/commands"
 )
 
 func TestSpecificationExamples(t *testing.T) {
@@ -84,15 +88,63 @@ func TestDispatch(t *testing.T) {
 }
 
 func TestRegistryIntegrity(t *testing.T) {
-	for _, bad := range []string{"[]", "null", "{", strings.Replace(string(catalog), `"help"`, `"ping"`, 1), strings.Replace(string(catalog), `"help"`, `"rem"`, 1)} {
-		if _, err := buildRegistry([]byte(bad)); err == nil {
+	for _, bad := range []string{"null", "{", strings.Replace(string(planned), `"aliases": []`, `"aliases": ["help"]`, 1), strings.Replace(string(planned), `"aliases": []`, `"aliases": ["rem"]`, 1)} {
+		if _, err := buildRegistry([]byte(bad), commands.Active()); err == nil {
 			t.Fatal("invalid registry accepted")
 		}
+	}
+	if _, err := buildRegistry([]byte("[]"), nil); err == nil {
+		t.Fatal("empty registry accepted")
 	}
 	c, _ := Lookup("help")
 	c.Aliases[0] = "test"
 	check, _ := Lookup("commands")
 	if check.Aliases[0] != "help" {
 		t.Fatal("registry was mutated")
+	}
+}
+
+func TestGeneratedDirectory(t *testing.T) {
+	raw, err := os.ReadFile("catalog.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []Spec
+	if json.Unmarshal(raw, &got) != nil || !reflect.DeepEqual(got, Specs()) {
+		t.Fatal("stale directory, run go generate ./internal/command")
+	}
+}
+
+func TestTextDirectory(t *testing.T) {
+	data, err := os.ReadFile("../../COMMANDS.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+	i := 0
+	for j, line := range lines {
+		if len(line) < 6 || line[3:6] != "  ~" {
+			continue
+		}
+		if i >= len(index.entries) {
+			t.Fatal("extra entry", line)
+		}
+		s := index.entries[i]
+		if line != fmt.Sprintf("%03d  %s    [%s]", s.Number, s.Syntax(), s.Stage) {
+			t.Errorf("stale text entry %q", line)
+		}
+		aliases := ""
+		if j+1 < len(lines) && strings.HasPrefix(lines[j+1], "     Alias") {
+			aliases = strings.Join(strings.Fields(lines[j+1])[1:], " ")
+		}
+		if aliases != "" || len(s.Aliases) > 0 {
+			if aliases != "~"+strings.Join(s.Aliases, ", ~") {
+				t.Errorf("aliases for %s differ: %q", s.Name, aliases)
+			}
+		}
+		i++
+	}
+	if i != len(index.entries) {
+		t.Fatal("missing entries", i)
 	}
 }

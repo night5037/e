@@ -18,26 +18,30 @@ let showAll = false;
 function library() {
   if (!current) return;
   const filter = el('filter').value.trim().toLowerCase(), list = el('catalog');
-  const full = current.Directory?.length ? current.Directory : current.Commands;
+  const full = current.catalog;
+  const category = el('category').value;
   const scope = el('scope').value;
   const toggle = el('toggleDirectory');
-  toggle.hidden = (!!scope && !filter) || full.length <= current.Commands.length;
-  toggle.textContent = filter ? 'Clear search' : showAll ? 'Show starters' : 'Show all';
+  toggle.hidden = ((scope || category) && !filter) || full.length <= current.Commands.length;
+  toggle.textContent = filter ? 'Clear search' : showAll ? 'Show implemented' : 'Show all';
   const rows = document.createDocumentFragment();
-  for (const entry of (filter || scope || showAll ? full : current.Commands)) {
-    const split = entry.indexOf(' — ');
-    const usage = entry.slice(0,split), description = entry.slice(split + 3);
-    const name = usage.split(' ')[0];
-    const aliases = usage.match(/\((~[^)]*)\)$/)?.[1].split(/,\s*/) || [];
+  for (const entry of full) {
+    const ready = entry.stage === 'Preview';
+    if (category && category !== entry.category) continue;
+    if (!filter && !scope && !category && !showAll && !ready) continue;
+    const name = '~'+entry.command;
+    const aliases = entry.aliases.map(alias=>'~'+alias);
+    const usage = [name,entry.arguments,aliases.length ? '('+aliases.join(', ')+')' : ''].filter(Boolean).join(' ');
+    const description = entry.purpose;
     if (filter && ![name,...aliases].some(token => token.toLowerCase().includes(filter))) continue;
-    const key = name === '~commands' ? 'help' : name === '~ping' ? 'ping' : current.Commands.includes(entry) ? 'starter' : '';
+    const key = name === '~commands' ? 'help' : name === '~ping' ? 'ping' : ready ? 'starter' : '';
     if (scope && scope !== (key ? 'ready' : 'planned')) continue;
     const row = document.createElement('div'), body = document.createElement('div');
     const label = document.createElement('b'), note = document.createElement('p'), status = document.createElement('span');
     row.className = 'item';
     label.textContent = usage;
     note.textContent = description;
-    status.textContent = !key ? 'Planned' : key !== 'starter' && !current.Settings[key] ? 'Off' : current.Settings.paused ? 'Paused' : 'Enabled';
+    status.textContent = !key ? entry.stage : key !== 'starter' && !current.Settings[key] ? 'Off' : current.Settings.paused ? 'Paused' : 'Enabled';
     if (status.textContent === 'Enabled') status.className = 'enabled';
     body.append(label,note);
     row.append(body,status);
@@ -80,6 +84,12 @@ async function refresh() {
     status = response.status;
     if (!response.ok) throw Error();
     state = await response.json();
+    if (current?.Version === state.Version) state.catalog = current.catalog;
+    else {
+      const catalog = await fetch('/catalog',{signal:AbortSignal.timeout(8000)});
+      if (!catalog.ok) throw Error();
+      state.catalog = await catalog.json();
+    }
   } catch {
     if (id === generation && !ended) {
       disconnected(status);
@@ -95,6 +105,11 @@ async function refresh() {
   if (!current || current.Recovery !== state.Recovery) {
     el('saved').textContent = state.Recovery ? 'Changes apply only until you quit.' : 'Settings save on this device.';
   }
+  if (current?.Version !== state.Version) {
+    const categories = [...new Set(state.catalog.map(c=>c.category))].sort();
+    el('category').replaceChildren(new Option('All categories',''), ...categories.map(c=>new Option(c,c)));
+  }
+  el('activeCount').textContent = state.Commands.length;
   current = state;
   const m = state.Monitor, q = m.Queue;
   el('twitch').textContent = m.Twitch;
@@ -176,7 +191,7 @@ async function post(path, body = '') {
   clearTimeout(pollTimer);
   busy = true; generation++; lock(); error('');
   try {
-    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview','X-RageGPT-User':user},body});
+    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview','X-RageGPT-User':user,'X-RageGPT-Zone':path==='/try' && /^~awayuntil\s/i.test(body) ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : ''},body});
     if (stopping && !emergency) return;
     if (emergency && !r.ok) throw Error();
     if (!r.ok) {
@@ -245,6 +260,7 @@ document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
   el('line').value=b.textContent; el('test').requestSubmit();
 });
 el('scope').onchange=library;
+el('category').onchange=library;
 el('emergency').onclick=()=>post('/emergency');
 el('filter').oninput=library;
 el('toggleDirectory').onclick=()=>{

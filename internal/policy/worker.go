@@ -81,7 +81,7 @@ func (w *Worker) state(t ticket) (Snapshot, bool) {
 	if !s.Active || !s.Enabled || s.Paused || s.Deleted || !s.Connected || !s.SingleChannel || s.ChannelID != preview.BroadcasterID || s.Slow < 0 || s.Generation == 0 || s.Generation != t.generation || !time.Now().Before(t.expires) {
 		return s, false
 	}
-	if t.spec.Mode != "Both" && (t.spec.Mode != "Offline" && t.spec.Mode != "Live" || t.spec.Mode != s.Mode) {
+	if t.spec.Mode != "Both" && (t.spec.Mode != "Offline" && t.spec.Mode != "Live" || string(t.spec.Mode) != s.Mode) {
 		return s, false
 	}
 	switch t.spec.Access {

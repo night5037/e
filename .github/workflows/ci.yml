@@ -41,6 +41,7 @@ jobs:
             echo "$files"
             exit 1
           fi
+      - run: go generate ./internal/command && git diff --exit-code -- internal/command/catalog.json
       - run: go vet ./...
       - name: Run tests against disposable PostgreSQL
         env:
@@ -85,7 +86,7 @@ jobs:
       - name: Fetch the verified rollback target
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0d2e6ed36fe94398b704dce1c327d577d4935b2e
+          ref: dd382803f58bd5320bf409c9cb5abc63c2374fe2
           path: baseline
           persist-credentials: false
       - name: Verify upgrade, rollback and crash recovery on a disposable volume
@@ -94,10 +95,10 @@ jobs:
           export COMPOSE_PROJECT_NAME="ragegptcheck${GITHUB_RUN_ID}"
           trap 'docker compose logs; docker compose down -v' EXIT
           docker compose config -q
-          docker build -t ragegpt-baseline:0.0.7 baseline
+          docker build -t ragegpt-baseline:0.0.8 baseline
           docker compose build
           old="$RUNNER_TEMP/baseline.yaml"
-          echo 'services: {ragegpt: {image: "ragegpt-baseline:0.0.7"}}' > "$old"
+          echo 'services: {ragegpt: {image: "ragegpt-baseline:0.0.8"}}' > "$old"
           docker compose -f compose.yaml -f "$old" up -d --no-build
           url=http://127.0.0.1:37989
           wait_for_app() {
@@ -107,7 +108,7 @@ jobs:
             curl -fsS -H "Origin: $url" -H "X-RageGPT: preview" -d "$2" "$url/$1"
           }
           wait_for_app
-          curl -fsS "$url/state" | jq -e '.Version == "0.0.7"'
+          curl -fsS "$url/state" | jq -e '.Version == "0.0.8"'
           post try '~remind 1h sample' | grep -q 'Reminder #1 set'
           post settings/paused/on ''
           docker compose stop
@@ -121,7 +122,7 @@ jobs:
           post settings/paused/on ''
           docker compose -f compose.yaml -f "$old" up -d --no-build --force-recreate
           wait_for_app
-          curl -fsS "$url/state" | jq -e '.Version == "0.0.7" and .Settings.paused'
+          curl -fsS "$url/state" | jq -e '.Version == "0.0.8" and .Settings.paused'
           post settings/paused/off ''
           post try '~unset 2' | grep -q 'canceled'
           docker compose up -d --force-recreate --no-build

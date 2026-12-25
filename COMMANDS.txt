@@ -3,9 +3,9 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   The first 12 commands run locally as @you or @guest.
-Planned   The other 244 entries describe intended behavior. The tester
-          checks their syntax without running the action. Chat is offline.
+Preview   These 18 commands run locally as @you or @guest.
+Planned   204 entries have syntax checks only. Chat is offline.
+Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
@@ -51,7 +51,7 @@ FIRST 12
 
 001  ~commands [command]    [Preview]
      Alias    ~help
-     List the starter commands or check command syntax and aliases.
+     Show syntax, aliases and cooldowns for one command.
      Example  ~commands unset
 
 002  ~ping    [Preview]
@@ -116,31 +116,31 @@ FIRST 12
 STATUS
 ======
 
-013  ~brb [reason]    [Planned]
+013  ~brb [reason]    [Preview]
      Set a short break with automatic expiry after 15 minutes.
      Example  ~brb food
      Access   Self
 
-014  ~back    [Planned]
+014  ~back    [Preview]
      Alias    ~return
      Clear your current away status explicitly.
      Access   Self
 
-015  ~status [@user]    [Planned]
+015  ~status [@user]    [Preview]
      Show a voluntarily shared status.
-     Example  ~status @alex
+     Example  ~status @guest
 
-016  ~awayuntil <time> [note]    [Planned]
+016  ~awayuntil <time> [note]    [Preview]
      Set an away status until the next specified local time.
      Example  ~awayuntil 17:30 class
      Access   Self
 
-017  ~quiet <duration>    [Planned]
+017  ~quiet <duration>    [Preview]
      Temporarily mute bot mentions aimed at you.
      Example  ~quiet 1h
      Access   Self
 
-018  ~resume    [Planned]
+018  ~resume    [Preview]
      End your temporary quiet period.
      Access   Self
 
@@ -297,46 +297,46 @@ PROFILES
 STATS
 =====
 
-046  ~linecount [@user] [period]    [Planned]
+046  ~linecount [@user] [period]    [Access review]
      Count eligible messages recorded during opt-in.
      Example  ~linecount @alex 7d
      Access   Opt-in
 
-047  ~topchatters [period]    [Planned]
+047  ~topchatters [period]    [Access review]
      Rank consenting participants by recorded message totals.
      Example  ~topchatters 7d
      Access   Opt-in
 
-048  ~offlinerscore [@user]    [Planned]
+048  ~offlinerscore [@user]    [Access review]
      Show the percentage of recorded messages sent offline.
      Example  ~offlinerscore @alex
      Access   Opt-in
 
-049  ~offliners [period]    [Planned]
+049  ~offliners [period]    [Access review]
      Show leading offline participants by active days.
      Example  ~offliners 30d
      Access   Opt-in | Offline only
 
-050  ~streak    [Planned]
+050  ~streak    [Access review]
      Show consecutive active UTC days.
      Access   Opt-in
 
-051  ~activity [period]    [Planned]
+051  ~activity [period]    [Access review]
      Show your active days and average messages per active day.
      Example  ~activity 7d
      Access   Opt-in
 
-052  ~wrapped [year]    [Planned]
+052  ~wrapped [year]    [Access review]
      Summarize your recorded year of community activity.
      Example  ~wrapped 2026
      Access   Opt-in
 
-053  ~myrank [period]    [Planned]
+053  ~myrank [period]    [Access review]
      Show your position among sharing participants.
      Example  ~myrank 30d
      Access   Opt-in
 
-054  ~commandstats [period]    [Planned]
+054  ~commandstats [period]    [Access review]
      List your three most frequently used commands.
      Example  ~commandstats 7d
      Access   Opt-in
@@ -490,12 +490,12 @@ TWITCH
      Explain the channel's minimum follow duration for chat.
      Example  ~followmode yourragegaming
 
-084  ~mc <login>    [Planned]
+084  ~mc <login>    [Access review]
      Alias    ~modcheck
      Check a moderator badge on recent channel activity.
      Example  ~mc exampleuser
 
-085  ~vc <login>    [Planned]
+085  ~vc <login>    [Access review]
      Alias    ~vipcheck
      Check a VIP badge on recent channel activity.
      Example  ~vc exampleuser
@@ -580,7 +580,7 @@ STREAM HISTORY
      Show the channel's aggregate message volume.
      Example  ~chatvolume 24h
 
-105  ~logs    [Planned]
+105  ~logs    [Access review]
      Link to Lurkology's public channel log search.
 
 
@@ -693,11 +693,11 @@ EMOTES
      Find codes shared by multiple active emote providers.
      Example  ~emoteconflicts yourragegaming
 
-131  ~recentlyadded [channel]    [Planned]
+131  ~recentlyadded [channel]    [Access review]
      List recent additions observed on the active 7TV set.
      Example  ~recentlyadded yourragegaming
 
-132  ~removedemotes [channel]    [Planned]
+132  ~removedemotes [channel]    [Access review]
      Show recently observed removals from the active 7TV set.
      Example  ~removedemotes yourragegaming
 
@@ -783,7 +783,7 @@ MUSIC
      Count your completed plays over seven days.
      Access   Opt-in
 
-148  ~linklastfm    [Planned]
+148  ~linklastfm    [Access review]
      Alias    ~linkfm
      Start linking your Last.fm profile through the dashboard.
      Access   Self
@@ -821,46 +821,46 @@ SPORTS
      Summarize completed head-to-head games in a season.
      Example  ~nbah2h MIA WAS 2025
 
-156  ~nfl [team] [week]    [Planned]
+156  ~nfl [team] [week]    [Access review]
      Get NFL scores by team or week.
      Example  ~nfl MIA 2
 
-157  ~mlb [team] [date]    [Planned]
+157  ~mlb [team] [date]    [Access review]
      Show MLB games and inning status.
      Example  ~mlb NYY
 
-158  ~nhl [team] [date]    [Planned]
+158  ~nhl [team] [date]    [Access review]
      Show NHL games with period and overtime status.
      Example  ~nhl NYR
 
-159  ~cbb [school] [date]    [Planned]
+159  ~cbb [school] [date]    [Access review]
      Alias    ~ncaab
      Get college basketball scores for a school.
      Example  ~cbb Duke
 
-160  ~cfb [school] [week]    [Planned]
+160  ~cfb [school] [week]    [Access review]
      Alias    ~ncaaf
      Get college football scores by school and week.
      Example  ~cfb Miami 5
 
-161  ~pl [club] [date]    [Planned]
+161  ~pl [club] [date]    [Access review]
      Alias    ~epl
      Show Premier League fixtures or scores.
      Example  ~pl Arsenal
 
-162  ~ucl [club] [date]    [Planned]
+162  ~ucl [club] [date]    [Access review]
      Show Champions League fixtures and scores.
      Example  ~ucl Inter
 
-163  ~laliga [club] [date]    [Planned]
+163  ~laliga [club] [date]    [Access review]
      Show Spanish top-flight fixtures or results.
      Example  ~laliga Sevilla
 
-164  ~seriea [club] [date]    [Planned]
+164  ~seriea [club] [date]    [Access review]
      Show Italian top-flight fixtures or results.
      Example  ~seriea Roma
 
-165  ~bundesliga [club] [date]    [Planned]
+165  ~bundesliga [club] [date]    [Access review]
      Show German top-flight fixtures or scores.
      Example  ~bundesliga Dortmund
 
@@ -1016,7 +1016,7 @@ LANGUAGE
      Return listed opposite words.
      Example  ~antonyms hot
 
-195  ~translate <language> <text>    [Planned]
+195  ~translate <language> <text>    [Access review]
      Alias    ~tr
      Translate short public text into a target language.
      Example  ~translate es good morning
@@ -1173,7 +1173,7 @@ GAMES
      Guess a provider emote from clues.
      Access   Anyone | Offline only
 
-227  ~whoquoted    [Planned]
+227  ~whoquoted    [Access review]
      Guess the documented speaker.
      Access   Anyone | Offline only
 
@@ -1249,37 +1249,37 @@ GAMES
 AI
 ==
 
-243  ~gpt <question>    [Planned]
+243  ~gpt <question>    [Access review]
      Ask a general question.
      Example  ~gpt What is a VOD?
      Access   Opt-in
 
-244  ~ask <YRG question>    [Planned]
+244  ~ask <YRG question>    [Access review]
      Answer from approved cards.
      Example  ~ask Who was Creed?
      Access   Opt-in
 
-245  ~explain <phrase>    [Planned]
+245  ~explain <phrase>    [Access review]
      Explain supplied wording.
      Example  ~explain offline chat
      Access   Opt-in
 
-246  ~rewrite <text>    [Planned]
+246  ~rewrite <text>    [Access review]
      Rephrase the supplied text.
      Example  ~rewrite back in ten
      Access   Opt-in
 
-247  ~factcheck <claim>    [Planned]
+247  ~factcheck <claim>    [Access review]
      Compare a claim with reviewed sources.
      Example  ~factcheck YRG means YourRAGE Gang
      Access   Opt-in
 
-248  ~catchup [minutes]    [Planned]
+248  ~catchup [minutes]    [Access review]
      Recap approved public event notes.
      Example  ~catchup 15
      Access   Opt-in
 
-249  ~summarize <text>    [Planned]
+249  ~summarize <text>    [Access review]
      Condense the requester’s supplied text.
      Example  ~summarize We start at six and end at eight
      Access   Opt-in

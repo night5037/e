@@ -16,7 +16,9 @@ import (
 	"strconv"
 	"sync"
 	"time"
+	_ "time/tzdata"
 
+	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/config"
 	"github.com/night5037/e/internal/diagnostics"
 	"github.com/night5037/e/internal/preview"
@@ -25,7 +27,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.8"
+const Version = "0.0.9"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
@@ -101,6 +103,10 @@ func (a *application) handler(host string) http.Handler {
 		fmt.Fprintln(w, m)
 		diagnostics.Write(w)
 	})
+	mux.HandleFunc("GET /catalog", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(command.Specs())
+	})
 	mux.HandleFunc("GET /state", func(w http.ResponseWriter, r *http.Request) {
 		a.mu.Lock()
 		s := a.snapshot()
@@ -170,7 +176,20 @@ func (a *application) handler(host string) http.Handler {
 			http.Error(w, "Local channel unavailable", 503)
 			return
 		}
-		reply, diagnostic := a.channel.Try(r.Context(), user, string(b), a.settings.Ping, a.settings.Help, time.Now())
+		now := time.Now().UTC()
+		if zone := r.Header.Get("X-RageGPT-Zone"); zone != "" {
+			if len(zone) > 80 || zone == "Local" {
+				http.Error(w, "Invalid time zone", 400)
+				return
+			}
+			loc, err := time.LoadLocation(zone)
+			if err != nil {
+				http.Error(w, "Invalid time zone", 400)
+				return
+			}
+			now = now.In(loc)
+		}
+		reply, diagnostic := a.channel.Try(r.Context(), user, string(b), a.settings.Ping, a.settings.Help, now)
 		if diagnostic != "" {
 			w.Header().Set("X-RageGPT-Preview", diagnostic)
 		}

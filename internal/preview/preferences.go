@@ -22,9 +22,9 @@ var preferenceMention = regexp.MustCompile(`^@[a-zA-Z0-9_]{1,25}$`)
 
 func preferenceFeature(name string) featureMask {
 	switch strings.ToLower(name) {
-	case "afk", "away", "gn", "goodnight", "rafk":
+	case "afk", "away", "gn", "goodnight", "rafk", "brb", "back", "return", "status", "awayuntil":
 		return prefAFK
-	case "reminders", "remind", "remindme", "myreminders", "unset":
+	case "reminders", "remind", "remindme", "myreminders", "unset", "cancel":
 		return prefReminders
 	case "all":
 		return prefAFK | prefReminders

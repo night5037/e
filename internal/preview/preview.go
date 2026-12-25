@@ -1,4 +1,4 @@
-// Package preview binds only read-only offline handlers to the command router.
+// Package preview provides a read-only console and a simulated dashboard channel.
 package preview
 
 import (
@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/commands/api"
+	"github.com/night5037/e/internal/commands/general"
 )
 
 const (
@@ -18,22 +20,30 @@ const (
 func Catalog() []string   { return command.Directory(true) }
 func Directory() []string { return command.Directory(false) }
 
-func help(_ context.Context, r command.Request) (string, error) {
+func describe(r command.Request, console bool) string {
 	if len(r.Args) == 0 {
-		return "Starter command catalog — " + strings.Join(command.StarterNames(), " "), nil
+		return "Dashboard commands — " + strings.Join(command.ActiveNames(), " ")
 	}
 	s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], Prefix))
 	if !ok {
-		return "", nil
+		return ""
+	}
+	if s.Stage != api.Preview {
+		if s.Access != api.Anyone {
+			return ""
+		}
+		return s.Describe() + " (" + string(s.Stage) + ")"
+	}
+	if !console {
+		return fmt.Sprintf("%s · Cooldown %ds per user, %ds shared", s.Describe(), s.UserSeconds, s.GlobalSeconds)
 	}
 	if s.Name != "commands" && s.Name != "ping" {
-		if s.Stage != "First 12" && s.Access != "Anyone" {
-			return "", nil
-		}
-		return s.Describe() + " (Planned)", nil
+		return s.Describe() + " (Dashboard only)"
 	}
-	return s.Describe(), nil
+	return s.Describe()
 }
+
+func help(_ context.Context, r command.Request) (string, error) { return describe(r, true), nil }
 
 func router(ping, commands bool) command.Router {
 	disabled := func(context.Context, command.Request) (string, error) { return "", command.ErrDisabled }
@@ -42,7 +52,10 @@ func router(ping, commands bool) command.Router {
 		handlers["commands"] = help
 	}
 	if ping {
-		handlers["ping"] = func(context.Context, command.Request) (string, error) { return "Pong! Local preview only.", nil }
+		handlers["ping"] = func(context.Context, command.Request) (string, error) {
+			reply, _ := general.Ping{}.Execute(api.Context{})
+			return reply, nil
+		}
 	}
 	r, err := command.New(handlers)
 	if err != nil {
@@ -64,6 +77,9 @@ func Try(ctx context.Context, line string, ping, commands bool) (reply, diagnost
 	case command.ErrUsage:
 		return "", "Usage: " + r.Command.Syntax()
 	case command.ErrPlanned:
+		if r.Command.Stage == api.Preview {
+			return "", "~" + r.Command.Name + " is available in the dashboard."
+		}
 		noun := "arguments"
 		if len(r.Args) == 1 {
 			noun = "argument"

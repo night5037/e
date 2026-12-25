@@ -8,7 +8,9 @@
 !internal/app/ui/style.css
 !internal/app/ui/index.html
 !internal/command/*.go
-!internal/command/catalog.json
+!internal/command/planned.json
+!internal/commands/*.go
+!internal/commands/**/*.go
 !internal/config/*.go
 !internal/diagnostics/*.go
 !internal/preview/*.go
