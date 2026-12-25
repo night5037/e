@@ -2,11 +2,16 @@
 package commands
 
 import (
+	"github.com/night5037/e/internal/commands/aliases"
 	"github.com/night5037/e/internal/commands/api"
+	"github.com/night5037/e/internal/commands/cookies"
 	"github.com/night5037/e/internal/commands/general"
+	"github.com/night5037/e/internal/commands/preferences"
 	"github.com/night5037/e/internal/commands/privacy"
+	"github.com/night5037/e/internal/commands/profiles"
 	"github.com/night5037/e/internal/commands/reminders"
 	"github.com/night5037/e/internal/commands/status"
+	"github.com/night5037/e/internal/commands/twitch"
 )
 
 func Active() []api.Command {
@@ -38,5 +43,43 @@ func Active() []api.Command {
 		reminders.NextReminder{},
 		reminders.PauseAlerts{},
 		reminders.UnpauseAlerts{},
+		preferences.Timezone{},
+		preferences.ClockFormat{},
+		preferences.Unping{},
+		preferences.Compact{},
+		preferences.Silent{},
+		preferences.Language{},
+		privacy.Privacy{},
+		privacy.MyData{},
+		privacy.ForgetMe{},
+		aliases.Alias{},
+		aliases.Aliases{},
+		aliases.Unalias{},
+		profiles.Profile{},
+		profiles.Bio{},
+		profiles.ClearBio{},
+		profiles.TitleBadge{},
+		profiles.JoinDate{},
+		profiles.ProfileColor{},
+		cookies.Cookie{},
+		cookies.Cookies{},
+		cookies.CookieStats{},
+		cookies.Gifters{},
+		cookies.CookieJar{},
+		twitch.StreamInfo{},
+		twitch.Uptime{},
+		twitch.Title{},
+		twitch.Game{},
+		twitch.Viewers{},
+		twitch.Tags{},
+		twitch.StreamLanguage{},
+		twitch.ChatMode{},
+		twitch.SlowMode{},
+		twitch.FollowMode{},
+		twitch.ChannelAge{},
+		twitch.Channel{},
+		twitch.Schedule{},
+		twitch.ChannelID{},
+		twitch.VODs{},
 	}
 }

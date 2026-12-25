@@ -27,7 +27,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.10"
+const Version = "0.0.11"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
@@ -46,6 +46,9 @@ type application struct {
 }
 
 type state struct {
+	Languages      map[string]string
+	Studio         preview.Studio
+	LocalControls  bool
 	Version        string
 	Channel        string
 	ID             string
@@ -59,7 +62,15 @@ type state struct {
 }
 
 func (a *application) snapshot() state {
-	return state{Monitor: a.monitor(time.Now()), Version: Version, Channel: preview.Channel, ID: preview.BroadcasterID,
+	langs := map[string]string{}
+	var studio preview.Studio
+	if a.channel != nil {
+		studio = a.channel.Studio()
+		for _, user := range []string{"you", "guest"} {
+			langs[user] = a.channel.Language(user)
+		}
+	}
+	return state{Languages: langs, Studio: studio, LocalControls: !a.container, Monitor: a.monitor(time.Now()), Version: Version, Channel: preview.Channel, ID: preview.BroadcasterID,
 		Settings: a.settings, Started: a.started.Unix(), Commands: preview.Catalog(), Directory: preview.Directory(),
 		Recovery: a.path == "", Tests: a.tests, Replies: a.replies}
 }
@@ -149,6 +160,49 @@ func (a *application) handler(host string) http.Handler {
 		a.settings = next
 		w.WriteHeader(http.StatusNoContent)
 	})
+	// Operator actions are confined to the local desktop dashboard. No chat
+	// identity, including the two simulated profiles, can grant these privileges.
+	mux.HandleFunc("POST /operator/{action}", func(w http.ResponseWriter, r *http.Request) {
+		if a.container {
+			http.Error(w, "Desktop only", 403)
+			return
+		}
+		var in struct{ User, Confirmation, Action, Key, Value, Mode string }
+		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))
+		if err != nil || json.Unmarshal(raw, &in) != nil {
+			http.Error(w, "Invalid request", 400)
+			return
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if a.stopping || a.channel == nil {
+			http.Error(w, "Preview unavailable", 503)
+			return
+		}
+		switch r.PathValue("action") {
+		case "configure":
+			err = a.channel.Configure(in.Action, in.Key, in.Value, in.Mode)
+		case "forget":
+			err = a.channel.Forget(in.User, in.Confirmation)
+		case "export":
+			var data any
+			data, err = a.channel.Export(in.User)
+			if err == nil {
+				w.Header().Set("Content-Type", "application/json")
+				w.Header().Set("Content-Disposition", "attachment; filename=RageGPT-profile.json")
+				json.NewEncoder(w).Encode(data)
+				return
+			}
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, "Check inputs and local file permissions.", 400)
+			return
+		}
+		w.WriteHeader(204)
+	})
 	mux.HandleFunc("POST /try", func(w http.ResponseWriter, r *http.Request) {
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2048))
 		if err != nil {
@@ -194,6 +248,9 @@ func (a *application) handler(host string) http.Handler {
 			w.Header().Set("X-RageGPT-Preview", diagnostic)
 		}
 		if reply == "" {
+			if a.channel.Silent(user) {
+				w.Header().Set("X-RageGPT-Silent", "yes")
+			}
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}

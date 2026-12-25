@@ -3,14 +3,19 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 27 commands run locally as @you or @guest.
-Planned   195 entries have syntax checks only. Chat is offline.
+Preview   These 65 commands run locally as @you or @guest.
+Planned   157 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
 group words. Chat is public, so keep private information out of commands.
 Examples use placeholder names. Access requirements describe the design.
+
+For profile and cookie tests, enable ~optin profile and ~optin cookies
+separately on both profiles. Replace example names with @you or @guest.
+Eleven Twitch lookups need a recent Windows snapshot. See STEP_BY_STEP.txt.
+Owner tools and profile deletion are in Desktop controls.
 
 INDEX
 -----
@@ -195,33 +200,33 @@ REMINDERS
 PREFERENCES
 ===========
 
-028  ~timezone <zone>    [Planned]
+028  ~timezone <zone>    [Preview]
      Alias    ~tz
      Set your preferred IANA timezone.
      Example  ~timezone America/New_York
      Access   Self
 
-029  ~clockformat <format>    [Planned]
+029  ~clockformat <format>    [Preview]
      Choose 12h or 24h reminder times.
      Example  ~clockformat 24h
      Access   Self
 
-030  ~unping <on/off>    [Planned]
+030  ~unping <on/off>    [Preview]
      Suppress direct tags in replies to you.
      Example  ~unping on
      Access   Self
 
-031  ~compact <on/off>    [Planned]
+031  ~compact <on/off>    [Preview]
      Choose shorter replies for your requests.
      Example  ~compact on
      Access   Self
 
-032  ~silent <on/off>    [Planned]
+032  ~silent <on/off>    [Preview]
      Suppress routine error replies to your commands.
      Example  ~silent on
      Access   Self
 
-033  ~language <code>    [Planned]
+033  ~language <code>    [Preview]
      Alias    ~lang
      Choose an installed interface language.
      Example  ~language en
@@ -231,14 +236,14 @@ PREFERENCES
 PRIVACY
 -------
 
-034  ~privacy    [Planned]
+034  ~privacy    [Preview]
      Explain how to control saved bot data.
 
-035  ~mydata    [Planned]
+035  ~mydata    [Preview]
      Explain how to get a private copy of saved data.
      Access   Self
 
-036  ~forgetme    [Planned]
+036  ~forgetme    [Preview]
      Open the process for verified data deletion.
      Access   Self
 
@@ -246,17 +251,17 @@ PRIVACY
 ALIASES
 -------
 
-037  ~alias <shortcut> <command> [args]    [Planned]
+037  ~alias <shortcut> <command> [args]    [Preview]
      Save a private shortcut for an allowed command.
      Example  ~alias pending reminders
      Access   Self
 
-038  ~aliases [page]    [Planned]
+038  ~aliases [page]    [Preview]
      List your shortcut names only.
      Example  ~aliases 1
      Access   Self
 
-039  ~unalias <shortcut>    [Planned]
+039  ~unalias <shortcut>    [Preview]
      Remove one of your shortcuts.
      Example  ~unalias pending
      Access   Self
@@ -265,30 +270,30 @@ ALIASES
 PROFILES
 ========
 
-040  ~profile [@user]    [Planned]
+040  ~profile [@user]    [Preview]
      Display an opted-in public profile card.
      Example  ~profile @alex
      Access   Opt-in
 
-041  ~bio <text>    [Planned]
+041  ~bio <text>    [Preview]
      Set a short public profile introduction.
      Example  ~bio Here for offline chat
      Access   Opt-in
 
-042  ~clearbio    [Planned]
+042  ~clearbio    [Preview]
      Remove your public introduction.
      Access   Self
 
-043  ~titlebadge <title>    [Planned]
+043  ~titlebadge <title>    [Preview]
      Equip an earned profile title.
      Example  ~titlebadge Night Owl
      Access   Opt-in
 
-044  ~joindate    [Planned]
+044  ~joindate    [Preview]
      Show when you opted into community profiles.
      Access   Opt-in
 
-045  ~profilecolor <hex>    [Planned]
+045  ~profilecolor <hex>    [Preview]
      Select a color for your website profile.
      Example  ~profilecolor #CC1122
      Access   Opt-in
@@ -345,28 +350,28 @@ STATS
 COOKIES
 -------
 
-055  ~cookie <@user>    [Planned]
+055  ~cookie <@user>    [Preview]
      Alias    ~giftcookie
      Give one symbolic cookie to a consenting participant.
      Example  ~cookie @alex
      Access   Opt-in | Offline only
 
-056  ~cookies [@user]    [Planned]
+056  ~cookies [@user]    [Preview]
      Alias    ~checkcookie
      Show total virtual cookies received.
      Example  ~cookies @alex
      Access   Opt-in
 
-057  ~cookiestats    [Planned]
+057  ~cookiestats    [Preview]
      Compare your sent and received cookies.
      Access   Opt-in
 
-058  ~gifters [period]    [Planned]
+058  ~gifters [period]    [Preview]
      Rank virtual cookie senders.
      Example  ~gifters 7d
      Access   Opt-in | Offline only
 
-059  ~cookiejar [period]    [Planned]
+059  ~cookiejar [period]    [Preview]
      Count community cookies exchanged.
      Example  ~cookiejar 30d
      Access   Anyone | Offline only
@@ -436,41 +441,41 @@ COMMUNITY
 TWITCH
 ======
 
-071  ~streaminfo [channel]    [Planned]
+071  ~streaminfo [channel]    [Preview]
      Alias    ~si
      Summarize the stream in one line.
      Example  ~streaminfo yourragegaming
 
-072  ~uptime [channel]    [Planned]
+072  ~uptime [channel]    [Preview]
      Show elapsed time since the broadcast began.
      Example  ~uptime yourragegaming
 
-073  ~title [channel]    [Planned]
+073  ~title [channel]    [Preview]
      Show the current channel title.
      Example  ~title yourragegaming
 
-074  ~game [channel]    [Planned]
+074  ~game [channel]    [Preview]
      Alias    ~category
      Show the configured Twitch category.
      Example  ~game yourragegaming
 
-075  ~viewers [channel]    [Planned]
+075  ~viewers [channel]    [Preview]
      Show current concurrent viewers.
      Example  ~viewers yourragegaming
 
-076  ~channel [channel]    [Planned]
+076  ~channel [channel]    [Preview]
      Link to the official Twitch channel.
      Example  ~channel yourragegaming
 
-077  ~tags [channel]    [Planned]
+077  ~tags [channel]    [Preview]
      List up to five channel tags.
      Example  ~tags yourragegaming
 
-078  ~streamlanguage [channel]    [Planned]
+078  ~streamlanguage [channel]    [Preview]
      Show the channel broadcast language.
      Example  ~streamlanguage yourragegaming
 
-079  ~schedule [channel]    [Planned]
+079  ~schedule [channel]    [Preview]
      Link to the broadcaster's public schedule.
      Example  ~schedule yourragegaming
 
@@ -478,15 +483,15 @@ TWITCH
      Show the next uncanceled scheduled segment in UTC.
      Example  ~nextstream yourragegaming
 
-081  ~chatmode [channel]    [Planned]
+081  ~chatmode [channel]    [Preview]
      Summarize public chat restrictions.
      Example  ~chatmode yourragegaming
 
-082  ~slowmode [channel]    [Planned]
+082  ~slowmode [channel]    [Preview]
      Check the channel's minimum interval between messages.
      Example  ~slowmode yourragegaming
 
-083  ~followmode [channel]    [Planned]
+083  ~followmode [channel]    [Preview]
      Explain the channel's minimum follow duration for chat.
      Example  ~followmode yourragegaming
 
@@ -504,7 +509,7 @@ TWITCH
      List channels participating in a shared chat session.
      Example  ~sharedchat yourragegaming
 
-087  ~channelid [channel]    [Planned]
+087  ~channelid [channel]    [Preview]
      Resolve a broadcaster login to a Twitch channel ID.
      Example  ~channelid yourragegaming
 
@@ -516,7 +521,7 @@ TWITCH
      Resolve an exact game or category name to a Twitch ID.
      Example  ~categoryid Just Chatting
 
-090  ~channelage [channel]    [Planned]
+090  ~channelage [channel]    [Preview]
      Show when the broadcaster account was created.
      Example  ~channelage yourragegaming
 
@@ -536,7 +541,7 @@ STREAM HISTORY
      Link the latest available public Twitch archive.
      Example  ~vod yourragegaming
 
-094  ~vods [channel]    [Planned]
+094  ~vods [channel]    [Preview]
      Link to the public past broadcasts directory.
      Example  ~vods yourragegaming
 

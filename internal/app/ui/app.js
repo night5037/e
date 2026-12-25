@@ -15,6 +15,11 @@ function reset() {
   message('RageGPT','Try ~afk dinner, switch to @guest and type @you. Use ~help remind for timer syntax.','bot');
 }
 let showAll = false;
+function unavailable(entry) {
+  const mode = current.Studio.Online ? 'Live' : 'Offline';
+  return (entry.mode !== 'Both' && entry.mode !== mode) || current.Studio.Disabled?.[mode+'/'+entry.category.toLowerCase()] ||
+    (entry.command === 'commands' && !current.Settings.help) || (entry.command === 'ping' && !current.Settings.ping);
+}
 function library() {
   if (!current) return;
   const filter = el('filter').value.trim().toLowerCase(), list = el('catalog');
@@ -41,7 +46,7 @@ function library() {
     row.className = 'item';
     label.textContent = usage;
     note.textContent = description;
-    status.textContent = !key ? entry.stage : key !== 'starter' && !current.Settings[key] ? 'Off' : current.Settings.paused ? 'Paused' : 'Enabled';
+    status.textContent = !key ? entry.stage : unavailable(entry) ? 'Off' : current.Settings.paused ? 'Paused' : 'Enabled';
     if (status.textContent === 'Enabled') status.className = 'enabled';
     body.append(label,note);
     row.append(body,status);
@@ -98,7 +103,7 @@ async function refresh() {
     return;
   }
   if (id !== generation || ended) return;
-  const redraw = !current || current.Version !== state.Version ||
+  const redraw = !current || JSON.stringify(current.Studio)!==JSON.stringify(state.Studio) || current.Version !== state.Version ||
     ['ping','help','paused'].some(k => current.Settings[k] !== state.Settings[k]);
   if (!current) error('');
   el('recovery').hidden = !state.Recovery;
@@ -111,6 +116,7 @@ async function refresh() {
   }
   el('activeCount').textContent = state.Commands.length;
   current = state;
+  localize();
   const m = state.Monitor, q = m.Queue;
   el('twitch').textContent = m.Twitch;
   el('service').textContent = 'Service · '+m.Service;
@@ -121,7 +127,8 @@ async function refresh() {
   if (q.SlowReceipts) alerts.push(q.SlowReceipts+' unconfirmed for at least a minute');
   el('delay').hidden = !alerts.length;
   el('delay').textContent = alerts.join(' · ')+'. '+(m.Paused ? 'Delivery is paused.' : 'Select the waiting profile and keep this tab visible.');
-  el('enabled').textContent = (state.Commands.length - [state.Settings.ping,state.Settings.help].filter(v=>!v).length)+' / '+state.Commands.length;
+  el('enabled').textContent = state.catalog.filter(c=>c.stage==='Preview'&&!unavailable(c)).length+' / '+state.Commands.length;
+  if (redraw) renderOperator();
   el('totals').textContent = state.Tests+' / '+state.Replies;
   el('stopInfo').textContent = state.Recovery ? 'Stops immediately. Recovery settings are temporary.' : 'Stops immediately and saves a paused restart.';
   el('version').textContent = 'v'+state.Version;
@@ -226,7 +233,7 @@ async function post(path, body = '') {
       message('@'+user,body);
       if (answer) message('RageGPT',answer,'bot');
       if (diagnostic) message('Preview',diagnostic,'note');
-      else if (!answer && body.startsWith('~')) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
+      else if (!answer && !r.headers.has('X-RageGPT-Silent') && body.startsWith('~')) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
     } else {
       el('saved').textContent = current?.Recovery ? 'Temporary change applied until you quit.' : 'Changes saved on this device.';
     }
@@ -285,3 +292,78 @@ document.addEventListener('visibilitychange',resume);
 window.addEventListener('online',resume);
 window.addEventListener('pageshow',event=>{if (event.persisted) resume();});
 refresh();
+
+function localize() {
+  const es=current?.Languages?.[el('actor').value]==='es';
+  el('testTitle').textContent=es?'Canal de prueba':'Test channel';
+  el('send').firstChild.textContent=es?'Enviar ':'Run ';
+  el('clear').textContent=es?'Borrar':'Clear';
+  el('line').placeholder=es?'Escribe un comando o mensaje…':'Type a command or chat message…';
+  el('filter').placeholder=es?'Comando o alias':'Command or alias';
+}
+el('actor').addEventListener('change',localize);
+function groupStatus() {
+  const mode = current.Studio.Online ? 'Live' : 'Offline';
+  const off = current.Studio.Disabled?.[mode+'/'+el('group').value.toLowerCase()];
+  el('groupSwitch').textContent = off ? 'Enable group' : 'Disable group';
+  return off;
+}
+function renderOperator() {
+  el('operator').hidden = !current.LocalControls;
+  if (!current.LocalControls) return;
+  el('simulation').textContent = current.Studio.Online ? 'Simulating live' : 'Simulating offline';
+  el('mode').value = current.Studio.Online ? 'Live' : 'Offline';
+  if (!el('group').options.length) {
+    const categories = [...new Set(current.catalog.filter(c=>c.stage==='Preview'&&!['Privacy','Preferences'].includes(c.category)).map(c=>c.category))].sort();
+    el('group').replaceChildren(...categories.map(c=>new Option(c,c)));
+  }
+  groupStatus();
+  el('dataWho').textContent = 'Selected profile · @'+el('actor').value;
+  el('customList').replaceChildren();
+  for (const [key,item] of Object.entries(current.Studio.Custom||{})) {
+    const row=document.createElement('div'), edit=document.createElement('button'), remove=document.createElement('button');
+    edit.textContent='~'+key+' · '+item.Mode;
+    edit.onclick=()=>{el('customName').value=key;el('customText').value=item.Text;el('customMode').value=item.Mode;};
+    remove.textContent='Remove';
+    remove.onclick=()=>operator('configure',{Action:'remove',Key:key});
+    row.append(edit,remove);el('customList').append(row);
+  }
+}
+async function operator(action,params) {
+  if (!current?.LocalControls || busy || ended || stopping) return;
+  busy=true;lock();
+  const result=el('operatorResult');
+  try {
+    const response=await fetch('/operator/'+action,{method:'POST',headers:{'X-RageGPT':'preview'},body:JSON.stringify(params),signal:AbortSignal.timeout(8000),redirect:'error'});
+    if (!response.ok) {renderOperator();result.textContent='Change rejected. Check the name, template, confirmation and file permissions.';return;}
+    if (action==='export') {
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(await response.blob());a.download='RageGPT-'+params.User+'.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      result.textContent='Exported @'+params.User;
+    } else {
+      if (action==='forget') {
+        reset();receipts.delete(params.User);
+        try {localStorage.removeItem('ragegpt.receipt.'+params.User);} catch {}
+      }
+      if (params.Action==='save') el('customForm').reset();
+      result.textContent=action==='forget'?'Cleared @'+params.User:'Simulator updated.';
+      await refresh();
+    }
+  } catch {result.textContent='Could not confirm the request. Check the dashboard before retrying.';}
+  finally {busy=false;lock();scheduleRefresh();}
+}
+el('actor').addEventListener('change',()=>{el('dataWho').textContent='Selected profile · @'+el('actor').value;});
+el('exportProfile').onclick=()=>operator('export',{User:el('actor').value});
+el('eraseProfile').onclick=()=>{
+  const User=el('actor').value;
+  const Confirmation=prompt('To erase this simulated profile, type DELETE '+User);
+  if (Confirmation==='DELETE '+User) operator('forget',{User,Confirmation});
+};
+el('group').onchange=groupStatus;
+el('mode').onchange=()=>operator('configure',{Action:'mode',Mode:el('mode').value});
+el('groupSwitch').onclick=()=>operator('configure',{Action:groupStatus()?'enable':'disable',Key:el('group').value,Mode:el('mode').value});
+el('customForm').onsubmit=e=>{
+  e.preventDefault();
+  operator('configure',{Action:'save',Key:el('customName').value,Value:el('customText').value,Mode:el('customMode').value});
+};

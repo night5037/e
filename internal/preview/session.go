@@ -19,10 +19,10 @@ import (
 	"github.com/night5037/e/internal/config"
 )
 
-const ChannelVersion = 2
+const ChannelVersion = 3
 
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
-// Only pending timers, their delivery receipts and preferences survive restart.
+// Durable state is isolated from transient away and snooze data.
 type Session struct {
 	path   string
 	away   awayState
@@ -31,10 +31,14 @@ type Session struct {
 }
 
 type channelData struct {
-	Version int
-	Timers  timerState
-	Prefs   preferences
-	Pending map[string]Batch
+	People    map[string]personal
+	Shortcuts shortcutState
+	Social    socialState
+	Controls  Studio
+	Version   int
+	Timers    timerState
+	Prefs     preferences
+	Pending   map[string]Batch
 }
 type Batch struct {
 	ID       string
@@ -59,7 +63,7 @@ func OpenSession(path string) (*Session, error) {
 	s.data = channelData{}
 	const limit = 4 << 20
 	raw, err := io.ReadAll(io.LimitReader(f, limit+1))
-	if err != nil || len(raw) > limit || json.Unmarshal(raw, &s.data) != nil || (s.data.Version != 1 && s.data.Version != ChannelVersion) {
+	if err != nil || len(raw) > limit || json.Unmarshal(raw, &s.data) != nil || (s.data.Version < 1 || s.data.Version > ChannelVersion) {
 		return nil, errors.New("invalid local test channel")
 	}
 	return s, nil
@@ -78,6 +82,9 @@ func (s *Session) update(change func(*channelData)) error {
 	change(&next)
 	// Prevent old builds from ignoring consent, calendar or pause data.
 	if len(next.Timers.Hold) > 0 || len(next.Timers.Incoming) > 0 || slices.ContainsFunc(next.Timers.Pending, func(r localReminder) bool { return r.Sender != "" || len(r.Future) > 0 }) {
+		next.Version = max(next.Version, 2)
+	}
+	if len(next.People)+len(next.Shortcuts)+len(next.Social.Profiles)+len(next.Social.Cookies)+len(next.Social.Blocks)+len(next.Social.Gifts)+len(next.Controls.Custom)+len(next.Controls.Disabled) > 0 || next.Controls.Online {
 		next.Version = ChannelVersion
 	}
 	after, err := json.Marshal(next)
@@ -97,7 +104,7 @@ func (s *Session) update(change func(*channelData)) error {
 }
 func validUser(user string) bool { return user == "you" || user == "guest" }
 
-func (s *Session) Try(ctx context.Context, user, line string, ping, commands bool, now time.Time) (string, string) {
+func (s *Session) dispatch(ctx context.Context, user, line string, ping, commands bool, now time.Time) (string, string) {
 	if !validUser(user) || ctx.Err() != nil {
 		return "", ""
 	}
@@ -129,7 +136,8 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 		return Try(ctx, line, ping, commands)
 	}
 	shared := spec.Access == api.OptIn && (name == "reminduser" || name == "nextchat")
-	if spec.Access != api.Anyone && spec.Access != api.Self && !shared || spec.Mode != api.Both && spec.Mode != api.Offline {
+	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles)
+	if spec.Access != api.Anyone && spec.Access != api.Self && !shared && !social || !s.data.Controls.available(spec) {
 		return "", "Unavailable in this preview."
 	}
 	if name == "ping" && !ping || name == "commands" && !commands {
@@ -143,11 +151,31 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 		return "", "Use ~optin reminders to enable timers."
 	}
 	return impl.Execute(api.Context{
+		Settings: func() (string, string) {
+			return s.commitAction(func(d *channelData) string { return d.settings(user, name, r.Args[0]) })
+		},
+		Privacy: func() (string, string) { return privacyInfo(name), "" },
+		Twitch:  func() (string, string) { return s.twitch(user, name, r.Args, now), "" },
+		Social: func() (string, string) {
+			if name == "cookie" || name == "bio" || name == "clearbio" || name == "titlebadge" || name == "profilecolor" {
+				return s.commitAction(func(d *channelData) string { return d.Social.command(user, name, r.Args, now) })
+			}
+			return s.data.Social.command(user, name, r.Args, now), ""
+		},
+		Shortcut: func() (string, string) {
+			if name == "aliases" {
+				return s.data.Shortcuts.command(user, name, r.Args), ""
+			}
+			return s.commitAction(func(d *channelData) string { return d.Shortcuts.command(user, name, r.Args) })
+		},
 		User: user, Args: r.Args, Now: now, Away: &s.away,
 		CanView: func(target string) bool { return validUser(target) && s.data.Prefs.allowed(target, user, "afk") },
 		Help:    func() string { return describe(r, false) },
 		Timer: func(write bool) (string, string) {
 			if !write {
+				if name == "reminders" {
+					return s.data.Timers.list(user, r.Args, s.data.People[user], now), ""
+				}
 				return s.data.Timers.command(user, name, r.Args, now), ""
 			}
 			if name == "snooze" {
@@ -165,6 +193,9 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 				return "", "Choose @you or @guest in this test channel."
 			}
 			reply, diag := s.commitAction(func(d *channelData) string {
+				if answer, handled := d.Social.preference(user, name, r.Args, now); handled {
+					return answer
+				}
 				if (name == "optin" || name == "optout") && strings.EqualFold(r.Args[0], "incoming") {
 					if name == "optin" {
 						if !d.Prefs.allowed(user, user, "reminders") {

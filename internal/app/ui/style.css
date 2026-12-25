@@ -100,3 +100,14 @@ footer a:hover{color:#fff}
 #service{color:#72e3ac}
 #delay,#service.warn{color:#ffd392}
 #delay{flex-basis:100%}
+
+#operator{margin-top:18px}
+#operator summary{cursor:pointer;font-weight:600}
+#operator select{font:inherit;background:#18181d;border:1px solid #43434d;border-radius:8px;color:inherit;padding:8px;max-width:100%}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:24px}
+.tools label,.tools input{display:block;margin:10px 0;max-width:100%}
+.tools input{width:100%}
+.tools .actions,#customList>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tools button{padding:8px 12px}
+#customList{overflow-wrap:anywhere}
+#operatorResult{color:inherit}

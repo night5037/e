@@ -33,7 +33,7 @@
 <div role="alert" id="error" hidden></div>
 <div class="grid">
 <section class="tester">
-<div class="title"><h2>Test channel</h2><select id="actor" aria-label="Test as"><option value="you">As @you</option><option value="guest">As @guest</option></select><button class="link" id="clear">Clear</button></div>
+<div class="title"><h2 id="testTitle">Test channel</h2><select id="actor" aria-label="Test as"><option value="you">As @you</option><option value="guest">As @guest</option></select><button class="link" id="clear">Clear</button></div>
 <p class="hint">Both profiles share this screen. Timers and preferences save locally unless in recovery. Use sample notes only.</p>
 <p id="delivery" role="alert" hidden></p>
 <div id="transcript" role="log" aria-label="Local messages" tabindex="0"></div>
@@ -48,6 +48,24 @@
 <div class="setting"><div><strong>Command help</strong><p>Respond to ~help and ~commands</p></div><button class="switch" role="switch" aria-label="Command help" aria-checked="false" id="help"></button></div>
 <dl><div><dt>Target channel</dt><dd id="channel">—</dd></div><div><dt>Local uptime</dt><dd id="uptime">—</dd></div><div><dt>Prefix</dt><dd>~</dd></div></dl>
 <p id="saved" role="status">Checking settings…</p></section></div>
+<section id="operator" hidden>
+<details><summary>Desktop controls · <span id="simulation"></span></summary>
+<p>These settings affect the simulator only. Anyone using this desktop dashboard can change them.</p>
+<div class="tools">
+<div><h3>Profile data</h3>
+<p id="dataWho"></p><p>Export or erase the selected test profile. Earlier backups and downloaded copies remain.</p>
+<div class="actions"><button id="exportProfile">Export</button><button id="eraseProfile">Delete…</button></div></div>
+<div><h3>Command groups</h3><label>Simulated stream <select id="mode"><option>Offline</option><option>Live</option></select></label>
+<label>Group <select id="group"></select></label>
+<button id="groupSwitch">Disable group</button></div>
+<div><h3>Custom commands</h3>
+<form id="customForm">
+<input aria-label="Custom command" id="customName" placeholder="~welcome" maxlength="25" required>
+<input aria-label="Reply template" id="customText" placeholder="Welcome {user} to {channel}" maxlength="180" required>
+<p>Use {user}, {channel} or {mode}. Replies are plain text.</p>
+<div class="actions"><select aria-label="Custom command availability" id="customMode"><option>Both</option><option>Offline</option><option>Live</option></select><button>Save</button></div>
+</form><div id="customList"></div></div>
+</div><p role="status" id="operatorResult"></p></details></section>
 <section class="directory"><div class="title"><h2>Commands <small id="count" role="status"></small></h2><button type="button" class="link" id="toggleDirectory" aria-controls="catalog" hidden>Show all</button><select id="category" aria-label="Filter by category" aria-controls="catalog"><option value="">All categories</option></select><select id="scope" aria-label="Filter by implementation" aria-controls="catalog"><option value="">All statuses</option><option value="ready">Implemented</option><option value="planned">Planned</option></select><input type="search" id="filter" placeholder="Command or alias" aria-label="Search all commands and aliases" aria-controls="catalog"></div>
 <div id="catalog"></div></section>
 <footer>Closing this tab leaves RageGPT running. Choose Quit app to stop it. <a href="/diagnostics" download>Download diagnostics</a></footer>

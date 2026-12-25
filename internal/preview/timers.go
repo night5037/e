@@ -72,43 +72,7 @@ func (t *timerState) command(user, name string, args []string, now time.Time) st
 	case "remindat", "repeatreminder", "pausealerts", "unpausealerts", "nextreminder", "reschedule":
 		return t.schedule(user, name, args, now)
 	case "reminders":
-		page := 1
-		if len(args) > 1 {
-			return "Usage: ~reminders [page]"
-		}
-		if len(args) == 1 {
-			n, err := strconv.Atoi(args[0])
-			if err != nil || n < 1 || strings.HasPrefix(args[0], "+") {
-				return "Usage: ~reminders [page]"
-			}
-			page = n
-		}
-		var mine []localReminder
-		for _, r := range t.Pending {
-			if r.User == user {
-				mine = append(mine, r)
-			}
-		}
-		if len(mine) == 0 {
-			return "No pending reminders."
-		}
-		pages := (len(mine) + remindersPerPage - 1) / remindersPerPage
-		if page > pages {
-			return fmt.Sprintf("Choose a page from 1 to %d.", pages)
-		}
-		start := (page - 1) * remindersPerPage
-		var entries []string
-		for _, r := range mine[start:min(start+remindersPerPage, len(mine))] {
-			when := r.At.UTC().Format(time.DateTime)
-			if r.OnChat {
-				when = "next chat"
-			}
-			if len(r.Future) > 0 {
-				when += fmt.Sprintf(" (%d left)", 1+len(r.Future))
-			}
-			entries = append(entries, fmt.Sprintf("#%d %s", r.ID, when))
-		}
-		return fmt.Sprintf("Reminders %d/%d (UTC) • %s", page, pages, strings.Join(entries, " • "))
+		return t.list(user, args, personal{}, now)
 	case "unset":
 		if len(args) != 1 {
 			return "Usage: ~unset <id>"
@@ -212,4 +176,52 @@ func (t *timerState) claim(user string, now time.Time) []localReminder {
 	t.Pending = keep
 	t.sort()
 	return ready
+}
+
+func (t *timerState) list(user string, args []string, p personal, now time.Time) string {
+	zone := time.UTC
+	if p.Zone != "" {
+		zone = p.local(now).Location()
+	}
+	layout := time.DateTime
+	if p.Clock == "12h" {
+		layout = "2006-01-02 03:04:05 PM"
+	}
+	page := 1
+	if len(args) > 1 {
+		return "Usage: ~reminders [page]"
+	}
+	if len(args) == 1 {
+		n, err := strconv.Atoi(args[0])
+		if err != nil || n < 1 || strings.HasPrefix(args[0], "+") {
+			return "Usage: ~reminders [page]"
+		}
+		page = n
+	}
+	var mine []localReminder
+	for _, r := range t.Pending {
+		if r.User == user {
+			mine = append(mine, r)
+		}
+	}
+	if len(mine) == 0 {
+		return "No pending reminders."
+	}
+	pages := (len(mine) + remindersPerPage - 1) / remindersPerPage
+	if page > pages {
+		return fmt.Sprintf("Choose a page from 1 to %d.", pages)
+	}
+	start := (page - 1) * remindersPerPage
+	var entries []string
+	for _, r := range mine[start:min(start+remindersPerPage, len(mine))] {
+		when := r.At.In(zone).Format(layout)
+		if r.OnChat {
+			when = "next chat"
+		}
+		if len(r.Future) > 0 {
+			when += fmt.Sprintf(" (%d left)", 1+len(r.Future))
+		}
+		entries = append(entries, fmt.Sprintf("#%d %s", r.ID, when))
+	}
+	return fmt.Sprintf("Reminders %d/%d (%s) • %s", page, pages, zone.String(), strings.Join(entries, " • "))
 }

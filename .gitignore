@@ -37,3 +37,5 @@ backups/
 .vault-*
 windows.key
 channel.local.json
+
+twitch-public.local.json

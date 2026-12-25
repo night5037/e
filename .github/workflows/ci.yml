@@ -238,6 +238,12 @@ jobs:
             if ("v$($state.Version)" -ne $env:VERSION) { throw 'Wrong or missing dashboard version' }
             $reply = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '~ping'
             if ($reply -ne 'Pong! Local preview only.') { throw 'Unexpected command output' }
+            $chain = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '~ping | ~channelid'
+            if ($chain -notmatch '36926489') { throw 'Command chain failed' }
+            $aliasResult = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '~alias probe ping'
+            if ($aliasResult -notmatch 'Shortcut saved') { throw 'Saving a shortcut failed' }
+            $probe = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '~probe'
+            if ($probe -ne $reply) { throw 'Shortcut result differs' }
             Invoke-RestMethod "$url/quit" -Method Post -Headers $headers
             if (!$process.WaitForExit(8000) -or $process.ExitCode -ne 0) { throw 'Unclean shutdown' }
           } finally {

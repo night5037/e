@@ -104,14 +104,15 @@ type Away interface {
 }
 
 type Context struct {
-	User       string
-	Args       []string
-	Now        time.Time
-	Away       Away
-	CanView    func(target string) bool
-	Help       func() string
-	Timer      func(write bool) (string, string)
-	Preference func() (string, string)
+	Settings, Shortcut, Privacy, Social, Twitch func() (string, string)
+	User                                        string
+	Args                                        []string
+	Now                                         time.Time
+	Away                                        Away
+	CanView                                     func(target string) bool
+	Help                                        func() string
+	Timer                                       func(write bool) (string, string)
+	Preference                                  func() (string, string)
 }
 
 func (c Context) Arg(i int) string {

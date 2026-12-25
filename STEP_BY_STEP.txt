@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 4, Step 026 scheduled and event reminders. Live channel verification is pending.
+Phase 4, Steps 025–034 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -9,12 +9,12 @@ A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.10.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.11.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
 4. Choose Show all to browse 256 commands. Search for lastfm to see the
-   ~song entry and its aliases. The default list shows the 27 implemented commands.
+   ~song entry and its aliases. The default list shows the 65 implemented commands.
 5. As @you, try ~remindme 10s stretch. Wait up to 15 seconds with the
    dashboard visible. Use sample text. Notes and preferences save locally
    in channel.local.json. Both simulated users share the screen.
@@ -38,7 +38,7 @@ A. Try commands on Windows
    notice gets a new ID. Finish with ~optout incoming as @guest.
 6. Switch off Command help and try both ~commands and ~help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
-7. Select Implemented to see the 27 local handlers. Tests and replies
+7. Select Implemented to see the 65 local handlers. Tests and replies
    count local activity across tabs until the app exits. Twitch stays offline.
 8. For troubleshooting, choose Download diagnostics before quitting.
    Emergency stop exits immediately and attempts to save a paused restart.
@@ -68,6 +68,12 @@ B. Authorize the bot when you are back at your PC
    yourragegaming ID 36926489. A callback by itself does not confirm login.
 7. After verification, close both tabs. The encrypted login belongs to
    this Windows profile. Signing in does not connect the preview to chat.
+8. Optional public data refresh. Reopen RageGPT-SignIn.exe, enter the same
+   Client ID and select Refresh channel data. The helper uses the existing
+   grant. Open the local dashboard and try ~si, ~uptime, ~title, ~game,
+   ~viewers, ~tags, ~streamlanguage, ~chatmode, ~slowmode, ~followmode
+   and ~channelage. These commands read a dated yourragegaming snapshot
+   for 15 minutes. Repeat the refresh manually for newer results.
 
 If sign-in fails, confirm the exact redirect URL, public app type and bot
 account. Reopen the helper if consent took more than three minutes. Ports
@@ -99,7 +105,34 @@ C. Project progress
 024      Offline uptime, reconnect and recovery checks. See docs/RELIABILITY.md.
 025      Test temporary statuses, recovery and quiet mode in the dashboard.
 026      Test recurring, timezone-aware and event-triggered reminders.
-027      Next, personal language, time zone and notification preferences.
+027      Personal settings, including time zone and basic English/Spanish UI.
+028      Personal read-only shortcuts with built-in names reserved.
+029      Opt-in profiles, symbolic cookies and totals.
+030      Local profile export, confirmed deletion and blocking.
+031      Public Twitch links and optional 15-minute Windows snapshots.
+         Provider tests use simulated responses. Live checks remain pending.
+032      Desktop-only custom reply templates. Production owner login pending.
+033      Separate simulated live and offline command groups.
+034      Two or three read-only commands joined with |.
+
+Try the new features
+--------------------
+* Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
+  to resume browser time for new schedules. Existing deadlines stay fixed.
+  Try ~lang es or ~lang en for core tester labels and common replies.
+  ~compact on shortens help and ping. ~silent on hides routine usage hints.
+  ~unping on removes @ signs from command replies.
+* Use ~alias pending reminders, then ~pending, ~aliases and ~unalias pending.
+  Try ~ping | ~channelid | ~nextreminder. Chains cannot change data.
+* Run ~optin profile and ~optin cookies on both profiles separately. Use
+  ~bio Here for chat, ~profile @guest, ~cookie @guest and ~cookiestats.
+  Try ~block @guest cookies or ~optout profile. Use sample text only.
+* Open Desktop controls. Export the selected test profile or type DELETE
+  followed by its login to erase it. Previous backups, downloads and other
+  tabs are separate. Anyone at this PC can select either simulated user.
+* Set a custom command named welcome with text Hello {user} in {channel}.
+  Try ~welcome. Switch the simulated stream to Live, disable a group and
+  return to Offline. These controls never switch the real Twitch stream.
 
 Full roadmap, steps 001 through 123
 https://github.com/night5037/e/blob/main/PROJECT_OUTLINE.txt
@@ -109,7 +142,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.10.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.11.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 
@@ -127,5 +160,6 @@ E. Updating or rolling back on Windows
 4. For a tested compatible rollback, quit first and open the previous EXE.
    The older build can read format 1 only. Recurring schedules, incoming
    consent or alert holds can upgrade channel.local.json to format 2.
-   For format 2 use a separate copy of your pre-upgrade backup. Never overwrite
+   Profiles, saved shortcuts, preferences or custom controls use format 3.
+   For formats 2 and 3 use a separate copy of your pre-upgrade backup. Never overwrite
    a newer incompatible data file. Preserve it before recovering a copy.

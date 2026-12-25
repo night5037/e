@@ -56,3 +56,17 @@ func TestSetup(t *testing.T) {
 		}
 	}
 }
+
+func TestExplicitRefresh(t *testing.T) {
+	const host = "127.0.0.1:37991"
+	called := false
+	h := setup(host, func(string) error { t.Fatal("unexpected login"); return nil }, make(chan struct{}), func(string) error { called = true; return nil })
+	r := httptest.NewRequest("POST", "http://"+host+"/login", strings.NewReader("client="+strings.Repeat("a", 30)+"&refresh=yes"))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r.Header.Set("Origin", "http://"+host)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if !called || !strings.Contains(w.Body.String(), "Channel snapshot saved") {
+		t.Fatal("refresh action not routed")
+	}
+}

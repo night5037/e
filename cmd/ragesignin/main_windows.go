@@ -14,6 +14,7 @@ import (
 
 	"github.com/night5037/e/internal/desktop"
 	"github.com/night5037/e/internal/diagnostics"
+	"github.com/night5037/e/internal/preview"
 	"github.com/night5037/e/internal/twitchauth"
 )
 
@@ -109,7 +110,13 @@ func run() error {
 			return err
 		}
 		return s.Authorize(ctx, desktop.OpenConsent)
-	}, done)), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Minute, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8192}
+	}, done, func(client string) error {
+		s, err := twitchauth.New(client, botID, filepath.Join(dir, "windows.vault"), key)
+		if err != nil {
+			return err
+		}
+		return s.RefreshChannel(ctx, filepath.Join(dir, preview.SnapshotFile))
+	})), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Minute, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8192}
 	defer server.Close()
 	stopped := make(chan struct{})
 	go func() { defer close(stopped); _ = server.Serve(ln) }()

@@ -73,7 +73,7 @@ func (s *Session) request(ctx context.Context, target, access string, form url.V
 	if access != "" {
 		req.Header.Set("Authorization", "Bearer "+access)
 	}
-	if target == users {
+	if target == users || target == channelInfo || target == streamInfo || target == chatInfo {
 		req.Header.Set("Client-Id", s.client)
 	}
 	resp, err := s.do(req)
