@@ -26,6 +26,7 @@ import (
 	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/lurkology"
 	"github.com/night5037/e/internal/nba"
+	"github.com/night5037/e/internal/play"
 	"github.com/night5037/e/internal/potat"
 	"github.com/night5037/e/internal/quiz"
 	"github.com/night5037/e/internal/screen"
@@ -41,6 +42,7 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	table      play.State
 	quiz       quiz.State
 	translator *translation.Client
 	words      *words.Client
@@ -189,6 +191,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Games:   func() string { return s.table.Command(user, name, r.Args, now) },
 		Quiz:    func() string { return s.quiz.Command(user, name, r.Args, now) },
 		Utility: func() string { return utility.Lookup(name, r.Args) },
 		Language: func() string {

@@ -29,6 +29,20 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		games.WordGame{},
+		games.Guess{},
+		games.Hangman{},
+		games.Letter{},
+		games.Unscramble{},
+		games.Chain{},
+		games.Associate{},
+		games.TicTacToe{},
+		games.ConnectFour{},
+		games.Play{},
+		games.Place{},
+		games.Drop{},
+		games.GameBoard{},
+		games.LeaveGame{},
 		games.Trivia{},
 		games.Answer{},
 		games.Hint{},

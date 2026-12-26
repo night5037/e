@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 168 commands run locally as @you or @guest.
-Planned   67 entries have syntax checks only. Chat is offline.
+Preview   These 182 commands run locally as @you or @guest.
+Planned   53 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1151,27 +1151,27 @@ GAMES
      Show current round scores.
      Access   Anyone | Offline only
 
-221  ~wordgame [length]    [Planned]
+221  ~wordgame [length]    [Preview]
      Alias    ~wordle
      Start a shared word puzzle.
      Example  ~wordgame 5
      Access   Anyone | Offline only
 
-222  ~guess <word>    [Planned]
+222  ~guess <word>    [Preview]
      Submit a puzzle word.
      Example  ~guess crane
      Access   Anyone | Offline only
 
-223  ~hangman    [Planned]
+223  ~hangman    [Preview]
      Start a letter puzzle.
      Access   Anyone | Offline only
 
-224  ~letter <letter>    [Planned]
+224  ~letter <letter>    [Preview]
      Reveal all occurrences of a letter.
      Example  ~letter e
      Access   Anyone | Offline only
 
-225  ~unscramble    [Planned]
+225  ~unscramble    [Preview]
      Start an anagram.
      Access   Anyone | Offline only
 
@@ -1195,43 +1195,43 @@ GAMES
      Open today’s challenge.
      Access   Anyone | Offline only
 
-231  ~chain    [Planned]
+231  ~chain    [Preview]
      Start word association.
      Access   Anyone | Offline only
 
-232  ~associate <word>    [Planned]
+232  ~associate <word>    [Preview]
      Continue the active chain.
      Example  ~associate river
      Access   Anyone | Offline only
 
-233  ~tictactoe    [Planned]
+233  ~tictactoe    [Preview]
      Alias    ~ttt
      Open a two-player grid.
      Access   Anyone | Offline only
 
-234  ~connect4    [Planned]
+234  ~connect4    [Preview]
      Open a four-in-a-row board.
      Access   Anyone | Offline only
 
-235  ~play    [Planned]
+235  ~play    [Preview]
      Join an open lobby.
      Access   Anyone | Offline only
 
-236  ~place <square>    [Planned]
+236  ~place <square>    [Preview]
      Place a mark on the grid.
      Example  ~place B2
      Access   Anyone | Offline only
 
-237  ~drop <column>    [Planned]
+237  ~drop <column>    [Preview]
      Drop a disc into a column.
      Example  ~drop 3
      Access   Anyone | Offline only
 
-238  ~gameboard    [Planned]
+238  ~gameboard    [Preview]
      Show current board and turn.
      Access   Anyone | Offline only
 
-239  ~leavegame    [Planned]
+239  ~leavegame    [Preview]
      Leave the current match.
      Access   Anyone | Offline only
 

@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 7, Step 069 in the simulator. Live channel verification is pending.
+Phase 7, Step 070 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -14,7 +14,7 @@ A. Try commands on Windows
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
 4. Choose Show all to browse 256 commands. Search for book to see the
-   ~book entry. The default list shows the 168 implemented commands.
+   ~book entry. The default list shows the 182 implemented commands.
 5. As @you, try ~remindme 10s stretch. Wait up to 15 seconds with the
    dashboard visible. Use sample text. Notes and preferences save locally
    in channel.local.json. Both simulated users share the screen.
@@ -38,7 +38,7 @@ A. Try commands on Windows
    notice gets a new ID. Finish with ~optout incoming as @guest.
 6. Switch off Command help and try both ~commands and ~help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
-7. Select Implemented to see the 168 local handlers. Tests and replies
+7. Select Implemented to see the 182 local handlers. Tests and replies
    count local activity across tabs until the app exits. Twitch stays offline.
 8. For troubleshooting, choose Download diagnostics before quitting.
    Emergency stop exits immediately and attempts to save a paused restart.
@@ -177,6 +177,10 @@ C. Project progress
          numbers, parentheses and the four basic operations.
 069      In Offline mode start ~trivia science. Use ~a answer, ~hint,
          ~score or ~skip. Both test profiles must vote to reveal by skipping.
+070      Start ~ttt or ~connect4, switch profiles and type ~play. Alternate
+         ~place B2 or ~drop 3. Use ~gameboard or ~leavegame. Also try
+         ~wordgame, ~hangman, ~unscramble or ~chain. Games expire after
+         ten minutes without activity.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
