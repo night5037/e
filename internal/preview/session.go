@@ -21,6 +21,7 @@ import (
 	"github.com/night5037/e/internal/ffz"
 	"github.com/night5037/e/internal/history"
 	"github.com/night5037/e/internal/jaylen"
+	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/lurkology"
 	"github.com/night5037/e/internal/potat"
 	"github.com/night5037/e/internal/seventv"
@@ -31,6 +32,7 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	music     *lastfm.Client
 	franker   *ffz.Client
 	better    *bttv.Client
 	seven     *seventv.Client
@@ -63,7 +65,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -170,6 +172,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Music:         func() string { return s.music.Lookup(user, name, r.Args, now) },
 		CatalogEmotes: func() string { return s.catalogEmotes(name, r.Args, now) },
 		TwitchEmotes:  func() string { return s.twitchEmotes(r.Args, now) },
 		Franker:       func() string { return s.franker.Lookup(name, r.Args, now) },
@@ -257,6 +260,9 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 						return !s.data.Prefs.allowed(target, target, "reminders") || r.Sender != "" && !s.data.accepts(target, r.Sender)
 					})
 				}
+			}
+			if diag == "" && name == "optout" && strings.EqualFold(r.Args[0], "all") {
+				s.music.Unlink(user)
 			}
 			if diag == "" && !allowed("afk") {
 				s.away.clear(user)
@@ -431,4 +437,12 @@ func (s *Session) AnalyticsEnabled() bool {
 func (s *Session) RefreshAnalytics(ctx context.Context, period string) (time.Time, error) {
 	data, err := s.analytics.Refresh(ctx, period)
 	return data.Fetched, err
+}
+
+func (s *Session) MusicClient() *lastfm.Client {
+	spec, _ := command.Lookup("linklastfm")
+	if !s.data.Controls.available(spec) {
+		return nil
+	}
+	return s.music
 }

@@ -3,9 +3,9 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 114 commands run locally as @you or @guest.
-Planned   119 entries have syntax checks only. Chat is offline.
-Access review   23 entries also need permission review before use.
+Preview   These 116 commands run locally as @you or @guest.
+Planned   118 entries have syntax checks only. Chat is offline.
+Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
@@ -789,12 +789,12 @@ MUSIC
      Count your completed plays over seven days.
      Access   Opt-in
 
-148  ~linklastfm    [Access review]
+148  ~linklastfm    [Preview]
      Alias    ~linkfm
      Start linking your Last.fm profile through the dashboard.
      Access   Self
 
-149  ~unlinklastfm    [Planned]
+149  ~unlinklastfm    [Preview]
      Alias    ~unlinkfm
      Remove your music link and cached rankings.
      Access   Self

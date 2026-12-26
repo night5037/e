@@ -150,6 +150,7 @@ func (s *Session) Forget(user, confirmation string) error {
 	if err != nil {
 		return fmt.Errorf("cannot remove test profile: %w", err)
 	}
+	s.music.Unlink(user)
 	s.away.clear(user)
 	delete(s.away.quietUntil, user)
 	for _, e := range s.away.entries {

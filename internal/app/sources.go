@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -53,4 +54,30 @@ func (a *application) historyView(w http.ResponseWriter, r *http.Request) {
 	get := r.PostForm.Get
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	fmt.Fprint(w, a.channel.HistoryView(get("view"), get("channel"), get("period"), get("user"), get("zone"), time.Now().UTC()))
+}
+
+func (a *application) musicAction(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1024)
+	if r.ParseForm() != nil {
+		http.Error(w, "Invalid input", 400)
+		return
+	}
+	a.mu.Lock()
+	if a.container || a.channel == nil || a.stopping || a.settings.Paused {
+		a.mu.Unlock()
+		http.Error(w, "Desktop preview only", 403)
+		return
+	}
+	c := a.channel.MusicClient()
+	a.mu.Unlock()
+	if c == nil {
+		http.Error(w, "Music disabled", 409)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 9*time.Second)
+	defer cancel()
+	status, link := c.Action(ctx, r.PostForm.Get("user"), r.PostForm.Get("action"), r.PostForm.Get("value"))
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(map[string]string{"status": status, "link": link})
 }

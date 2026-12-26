@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.14 dashboard runs offline and supports 114 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+RageGPT is an independent fan project in early development. The v0.0.14 dashboard runs offline and supports 116 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
 
 ## Download for Windows
 
@@ -18,7 +18,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 114 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
+Try `~ping` or `~help remind`. The directory opens with 116 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
@@ -154,3 +154,9 @@ The session permits 20 authenticated upload attempts and 10 reports per rolling 
 ### Temporary text
 
 Open [Local paste](http://127.0.0.1:37991/paste) while Images is running. Use a session token to create or delete plain text. Each paste holds up to 32 KiB and expires after 10 minutes, one hour or one day. The server keeps at most 100 pastes in memory. Stopping it clears all pastes. A local reader with a link can see the text without a token.
+
+## Last.fm desktop preview
+
+Set the process environment variables `RAGEGPT_LASTFM_KEY` and `RAGEGPT_LASTFM_SECRET` from your own [Last.fm API application](https://www.last.fm/api/account/create) before opening the dashboard. Keep them out of chat, source control and shared screenshots. The [desktop authorization flow](https://www.last.fm/api/desktopauth) opens Last.fm for approval. Return to the same selected test profile and confirm within ten minutes. The app discards the session key and keeps only a temporary account association. This desktop simulator shares a screen and has no separate user login. Use it on a trusted device.
+
+Run `~unlinkfm` to delete the local association and cached data. You can also disconnect the application in your Last.fm settings. No audio is requested.

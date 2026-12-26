@@ -204,6 +204,7 @@ func (a *application) handler(host string) http.Handler {
 		}
 		w.WriteHeader(204)
 	})
+	mux.HandleFunc("POST /music", a.musicAction)
 	mux.HandleFunc("POST /history", a.historyView)
 	mux.HandleFunc("POST /sources/{source}", a.refreshSource)
 	mux.HandleFunc("POST /analytics/{period}", func(w http.ResponseWriter, r *http.Request) {

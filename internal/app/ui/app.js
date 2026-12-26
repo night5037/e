@@ -414,3 +414,31 @@ function historyFields(){
 }
 el('historyKind').onchange=historyFields;
 historyFields();
+let fmRequest=0;
+el('actor').addEventListener('change',()=>{
+  fmRequest++;
+  el('fmLink').removeAttribute('href');
+  el('fmLink').hidden=true;
+  el('fmStatus').textContent='';
+});
+function bindMusic(){
+  for(const button of document.querySelectorAll('[data-fm]')) button.onclick=async()=>{
+    const request=++fmRequest,user=el('actor').value,action=button.dataset.fm;
+    const link=el('fmLink'), status=el('fmStatus');
+    link.hidden=true;
+    link.removeAttribute('href');
+    status.textContent='Checking Last.fm…';
+    const value=button.dataset.input?el(button.dataset.input).value:'';
+    try{
+      const r=await fetch('/music',{method:'POST',body:new URLSearchParams({user,action,value}),headers:{'X-RageGPT':'preview'},redirect:'error',signal:AbortSignal.timeout(10500)});
+      const data=await r.json();
+      if(request!==fmRequest)return;
+      status.textContent=data.status;
+      if(data.link.startsWith('https://www.last.fm/api/auth/?')){
+        link.href=data.link;
+        link.hidden=false;
+      }
+    }catch{if(request===fmRequest)status.textContent='Check the desktop preview and Music controls.';}
+  };
+}
+bindMusic();
