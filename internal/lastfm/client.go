@@ -19,6 +19,7 @@ import (
 )
 
 type profile struct {
+	charts        map[string]chart
 	pending, name string
 	expires       time.Time
 	busy, share   bool
@@ -70,7 +71,7 @@ func (c *Client) request(ctx context.Context, method string, q url.Values, signe
 	return err == nil && len(raw) <= 524288 && json.Unmarshal(raw, &status) == nil && status.Error == 0 && json.Unmarshal(raw, out) == nil
 }
 func (c *Client) Unlink(user string) { c.mu.Lock(); defer c.mu.Unlock(); delete(c.users, user) }
-func (c *Client) Lookup(user, name string, args []string, now time.Time) string {
+func (c *Client) Lookup(user, name string, args []string, now time.Time, blocked ...bool) string {
 	if name == "unlinklastfm" {
 		c.Unlink(user)
 		return "Local Last.fm link and listening data cleared. Revoke app access separately on Last.fm."
@@ -84,7 +85,7 @@ func (c *Client) Lookup(user, name string, args []string, now time.Time) string 
 		}
 		return "Open Last.fm in desktop controls to authorize this test profile. Never paste credentials in chat."
 	}
-	return "Use ~linkfm first."
+	return c.listen(user, name, args, now, len(blocked) > 0 && blocked[0])
 }
 
 var username = regexp.MustCompile("^[a-zA-Z0-9_-]{1,32}$")
@@ -108,6 +109,17 @@ func (c *Client) Action(ctx context.Context, user, action, value string) (string
 		p = &profile{}
 		c.users[user] = p
 	}
+	if action == "private" || action == "share" {
+		defer c.mu.Unlock()
+		if p.name == "" {
+			return "Link first.", ""
+		}
+		p.share = action == "share"
+		if p.share {
+			return "Sharing enabled for the other test profile, including rankings.", ""
+		}
+		return "Sharing disabled.", ""
+	}
 	if p.busy {
 		c.mu.Unlock()
 		return "Already updating.", ""
@@ -117,6 +129,8 @@ func (c *Client) Action(ctx context.Context, user, action, value string) (string
 	c.mu.Unlock()
 	defer func() { c.mu.Lock(); p.busy = false; c.mu.Unlock() }()
 	switch action {
+	case "artists":
+		return c.artists(ctx, user, p, value)
 	case "start":
 		var result struct{ Token string }
 		if !c.request(ctx, "auth.getToken", url.Values{}, true, &result) || result.Token == "" || len(result.Token) > 256 {

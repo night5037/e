@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 116 commands run locally as @you or @guest.
-Planned   118 entries have syntax checks only. Chat is offline.
+Preview   These 119 commands run locally as @you or @guest.
+Planned   115 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -750,7 +750,7 @@ MUSIC
      Example  ~whoknows SZA
      Access   Opt-in
 
-141  ~topartists [period] [@user]    [Planned]
+141  ~topartists [period] [@user]    [Preview]
      Alias    ~ta
      List up to three favorite artists over a period.
      Example  ~topartists 7day @CB
@@ -768,13 +768,13 @@ MUSIC
      Example  ~topalbums 1month @CB
      Access   Opt-in
 
-144  ~compat <@user>    [Planned]
+144  ~compat <@user>    [Preview]
      Alias    ~compare
      Compare your top 50 artists over 90 days using shared names.
      Example  ~compat @Jay
      Access   Opt-in
 
-145  ~topcompat [period]    [Planned]
+145  ~topcompat [period]    [Preview]
      Alias    ~musicmatch
      Find your strongest shared-artist match among volunteers.
      Example  ~topcompat 3month

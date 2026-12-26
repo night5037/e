@@ -21,6 +21,9 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		music.TopArtists{},
+		music.Compat{},
+		music.TopCompat{},
 		music.LinkLastFM{},
 		music.UnlinkLastFM{},
 		emotes.Emotes{},

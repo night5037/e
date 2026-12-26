@@ -157,7 +157,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return Try(ctx, line, ping, commands)
 	}
 	shared := spec.Access == api.OptIn && (name == "reminduser" || name == "nextchat")
-	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats)
+	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats || spec.Category == api.CategoryMusic)
 	if spec.Access != api.Anyone && spec.Access != api.Self && !shared && !social || !s.data.Controls.available(spec) {
 		return "", "Unavailable in this preview."
 	}
@@ -172,7 +172,11 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
-		Music:         func() string { return s.music.Lookup(user, name, r.Args, now) },
+		Music: func() string {
+			mask := prefAFK | prefReminders
+			d := s.data.Prefs.Denied
+			return s.music.Lookup(user, name, r.Args, now, d[preferenceKey{"guest", "you"}] == mask || d[preferenceKey{"you", "guest"}] == mask)
+		},
 		CatalogEmotes: func() string { return s.catalogEmotes(name, r.Args, now) },
 		TwitchEmotes:  func() string { return s.twitchEmotes(r.Args, now) },
 		Franker:       func() string { return s.franker.Lookup(name, r.Args, now) },
