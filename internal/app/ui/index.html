@@ -55,6 +55,11 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="gameinfo">
+<h3>Steam and PokéAPI</h3>
+<label>Title, App ID or pokemon:name<input maxlength="80" name="key" required value="Portal"></label>
+<button>Refresh</button><p role="status">Try ~gameinfo Portal. Refresh 730 for ~steamplayers 730 or pokemon:pikachu for ~dex 25.</p>
+</form>
 <form class="sourceForm" data-provider="weather">
 <h3>City weather · Open-Meteo</h3>
 <small>Data from <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> and <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>.</small>

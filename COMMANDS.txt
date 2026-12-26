@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 139 commands run locally as @you or @guest.
-Planned   95 entries have syntax checks only. Chat is offline.
+Preview   These 145 commands run locally as @you or @guest.
+Planned   89 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -970,27 +970,27 @@ ANIME
 GAMING
 ======
 
-184  ~gameinfo <title>    [Planned]
+184  ~gameinfo <title>    [Preview]
      Find a video game and its genre.
      Example  ~gameinfo Portal
 
-185  ~platforms <title>    [Planned]
+185  ~platforms <title>    [Preview]
      List supported game platforms.
      Example  ~platforms Portal
 
-186  ~release <title> [platform]    [Planned]
+186  ~release <title> [platform]    [Preview]
      Look up a game release date.
      Example  ~release Portal PC
 
-187  ~developer <title>    [Planned]
+187  ~developer <title>    [Preview]
      Find the credited game developer.
      Example  ~developer Portal
 
-188  ~steamplayers <appid>    [Planned]
+188  ~steamplayers <appid>    [Preview]
      Show a Steam game’s current concurrent player count.
      Example  ~steamplayers 730
 
-189  ~pokemon <name-or-number>    [Planned]
+189  ~pokemon <name-or-number>    [Preview]
      Alias    ~dex
      Find a Pokémon and its types.
      Example  ~pokemon pikachu

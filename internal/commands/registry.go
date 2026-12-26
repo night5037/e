@@ -7,6 +7,7 @@ import (
 	"github.com/night5037/e/internal/commands/cookies"
 	"github.com/night5037/e/internal/commands/emotes"
 	"github.com/night5037/e/internal/commands/events"
+	"github.com/night5037/e/internal/commands/gameinfo"
 	"github.com/night5037/e/internal/commands/general"
 	"github.com/night5037/e/internal/commands/history"
 	"github.com/night5037/e/internal/commands/music"
@@ -23,6 +24,12 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		gameinfo.GameInfo{},
+		gameinfo.Platforms{},
+		gameinfo.Release{},
+		gameinfo.Developer{},
+		gameinfo.SteamPlayers{},
+		gameinfo.Pokemon{},
 		weather.Weather{},
 		weather.Forecast{},
 		weather.Rain{},

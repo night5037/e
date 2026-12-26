@@ -19,6 +19,7 @@ import (
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/config"
 	"github.com/night5037/e/internal/ffz"
+	"github.com/night5037/e/internal/gameinfo"
 	"github.com/night5037/e/internal/history"
 	"github.com/night5037/e/internal/jaylen"
 	"github.com/night5037/e/internal/lastfm"
@@ -34,6 +35,7 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	games      *gameinfo.Client
 	conditions *weather.Client
 	basketball *nba.Client
 	music      *lastfm.Client
@@ -69,7 +71,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{games: gameinfo.New(), conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -176,8 +178,9 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
-		Weather: func() string { return s.conditions.Lookup(name, r.Args, now) },
-		NBA:     func() string { return s.basketball.Lookup(name, r.Args, now) },
+		GameInfo: func() string { return s.games.Lookup(name, r.Args, now) },
+		Weather:  func() string { return s.conditions.Lookup(name, r.Args, now) },
+		NBA:      func() string { return s.basketball.Lookup(name, r.Args, now) },
 		Music: func() string {
 			mask := prefAFK | prefReminders
 			d := s.data.Prefs.Denied

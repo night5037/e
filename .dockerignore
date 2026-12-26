@@ -15,6 +15,7 @@
 !internal/diagnostics/*.go
 !internal/preview/*.go
 !internal/lurkology/*.go
+!internal/gameinfo/*.go
 !internal/weather/*.go
 !internal/nba/*.go
 !internal/lastfm/*.go

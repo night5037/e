@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.14.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.15.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -140,7 +140,7 @@ The lifecycle test receives a command on the old connection during a transfer, t
 
 ## Command routing
 
-The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 139 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
+The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 145 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
 
 ### Implementing a command
 
@@ -188,7 +188,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.14 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.15 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -265,13 +265,13 @@ Use a successful build and record its commit, version and last known working com
 
 ### Container updates
 
-For v0.0.14 the rollback target is v0.0.9 at `2dd1fda499678286b4b5309f141c27a40827e6da`. Both read channel format 1. Multi-occurrence schedules, incoming consent and alert holds upgrade the file to format 2. Profile settings, social records, shortcuts and studio controls upgrade to format 3. The old build refuses formats 2 and 3. Roll back only with a separate format 1 backup in that case. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
+For v0.0.15 the rollback target is v0.0.9 at `2dd1fda499678286b4b5309f141c27a40827e6da`. Both read channel format 1. Multi-occurrence schedules, incoming consent and alert holds upgrade the file to format 2. Profile settings, social records, shortcuts and studio controls upgrade to format 3. The old build refuses formats 2 and 3. Roll back only with a separate format 1 backup in that case. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
 
 On Compose, save the previous image and stop the old writer. Build the candidate with `docker compose build`. Run `docker compose run --rm --no-deps ragegpt check` for an initialized volume. The check reads the mount marker, settings and channel without starting a server. On failure keep the old build. For a new installation use normal startup. On success run `docker compose up -d --no-build` and verify /ready and the dashboard version.
 
 On Railway pin the tested commit. Check deployment status, the release checkpoint log and /ready. If needed, pin the previous tested commit and verify readiness again. Rollback is operator initiated. Do not downgrade an incompatible schema or launch two writers. No automatic database reversal runs.
 
-Before serving, v0.0.14 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.14`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
+Before serving, v0.0.15 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.15`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
 
 ### PostgreSQL
 
@@ -281,7 +281,7 @@ The offline service uses files. For a PostgreSQL release, set RAGEGPT_DATABASE_U
 
 Only profiles using `~optin stats` contribute. Daily UTC counters retain up to 366 days per active profile. The app stores no message text in these counters. Dates outside the rolling window are ignored and pruned on the next recorded action. Only ordinary messages form the denominator for offline share. An active day has at least one message. Streaks end today. Rank ties share a place. Command totals count canonical invocations producing replies, excluding privacy and statistics. No arguments are recorded. Counts are best effort if local storage fails. Simulated live state comes from Desktop controls. Use `~block @guest stats` to hide activity between profiles, or `~optout stats` to remove counts.
 
-### Activity and snapshots in v0.0.14
+### Activity and snapshots in v0.0.15
 
 Opting into daily activity or blocking stats upgrades channel storage to format 4. Earlier versions reject this format even after opt-out. Restore a compatible backup into a separate directory before attempting a downgrade. Activity stores UTC counts for plain messages, offline messages and canonical commands. The offline percentage divides offline messages by all plain messages during the retained window. Counts are pruned on the next counted activity after 366 UTC days.
 
