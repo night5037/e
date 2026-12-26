@@ -11,6 +11,10 @@ import (
 )
 
 func (a *application) refreshSource(w http.ResponseWriter, r *http.Request) {
+	if r.PathValue("source") == "translation" && a.container {
+		http.Error(w, "Desktop only", 403)
+		return
+	}
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 80))
 	if err != nil {
 		http.Error(w, "Check the lookup value.", 400)

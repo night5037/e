@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Language                                    func() string
 	Screen                                      func() string
 	Anime                                       func() string
 	GameInfo                                    func() string

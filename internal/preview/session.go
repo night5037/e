@@ -29,7 +29,9 @@ import (
 	"github.com/night5037/e/internal/potat"
 	"github.com/night5037/e/internal/screen"
 	"github.com/night5037/e/internal/seventv"
+	"github.com/night5037/e/internal/translation"
 	"github.com/night5037/e/internal/weather"
+	"github.com/night5037/e/internal/words"
 )
 
 const ChannelVersion = 4
@@ -37,6 +39,8 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	translator *translation.Client
+	words      *words.Client
 	screen     *screen.Client
 	anime      *anime.Client
 	games      *gameinfo.Client
@@ -75,7 +79,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{screen: screen.New(), anime: anime.New(), games: gameinfo.New(), conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{translator: translation.New(), words: words.New(), screen: screen.New(), anime: anime.New(), games: gameinfo.New(), conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -182,6 +186,12 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Language: func() string {
+			if name == "translate" {
+				return s.translator.Lookup(name, r.Args, now)
+			}
+			return s.words.Lookup(name, r.Args, now)
+		},
 		Screen:   func() string { return s.screen.Lookup(name, r.Args, now) },
 		Anime:    func() string { return s.anime.Lookup(name, r.Args, now) },
 		GameInfo: func() string { return s.games.Lookup(name, r.Args, now) },

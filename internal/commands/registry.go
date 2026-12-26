@@ -11,6 +11,7 @@ import (
 	"github.com/night5037/e/internal/commands/gameinfo"
 	"github.com/night5037/e/internal/commands/general"
 	"github.com/night5037/e/internal/commands/history"
+	"github.com/night5037/e/internal/commands/language"
 	"github.com/night5037/e/internal/commands/music"
 	"github.com/night5037/e/internal/commands/preferences"
 	"github.com/night5037/e/internal/commands/privacy"
@@ -26,6 +27,10 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		language.Define{},
+		language.Synonyms{},
+		language.Antonyms{},
+		language.Translate{},
 		screen.Show{},
 		screen.Episode{},
 		screen.NextAir{},

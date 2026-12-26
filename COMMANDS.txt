@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 155 commands run locally as @you or @guest.
-Planned   79 entries have syntax checks only. Chat is offline.
+Preview   These 159 commands run locally as @you or @guest.
+Planned   76 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1007,22 +1007,22 @@ GAMING
 LANGUAGE
 ========
 
-192  ~define <word>    [Planned]
+192  ~define <word>    [Preview]
      Alias    ~dict
      Give a short English definition.
      Example  ~define orbit
 
-193  ~synonyms <word>    [Planned]
+193  ~synonyms <word>    [Preview]
      Alias    ~syn
      Return up to three listed synonyms.
      Example  ~synonyms quick
 
-194  ~antonyms <word>    [Planned]
+194  ~antonyms <word>    [Preview]
      Alias    ~ant
      Return listed opposite words.
      Example  ~antonyms hot
 
-195  ~translate <language> <text>    [Access review]
+195  ~translate <language> <text>    [Preview]
      Alias    ~tr
      Translate short public text into a target language.
      Example  ~translate es good morning

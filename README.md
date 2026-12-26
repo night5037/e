@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.15 dashboard runs offline and supports 155 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+RageGPT is an independent fan project in early development. The v0.0.15 dashboard runs offline and supports 159 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
 
 ## Download for Windows
 
@@ -18,7 +18,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 155 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
+Try `~ping` or `~help remind`. The directory opens with 159 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
@@ -170,3 +170,7 @@ Use a city and region like `Miami FL` to request a forecast. City names go to [O
 ### Media metadata
 
 Use AniList for anime and manga titles and Steam or PokéAPI for game information. Use [TVMaze](https://www.tvmaze.com/api) for series, episodes and scheduled air dates. TVMaze data is provided under [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/). Movie lookups require an [OMDb API key](https://www.omdbapi.com/) in the local environment variable `RAGEGPT_OMDB_API_KEY`. Do not type API keys in the public lookup forms.
+
+### Words and translation
+
+Refresh one English word for [Free Dictionary API](https://dictionaryapi.dev/) lookups. For optional local translation, start [LibreTranslate](https://docs.libretranslate.com/guides/api_usage/) on your computer at `127.0.0.1:5000` and set `RAGEGPT_LOCAL_TRANSLATE=1` before starting the desktop app. Under **Local translation**, submit a target language code and short public phrase, for example `es Hello`. Run `~tr es Hello` to retrieve that exact cached translation within five minutes. The provider is not bundled. Chat commands never trigger a translation request.
