@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 182 commands run locally as @you or @guest.
-Planned   53 entries have syntax checks only. Chat is offline.
+Preview   These 183 commands run locally as @you or @guest.
+Planned   52 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1191,7 +1191,7 @@ GAMES
      Start a riddle round.
      Access   Anyone | Offline only
 
-230  ~daily    [Planned]
+230  ~daily    [Preview]
      Open today’s challenge.
      Access   Anyone | Offline only
 

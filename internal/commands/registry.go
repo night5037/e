@@ -29,6 +29,7 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		games.Daily{},
 		games.WordGame{},
 		games.Guess{},
 		games.Hangman{},
