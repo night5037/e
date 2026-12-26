@@ -14,6 +14,7 @@ import (
 	"github.com/night5037/e/internal/commands/history"
 	"github.com/night5037/e/internal/commands/language"
 	"github.com/night5037/e/internal/commands/music"
+	"github.com/night5037/e/internal/commands/polls"
 	"github.com/night5037/e/internal/commands/preferences"
 	"github.com/night5037/e/internal/commands/privacy"
 	"github.com/night5037/e/internal/commands/profiles"
@@ -29,6 +30,11 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		polls.Poll{},
+		polls.Vote{},
+		polls.PollStatus{},
+		polls.EndPoll{},
+		polls.PollResults{},
 		games.Daily{},
 		games.WordGame{},
 		games.Guess{},

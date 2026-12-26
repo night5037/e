@@ -42,27 +42,29 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
-	table      play.State
-	quiz       quiz.State
-	translator *translation.Client
-	words      *words.Client
-	screen     *screen.Client
-	anime      *anime.Client
-	games      *gameinfo.Client
-	conditions *weather.Client
-	basketball *nba.Client
-	music      *lastfm.Client
-	franker    *ffz.Client
-	better     *bttv.Client
-	seven      *seventv.Client
-	history    *history.Client
-	potat      *potat.Client
-	events     *jaylen.Client
-	analytics  *lurkology.Client
-	path       string
-	away       awayState
-	data       channelData
-	recent     map[string][]localReminder
+	polls        pollState
+	desktopPolls bool
+	table        play.State
+	quiz         quiz.State
+	translator   *translation.Client
+	words        *words.Client
+	screen       *screen.Client
+	anime        *anime.Client
+	games        *gameinfo.Client
+	conditions   *weather.Client
+	basketball   *nba.Client
+	music        *lastfm.Client
+	franker      *ffz.Client
+	better       *bttv.Client
+	seven        *seventv.Client
+	history      *history.Client
+	potat        *potat.Client
+	events       *jaylen.Client
+	analytics    *lurkology.Client
+	path         string
+	away         awayState
+	data         channelData
+	recent       map[string][]localReminder
 }
 
 type channelData struct {
@@ -177,7 +179,8 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 	}
 	shared := spec.Access == api.OptIn && (name == "reminduser" || name == "nextchat")
 	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats || spec.Category == api.CategoryMusic)
-	if spec.Access != api.Anyone && spec.Access != api.Self && !shared && !social || !s.data.Controls.available(spec) {
+	ownerPoll := s.desktopPolls && user == "you" && spec.Access == api.Owner && spec.Category == api.CategoryPolls
+	if !ownerPoll && spec.Access != api.Anyone && spec.Access != api.Self && !shared && !social || !s.data.Controls.available(spec) {
 		return "", "Unavailable in this preview."
 	}
 	if name == "ping" && !ping || name == "commands" && !commands {
@@ -191,6 +194,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Polls:   func() string { return s.polls.command(user, name, r.Args, now) },
 		Games:   func() string { return s.table.Command(user, name, r.Args, now) },
 		Quiz:    func() string { return s.quiz.Command(user, name, r.Args, now) },
 		Utility: func() string { return utility.Lookup(name, r.Args) },

@@ -28,6 +28,9 @@ func describe(r command.Request, console bool) string {
 	if !ok {
 		return ""
 	}
+	if s.Access == api.Owner {
+		return ""
+	}
 	if s.Stage != api.Preview {
 		if s.Access != api.Anyone {
 			return ""

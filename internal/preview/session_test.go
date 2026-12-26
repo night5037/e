@@ -134,6 +134,7 @@ func TestEveryDashboardTrigger(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			session.EnableDesktopPolls()
 			reply, diag := session.Try(t.Context(), "you", line, true, true, now)
 			if spec.Stage == api.Preview {
 				if reply == "" || diag != "" {

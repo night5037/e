@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 183 commands run locally as @you or @guest.
-Planned   52 entries have syntax checks only. Chat is offline.
+Preview   These 188 commands run locally as @you or @guest.
+Planned   47 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -399,25 +399,25 @@ ACHIEVEMENTS
 POLLS
 =====
 
-063  ~poll <question> <choice1> <choice2>    [Planned]
+063  ~poll <question> <choice1> <choice2>    [Preview]
      Open a five-minute poll using quoted text for multiword entries.
      Example  ~poll "Next meetup?" Friday Saturday
      Access   Owner | Offline only
 
-064  ~vote <option>    [Planned]
+064  ~vote <option>    [Preview]
      Select or update your vote in the open poll.
      Example  ~vote 2
      Access   Anyone | Offline only
 
-065  ~pollstatus    [Planned]
+065  ~pollstatus    [Preview]
      Show the current choices and time remaining.
      Access   Anyone | Offline only
 
-066  ~endpoll    [Planned]
+066  ~endpoll    [Preview]
      Close the open poll early and publish aggregate totals.
      Access   Owner | Offline only
 
-067  ~pollresults    [Planned]
+067  ~pollresults    [Preview]
      Show totals from the last completed poll.
 
 

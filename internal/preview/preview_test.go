@@ -11,7 +11,7 @@ func TestCatalog(t *testing.T) {
 	if Channel != "yourragegaming" || BroadcasterID != "36926489" || Prefix != "~" {
 		t.Fatal("wrong channel or prefix")
 	}
-	if len(Catalog()) != 183 || len(Directory()) != 256 {
+	if len(Catalog()) != 188 || len(Directory()) != 256 {
 		t.Fatal("wrong directory size")
 	}
 	for _, label := range Catalog() {
@@ -19,6 +19,12 @@ func TestCatalog(t *testing.T) {
 		c, ok := command.Lookup(strings.TrimPrefix(name, Prefix))
 		if !ok {
 			t.Fatal("missing entry")
+		}
+		if c.Access == "Owner" {
+			if Reply("~help "+c.Name) != "" {
+				t.Fatal("owner command exposed")
+			}
+			continue
 		}
 		if c.Name != "commands" && c.Name != "ping" {
 			label += " (Dashboard only)"

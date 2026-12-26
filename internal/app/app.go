@@ -28,7 +28,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.15"
+const Version = "0.0.16"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
@@ -86,6 +86,9 @@ func (a *application) handler(host string) http.Handler {
 		diagnostics.Record(diagnostics.SaveFailed)
 	}
 	a.channel = session
+	if session != nil && !a.container {
+		session.EnableDesktopPolls()
+	}
 	_, port, _ := net.SplitHostPort(host)
 	mux := http.NewServeMux()
 	for _, asset := range []struct{ route, file, typ string }{

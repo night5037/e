@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Polls                                       func() string
 	Games                                       func() string
 	Quiz                                        func() string
 	Utility                                     func() string
