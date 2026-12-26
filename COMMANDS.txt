@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 145 commands run locally as @you or @guest.
-Planned   89 entries have syntax checks only. Chat is offline.
+Preview   These 149 commands run locally as @you or @guest.
+Planned   85 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -950,19 +950,19 @@ MOVIES
 ANIME
 =====
 
-180  ~anime <title>    [Planned]
+180  ~anime <title>    [Preview]
      Look up anime format, year and episode count.
      Example  ~anime Cowboy Bebop
 
-181  ~manga <title>    [Planned]
+181  ~manga <title>    [Preview]
      Look up manga publication status and volume count.
      Example  ~manga Death Note
 
-182  ~airing <anime>    [Planned]
+182  ~airing <anime>    [Preview]
      Check the next listed anime episode date.
      Example  ~airing Cowboy Bebop
 
-183  ~studio <anime>    [Planned]
+183  ~studio <anime>    [Preview]
      Find the main animation studio.
      Example  ~studio Cowboy Bebop
 

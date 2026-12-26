@@ -14,6 +14,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/night5037/e/internal/anime"
 	"github.com/night5037/e/internal/bttv"
 	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/commands/api"
@@ -35,6 +36,7 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	anime      *anime.Client
 	games      *gameinfo.Client
 	conditions *weather.Client
 	basketball *nba.Client
@@ -71,7 +73,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{games: gameinfo.New(), conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{anime: anime.New(), games: gameinfo.New(), conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -178,6 +180,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Anime:    func() string { return s.anime.Lookup(name, r.Args, now) },
 		GameInfo: func() string { return s.games.Lookup(name, r.Args, now) },
 		Weather:  func() string { return s.conditions.Lookup(name, r.Args, now) },
 		NBA:      func() string { return s.basketball.Lookup(name, r.Args, now) },

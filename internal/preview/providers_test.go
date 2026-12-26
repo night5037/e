@@ -15,6 +15,7 @@ func TestPublicProviders(t *testing.T) {
 	}
 	for _, tc := range []struct{ source, key, line string }{
 		{"gameinfo", "Portal", "~gameinfo Portal"}, {"gameinfo", "730", "~steamplayers 730"}, {"gameinfo", "pokemon:pikachu", "~dex 25"},
+		{"anime", "Cowboy Bebop", "~anime Cowboy Bebop"}, {"anime", "manga:Death Note", "~manga Death Note"},
 		{"weather", "Miami FL", "~weather Miami FL"},
 		{"jaylen", "2026", "~events"}, {"potat", "25", "~emote Kappa"}, {"history", Channel, "~laststream"}, {"seventv", Channel, "~set"}, {"bttv", Channel, "~bttv"}, {"ffz", Channel, "~ffz"},
 	} {

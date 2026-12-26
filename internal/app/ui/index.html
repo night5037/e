@@ -55,6 +55,11 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="anime">
+<h3>AniList · anime and manga</h3>
+<label>Anime title or manga:title<input maxlength="80" name="key" required value="Cowboy Bebop"></label>
+<button>Refresh</button><p role="status">Try ~anime Cowboy Bebop or refresh manga:Death Note.</p>
+</form>
 <form class="sourceForm" data-provider="gameinfo">
 <h3>Steam and PokéAPI</h3>
 <label>Title, App ID or pokemon:name<input maxlength="80" name="key" required value="Portal"></label>
