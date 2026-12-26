@@ -21,6 +21,17 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		music.Song{},
+		music.Scrobbles{},
+		music.Plays{},
+		music.TrackPlays{},
+		music.WhoKnows{},
+		music.TopTracks{},
+		music.TopAlbums{},
+		music.RecentTracks{},
+		music.WeekPlays{},
+		music.SimilarArtists{},
+		music.ArtistTags{},
 		music.TopArtists{},
 		music.Compat{},
 		music.TopCompat{},

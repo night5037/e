@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 119 commands run locally as @you or @guest.
-Planned   115 entries have syntax checks only. Chat is offline.
+Preview   These 130 commands run locally as @you or @guest.
+Planned   104 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -723,28 +723,28 @@ EMOTES
 MUSIC
 =====
 
-136  ~song [@user]    [Planned]
+136  ~song [@user]    [Preview]
      Aliases  ~fm, ~np, ~lastfm
      Show the current or most recent track.
      Example  ~song @CB
      Access   Opt-in
 
-137  ~scrobbles [@user]    [Planned]
+137  ~scrobbles [@user]    [Preview]
      Count plays recorded on a linked profile.
      Example  ~scrobbles @CB
      Access   Opt-in
 
-138  ~plays <artist> [@user]    [Planned]
+138  ~plays <artist> [@user]    [Preview]
      Count plays of a named artist.
      Example  ~plays SZA @CB
      Access   Opt-in
 
-139  ~trackplays <artist> / <track> [@user]    [Planned]
+139  ~trackplays <artist> / <track> [@user]    [Preview]
      Count plays of one song.
      Example  ~trackplays SZA / Saturn @CB
      Access   Opt-in
 
-140  ~whoknows <artist>    [Planned]
+140  ~whoknows <artist>    [Preview]
      Alias    ~wk
      Rank up to three participating listeners for an artist.
      Example  ~whoknows SZA
@@ -756,13 +756,13 @@ MUSIC
      Example  ~topartists 7day @CB
      Access   Opt-in
 
-142  ~toptracks [period] [@user]    [Planned]
+142  ~toptracks [period] [@user]    [Preview]
      Alias    ~tt
      List up to three most played songs.
      Example  ~toptracks 1month @CB
      Access   Opt-in
 
-143  ~topalbums [period] [@user]    [Planned]
+143  ~topalbums [period] [@user]    [Preview]
      Alias    ~tal
      List up to three most played albums.
      Example  ~topalbums 1month @CB
@@ -780,12 +780,12 @@ MUSIC
      Example  ~topcompat 3month
      Access   Opt-in
 
-146  ~recenttracks [count]    [Planned]
+146  ~recenttracks [count]    [Preview]
      List your latest one to three completed scrobbles.
      Example  ~recenttracks 2
      Access   Opt-in
 
-147  ~weekplays    [Planned]
+147  ~weekplays    [Preview]
      Count your completed plays over seven days.
      Access   Opt-in
 
@@ -799,11 +799,11 @@ MUSIC
      Remove your music link and cached rankings.
      Access   Self
 
-150  ~similarartists <artist>    [Planned]
+150  ~similarartists <artist>    [Preview]
      Suggest related artists using public similarity data.
      Example  ~similarartists SZA
 
-151  ~artisttags <artist>    [Planned]
+151  ~artisttags <artist>    [Preview]
      Show the leading genre tags for an artist.
      Example  ~artisttags Tems
 

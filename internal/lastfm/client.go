@@ -19,6 +19,7 @@ import (
 )
 
 type profile struct {
+	details       map[string]detail
 	charts        map[string]chart
 	pending, name string
 	expires       time.Time
@@ -129,6 +130,8 @@ func (c *Client) Action(ctx context.Context, user, action, value string) (string
 	c.mu.Unlock()
 	defer func() { c.mu.Lock(); p.busy = false; c.mu.Unlock() }()
 	switch action {
+	case "recent", "week", "tracks", "albums", "artist", "track":
+		return c.fetchDetail(ctx, user, p, action, value)
 	case "artists":
 		return c.artists(ctx, user, p, value)
 	case "start":

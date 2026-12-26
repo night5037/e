@@ -97,7 +97,7 @@ func TestReadOnlyChain(t *testing.T) {
 			t.Fatalf("unexpected chain %q", line)
 		}
 	}
-	for _, line := range []string{"~ping|", "~ping||~status", "~ping|~ping|~ping|~ping", "~ping|~afk", "~ping|~remind 1m hello", "~nextchat @you hi|~ping", "~ping|~forgetme", "~ping|~alias x ping", "~ping|~unknown", "~ping|~song", "~ping | ping", "~ping\n | ~status", "~ping|~ping bad", "~ping | ~help $(id)", "~ping|~ping" + strings.Repeat(" ", 2048)} {
+	for _, line := range []string{"~ping|", "~ping||~status", "~ping|~ping|~ping|~ping", "~ping|~afk", "~ping|~remind 1m hello", "~nextchat @you hi|~ping", "~ping|~forgetme", "~ping|~alias x ping", "~ping|~unknown", "~ping|~show Example", "~ping | ping", "~ping\n | ~status", "~ping|~ping bad", "~ping | ~help $(id)", "~ping|~ping" + strings.Repeat(" ", 2048)} {
 		if got, ok := splitChain(line); !ok || len(got) > 0 {
 			t.Fatalf("accepted unsafe chain %q", line)
 		}

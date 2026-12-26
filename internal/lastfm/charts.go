@@ -115,6 +115,9 @@ func (c *Client) listen(user, name string, args []string, now time.Time, blocked
 	if target != user && (blocked || q == nil || !p.share || !q.share) {
 		return "Both profiles must volunteer to share music."
 	}
+	if name != "topartists" && name != "compat" && name != "topcompat" {
+		return c.detailLookup(user, target, name, args, now, blocked)
+	}
 	per := "3month"
 	if len(args) > 0 {
 		per = period(args[0])
