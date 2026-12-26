@@ -1,0 +1,14 @@
+{
+  "Version": "17.0.0",
+  "Name": "RageGPT (local images)",
+  "DestinationType": "ImageUploader",
+  "RequestMethod": "POST",
+  "RequestURL": "http://127.0.0.1:37991/upload",
+  "Headers": {
+    "Authorization": "Bearer YOUR_TOKEN"
+  },
+  "Body": "MultipartFormData",
+  "FileFormName": "file",
+  "URL": "{json:url}",
+  "DeletionURL": "{json:delete_url}"
+}

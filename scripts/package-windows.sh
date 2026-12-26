@@ -19,6 +19,8 @@ build_gui() {
 }
 build_gui "RageGPT-$version.exe" ragebot
 build_gui RageGPT-SignIn.exe ragesignin
+go build -trimpath -buildvcs=false -o "$out/RageGPT-Images.exe" ./cmd/rageimages
+cp docs/images/{CHATTERINO.md,SHAREX.md,RageGPT.sxcu} "$out/"
 cp STEP_BY_STEP.txt COMMANDS.txt "$out/"
 {
   echo "RageGPT $version | Windows x64"
@@ -32,7 +34,7 @@ cp STEP_BY_STEP.txt COMMANDS.txt "$out/"
 } > "$out/RELEASE.txt"
 (
   cd "$out"
-  sha256sum ./*.exe ./*.txt > SHA256SUMS
+  sha256sum ./*.exe ./*.txt ./*.md ./*.sxcu > SHA256SUMS
   sha256sum --check SHA256SUMS
 )
 if [[ -n ${GITHUB_OUTPUT:-} ]]; then

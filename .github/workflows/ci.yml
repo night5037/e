@@ -285,4 +285,4 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
             --title "RageGPT $TAG" --notes "Windows x64 offline preview. Open RageGPT-$TAG.exe. Sign-in is optional. This build does not post to Twitch." \
-            "RageGPT-$TAG.exe" RageGPT-SignIn.exe STEP_BY_STEP.txt COMMANDS.txt RELEASE.txt SHA256SUMS
+            "RageGPT-$TAG.exe" RageGPT-SignIn.exe RageGPT-Images.exe RageGPT.sxcu CHATTERINO.md SHAREX.md STEP_BY_STEP.txt COMMANDS.txt RELEASE.txt SHA256SUMS

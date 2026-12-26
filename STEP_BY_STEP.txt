@@ -1,15 +1,15 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 6, Step 052 in the simulator. Live channel verification is pending.
+Phase 6, Step 053 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
-offline before you sign in. Neither Windows app posts to Twitch.
+offline before you sign in. No Windows app posts to Twitch.
 
 A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.13.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.14.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
@@ -140,9 +140,10 @@ C. Project progress
          ~eotd and ~globalemotes 7tv. Exact codes preserve case.
          Usage comes from ~topemotes. Changes reflect 7TV snapshots only.
 
-050      Run go run ./cmd/rageimages separately. Restart to revoke the token.
+050      Open RageGPT-Images.exe separately. Restart to revoke the token.
 051      Open http://127.0.0.1:37991 on the same computer and paste the token.
-052      See CHATTERINO.md. Keep the private deletion URL separate.
+052      See CHATTERINO.md in the Windows ZIP. Keep the private deletion URL separate.
+053      See SHAREX.md and import RageGPT.sxcu. Use the current token locally.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
@@ -170,7 +171,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.13.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.14.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 

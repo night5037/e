@@ -2,11 +2,11 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.13 dashboard runs offline and supports 114 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+RageGPT is an independent fan project in early development. The v0.0.14 dashboard runs offline and supports 114 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
 
 ## Download for Windows
 
-Open [RageGPT builds](https://github.com/night5037/e/actions/workflows/ci.yml), select a successful run on `main` and download the Windows x64 artifact. Extract the ZIP and launch the versioned RageGPT executable. Sign-in is optional. Each bundle includes both apps, the command list, setup guide and SHA256SUMS. Existing desktop settings stay in your user profile.
+Open [RageGPT builds](https://github.com/night5037/e/actions/workflows/ci.yml), select a successful run on `main` and download the Windows x64 artifact. Extract the ZIP and launch the versioned RageGPT executable. Sign-in is optional. Each bundle includes the dashboard, Sign In, Images, the command list, setup guide and SHA256SUMS. Existing desktop settings stay in your user profile.
 
 Actions builds are retained for 30 days. A matching version tag triggers a [prerelease](https://github.com/night5037/e/releases) after the downloaded Windows executable passes a launch, ping and shutdown test. See [release instructions](docs/DEVELOPMENT.md#automated-builds).
 
@@ -139,8 +139,10 @@ Use **Show history** to inspect stream starts by local month, recent records, an
 
 ## Local image service
 
-Run `go run ./cmd/rageimages` separately from the dashboard. This starts a loopback-only service on port 37991 and prints a temporary upload token. Keep the token private. Restarting revokes upload access for the previous token. Use the new token after each restart.
+Open `RageGPT-Images.exe` from the extracted Windows package or run `go run ./cmd/rageimages` separately from the dashboard. This starts a loopback-only service on port 37991 and prints a temporary upload token. Keep the token private. Restarting revokes upload access for the previous token. Use the new token after each restart.
 
 Send one multipart field named `file` to `http://127.0.0.1:37991/upload` with the header `Authorization: Bearer YOUR_TOKEN`. PNG and JPEG inputs up to 5 MiB, 12 megapixels and 8192 pixels per side are re-encoded as PNG. Files persist in the user configuration directory under RageGPT-Images. The response includes a local `url` and a separate private `delete_url` for HTTP DELETE. Anyone with the local image link and access to your computer can read it. There is no public host or automatic cleanup yet. Keep local links out of Twitch chat.
 
 See [Chatterino setup](docs/images/CHATTERINO.md) for local multipart uploads. Opening a deletion URL asks for confirmation.
+
+[ShareX setup](docs/images/SHAREX.md) uses the included [local uploader template](docs/images/RageGPT.sxcu). Replace the placeholder only in your local ShareX settings.
