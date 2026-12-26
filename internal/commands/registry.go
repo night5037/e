@@ -19,6 +19,7 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		emotes.TopEmotes{},
 		history.Downtime{},
 		history.LastStream{},
 		history.VOD{},

@@ -42,6 +42,11 @@ type streams struct {
 	NextOffset *int
 }
 type activity struct {
+	Emotes []struct {
+		Name     string
+		Provider string
+		Uses     int64
+	}
 	PerMinute []struct {
 		T time.Time
 		V *int64
@@ -176,4 +181,27 @@ func Query(name string, args []string) (string, string) {
 		return "", "Use 7d, 30d, 90d, 1y or all. Lurkology stats do not support 24h."
 	}
 	return arg, ""
+}
+
+// Preserve provider ranking and capitalization. Only format the top five.
+func (a activity) top(period string, now time.Time) string {
+	var entries []string
+	for _, e := range a.Emotes {
+		if len(e.Name) > 64 || e.Name == "" || e.Uses <= 0 || strings.ContainsAny(e.Name, "@<>| \r\n\t") {
+			continue
+		}
+		switch e.Provider {
+		case "twitch", "7tv", "bttv", "ffz", "kick":
+		default:
+			continue
+		}
+		entries = append(entries, fmt.Sprintf("%s (%s) %d", e.Name, e.Provider, e.Uses))
+		if len(entries) == 5 {
+			break
+		}
+	}
+	if len(entries) == 0 {
+		return "No ranked emotes reported for " + period + "."
+	}
+	return "Lurkology • " + period + " • checked " + now.UTC().Format("2006-01-02 15:04 UTC") + " • " + strings.Join(entries, " • ")
 }

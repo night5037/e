@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 90 commands run locally as @you or @guest.
-Planned   132 entries have syntax checks only. Chat is offline.
+Preview   These 91 commands run locally as @you or @guest.
+Planned   131 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -707,7 +707,7 @@ EMOTES
      Show recently observed removals from the active 7TV set.
      Example  ~removedemotes yourragegaming
 
-133  ~topemotes [period]    [Planned]
+133  ~topemotes [period]    [Preview]
      Rank the most used channel emotes in a supported time window.
      Example  ~topemotes 7d
 

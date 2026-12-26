@@ -34,7 +34,7 @@ func TestAggregateAndCache(t *testing.T) {
 		case endpoint + "stats?period=7d":
 			return response(200, fmt.Sprintf(`{"period":{"name":"7d","from":%q,"to":%q,"days":7},"peakViewers":{"value":120},"avgViewers":{"value":33.5},"hoursStreamed":{"value":2.5},"streams":22,"chatMessages":{"value":0},"uniqueChatters":{"value":0},"days":[{"day":%q,"chatMessages":0,"chatters":null}]}`, from, to, from)), nil
 		case endpoint + "chat?period=7d":
-			return response(200, fmt.Sprintf(`{"chatters":[{"login":"must-not-retain"}],"perMinute":[{"t":%q,"v":53},{"t":%q,"v":23}]}`, to, from)), nil
+			return response(200, fmt.Sprintf(`{"emotes":[{"name":"Yrg","provider":"7tv","uses":73}],"chatters":[{"login":"must-not-retain"}],"perMinute":[{"t":%q,"v":53},{"t":%q,"v":23}]}`, to, from)), nil
 		case endpoint + "streams?limit=100":
 			return response(200, fmt.Sprintf(`{"streams":[{"id":"live","startedAt":%q,"endedAt":null},{"id":"done","startedAt":%q,"endedAt":%q}],"nextOffset":null}`, to, from, to)), nil
 		}
@@ -52,7 +52,7 @@ func TestAggregateAndCache(t *testing.T) {
 	if count.Load() != 3 {
 		t.Fatal("request count", count.Load())
 	}
-	for name, want := range map[string]string{"peak": "120 peak", "avgviewers": "33.5 average", "hourslive": "2.5 hours", "streamcount": "1 completed", "chatvolume": "0 messages • partial coverage", "uniquechatters": "unavailable", "chatactivity": "53 messages/min"} {
+	for name, want := range map[string]string{"topemotes": "Yrg (7tv) 73", "peak": "120 peak", "avgviewers": "33.5 average", "hourslive": "2.5 hours", "streamcount": "1 completed", "chatvolume": "0 messages • partial coverage", "uniquechatters": "unavailable", "chatactivity": "53 messages/min"} {
 		got := c.Lookup(name, nil, time.Now())
 		if !strings.Contains(got, want) || strings.Contains(got, "must-not-retain") {
 			t.Error(name, got)

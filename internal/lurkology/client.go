@@ -90,7 +90,7 @@ func (c *Client) Refresh(ctx context.Context, period string) (Snapshot, error) {
 	var valid, hasHistory, hasChat bool
 	wg.Go(func() { valid = c.get(ctx, "stats?period="+period, &data) })
 	wg.Go(func() { hasHistory = c.get(ctx, "streams?limit=100", &history) })
-	wg.Go(func() { hasChat = c.get(ctx, "chat?period=7d", &chat) })
+	wg.Go(func() { hasChat = c.get(ctx, "chat?period="+period, &chat) })
 	wg.Wait()
 	if !valid {
 		return Snapshot{}, ErrUnavailable
@@ -102,8 +102,10 @@ func (c *Client) Refresh(ctx context.Context, period string) (Snapshot, error) {
 	if answers == nil {
 		return Snapshot{}, ErrUnavailable
 	}
+	answers["topemotes"] = "Emote ranking unavailable for " + period + "."
 	if hasChat {
 		answers["chatactivity"] = chat.latest(now)
+		answers["topemotes"] = chat.top(period, now)
 	}
 	result := Snapshot{Fetched: now, Answers: answers}
 	c.mu.Lock()
