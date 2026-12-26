@@ -3,9 +3,9 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 159 commands run locally as @you or @guest.
-Planned   76 entries have syntax checks only. Chat is offline.
-Access review   22 entries also need permission review before use.
+Preview   These 161 commands run locally as @you or @guest.
+Planned   74 entries have syntax checks only. Chat is offline.
+Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
@@ -1047,11 +1047,11 @@ BOOKS
 UTILITIES
 =========
 
-199  ~convert <value> <from> <to>    [Planned]
+199  ~convert <value> <from> <to>    [Preview]
      Convert compatible units.
      Example  ~convert 10 km mi
 
-200  ~calculate <expression>    [Planned]
+200  ~calculate <expression>    [Preview]
      Alias    ~calc
      Evaluate a bounded arithmetic expression.
      Example  ~calculate (8+4)*3

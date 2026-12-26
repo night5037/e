@@ -30,6 +30,7 @@ import (
 	"github.com/night5037/e/internal/screen"
 	"github.com/night5037/e/internal/seventv"
 	"github.com/night5037/e/internal/translation"
+	"github.com/night5037/e/internal/utility"
 	"github.com/night5037/e/internal/weather"
 	"github.com/night5037/e/internal/words"
 )
@@ -186,6 +187,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Utility: func() string { return utility.Lookup(name, r.Args) },
 		Language: func() string {
 			if name == "translate" {
 				return s.translator.Lookup(name, r.Args, now)

@@ -22,11 +22,14 @@ import (
 	"github.com/night5037/e/internal/commands/stats"
 	"github.com/night5037/e/internal/commands/status"
 	"github.com/night5037/e/internal/commands/twitch"
+	"github.com/night5037/e/internal/commands/utility"
 	"github.com/night5037/e/internal/commands/weather"
 )
 
 func Active() []api.Command {
 	return []api.Command{
+		utility.Convert{},
+		utility.Calculate{},
 		language.Define{},
 		language.Synonyms{},
 		language.Antonyms{},

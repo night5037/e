@@ -17,6 +17,7 @@
 !internal/lurkology/*.go
 !internal/words/*.go
 !internal/translation/*.go
+!internal/utility/*.go
 !internal/screen/*.go
 !internal/anime/*.go
 !internal/gameinfo/*.go
