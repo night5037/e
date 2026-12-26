@@ -140,7 +140,7 @@ The lifecycle test receives a command on the old connection during a transfer, t
 
 ## Command routing
 
-The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 91 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
+The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 100 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
 
 ### Implementing a command
 
@@ -276,3 +276,7 @@ Before serving, v0.0.12 saves and validates the first loaded settings and channe
 ### PostgreSQL
 
 The offline service uses files. For a PostgreSQL release, set RAGEGPT_DATABASE_URL privately and run `go run ./cmd/ragedb check` from the candidate revision before switching. This read-only command compares migration history against embedded filenames, order and checksums. It exits nonzero for missing, pending, changed or newer records and connection failures. It does not inspect every database object. Stop on any failure. Review pending SQL and verify a separate database backup before explicitly migrating. Run check again after migration. A rollback candidate must also pass the exact history check. Otherwise keep the compatible binary and plan a forward repair.
+
+### Local activity
+
+Only profiles using `~optin stats` contribute. Daily UTC counters retain up to 366 days per active profile. The app stores no message text in these counters. Dates outside the rolling window are ignored and pruned on the next recorded action. Only ordinary messages form the denominator for offline share. An active day has at least one message. Streaks end today. Rank ties share a place. Command totals count canonical invocations producing replies, excluding privacy and statistics. No arguments are recorded. Counts are best effort if local storage fails. Simulated live state comes from Desktop controls. Use `~block @guest stats` to hide activity between profiles, or `~optout stats` to remove counts.

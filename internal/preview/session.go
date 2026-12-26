@@ -23,7 +23,7 @@ import (
 	"github.com/night5037/e/internal/potat"
 )
 
-const ChannelVersion = 3
+const ChannelVersion = 4
 
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
@@ -39,6 +39,7 @@ type Session struct {
 }
 
 type channelData struct {
+	Activity  activityState
 	People    map[string]personal
 	Shortcuts shortcutState
 	Social    socialState
@@ -93,6 +94,9 @@ func (s *Session) update(change func(*channelData)) error {
 		next.Version = max(next.Version, 2)
 	}
 	if len(next.People)+len(next.Shortcuts)+len(next.Social.Profiles)+len(next.Social.Cookies)+len(next.Social.Blocks)+len(next.Social.Gifts)+len(next.Controls.Custom)+len(next.Controls.Disabled) > 0 || next.Controls.Online {
+		next.Version = max(next.Version, 3)
+	}
+	if len(next.Activity.Days)+len(next.Activity.Blocks) > 0 {
 		next.Version = ChannelVersion
 	}
 	after, err := json.Marshal(next)
@@ -131,6 +135,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 				return "", "Could not save next-chat delivery."
 			}
 		}
+		s.count(user, "", now)
 		return s.away.chat(user, line, now, func(target string) bool { return s.data.Prefs.allowed(target, user, "afk") }), ""
 	}
 	r, err := command.Parse(command.Input{UserID: user, Text: line})
@@ -144,7 +149,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return Try(ctx, line, ping, commands)
 	}
 	shared := spec.Access == api.OptIn && (name == "reminduser" || name == "nextchat")
-	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles)
+	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats)
 	if spec.Access != api.Anyone && spec.Access != api.Self && !shared && !social || !s.data.Controls.available(spec) {
 		return "", "Unavailable in this preview."
 	}
@@ -158,7 +163,8 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 	if spec.Category == api.CategoryReminders && !allowed("reminders") {
 		return "", "Use ~optin reminders to enable timers."
 	}
-	return impl.Execute(api.Context{
+	reply, diag := impl.Execute(api.Context{
+		Stats:     func() string { return s.data.Activity.lookup(user, name, r.Args, now) },
 		History:   func() string { return s.history.Lookup(name, r.Args, now) },
 		Emote:     func() string { return s.potat.Lookup(name, r.Args, now) },
 		Events:    func() string { return s.events.Lookup(name, r.Args, now) },
@@ -205,6 +211,9 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 				return "", "Choose @you or @guest in this test channel."
 			}
 			reply, diag := s.commitAction(func(d *channelData) string {
+				if answer, handled := d.Activity.preference(user, name, r.Args); handled {
+					return answer
+				}
 				if answer, handled := d.Social.preference(user, name, r.Args, now); handled {
 					return answer
 				}
@@ -244,6 +253,10 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 			return reply, diag
 		},
 	})
+	if diag == "" && reply != "" && spec.Category != api.CategoryStats && spec.Category != api.CategoryPrivacy {
+		s.count(user, name, now)
+	}
+	return reply, diag
 }
 
 func (s *Session) commitAction(action func(*channelData) string) (string, string) {

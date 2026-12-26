@@ -3,9 +3,9 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 91 commands run locally as @you or @guest.
+Preview   These 100 commands run locally as @you or @guest.
 Planned   131 entries have syntax checks only. Chat is offline.
-Access review   34 entries also need permission review before use.
+Access review   25 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
@@ -303,46 +303,46 @@ PROFILES
 STATS
 =====
 
-046  ~linecount [@user] [period]    [Access review]
+046  ~linecount [@user] [period]    [Preview]
      Count eligible messages recorded during opt-in.
      Example  ~linecount @alex 7d
      Access   Opt-in
 
-047  ~topchatters [period]    [Access review]
+047  ~topchatters [period]    [Preview]
      Rank consenting participants by recorded message totals.
      Example  ~topchatters 7d
      Access   Opt-in
 
-048  ~offlinerscore [@user]    [Access review]
+048  ~offlinerscore [@user]    [Preview]
      Show the percentage of recorded messages sent offline.
      Example  ~offlinerscore @alex
      Access   Opt-in
 
-049  ~offliners [period]    [Access review]
+049  ~offliners [period]    [Preview]
      Show leading offline participants by active days.
      Example  ~offliners 30d
      Access   Opt-in | Offline only
 
-050  ~streak    [Access review]
+050  ~streak    [Preview]
      Show consecutive active UTC days.
      Access   Opt-in
 
-051  ~activity [period]    [Access review]
+051  ~activity [period]    [Preview]
      Show your active days and average messages per active day.
      Example  ~activity 7d
      Access   Opt-in
 
-052  ~wrapped [year]    [Access review]
+052  ~wrapped [year]    [Preview]
      Summarize your recorded year of community activity.
      Example  ~wrapped 2026
      Access   Opt-in
 
-053  ~myrank [period]    [Access review]
+053  ~myrank [period]    [Preview]
      Show your position among sharing participants.
      Example  ~myrank 30d
      Access   Opt-in
 
-054  ~commandstats [period]    [Access review]
+054  ~commandstats [period]    [Preview]
      List your three most frequently used commands.
      Example  ~commandstats 7d
      Access   Opt-in

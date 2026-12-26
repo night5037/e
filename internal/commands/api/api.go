@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Stats                                       func() string
 	History                                     func() string
 	Emote                                       func() string
 	Events                                      func() string

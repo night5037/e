@@ -13,12 +13,22 @@ import (
 	"github.com/night5037/e/internal/commands/privacy"
 	"github.com/night5037/e/internal/commands/profiles"
 	"github.com/night5037/e/internal/commands/reminders"
+	"github.com/night5037/e/internal/commands/stats"
 	"github.com/night5037/e/internal/commands/status"
 	"github.com/night5037/e/internal/commands/twitch"
 )
 
 func Active() []api.Command {
 	return []api.Command{
+		stats.LineCount{},
+		stats.TopChatters{},
+		stats.OfflinerScore{},
+		stats.Offliners{},
+		stats.Streak{},
+		stats.Activity{},
+		stats.Wrapped{},
+		stats.MyRank{},
+		stats.CommandStats{},
 		emotes.TopEmotes{},
 		history.Downtime{},
 		history.LastStream{},
