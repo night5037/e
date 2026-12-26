@@ -1,0 +1,175 @@
+// Command rageimages runs an independent, loopback-only image service.
+package main
+
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"image"
+	_ "image/jpeg"
+	"image/png"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+const host = "127.0.0.1:37991"
+const origin = "http://" + host
+const maxInput = 5 << 20
+
+type service struct {
+	dir, token string
+	busy       chan struct{}
+}
+
+func secret(n int) string { b := make([]byte, n); rand.Read(b); return hex.EncodeToString(b) }
+func main() {
+	root, err := os.UserConfigDir()
+	if err != nil {
+		log.Fatal("No user configuration directory")
+	}
+	dir := filepath.Join(root, "RageGPT-Images")
+	if os.MkdirAll(dir, 0700) != nil {
+		log.Fatal("Cannot create private image folder")
+	}
+	ln, err := net.Listen("tcp4", host)
+	if err != nil {
+		log.Fatal("Image port unavailable")
+	}
+	s := &service{dir, secret(32), make(chan struct{}, 1)}
+	server := http.Server{Handler: s.routes(), ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192, ErrorLog: log.New(io.Discard, "", 0)}
+	fmt.Println("Local images", origin, "\nPrivate upload token for this session", s.token)
+	if server.Serve(ln) != nil {
+		log.Fatal("Image service stopped")
+	}
+}
+func (s *service) routes() http.Handler {
+	m := http.NewServeMux()
+	m.HandleFunc("POST /upload", s.upload)
+	m.HandleFunc("GET /i/{id}", s.read)
+	m.HandleFunc("DELETE /delete/{id}/{key}", s.remove)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		if r.Host != host || r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin || r.Header.Get("Sec-Fetch-Site") == "cross-site" || r.URL.RawQuery != "" {
+			http.Error(w, "Local access only", 403)
+			return
+		}
+		m.ServeHTTP(w, r)
+	})
+}
+func (s *service) upload(w http.ResponseWriter, r *http.Request) {
+	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+s.token)) != 1 {
+		http.Error(w, "Check session token", 401)
+		return
+	}
+	select {
+	case s.busy <- struct{}{}:
+		defer func() { <-s.busy }()
+	default:
+		http.Error(w, "Retry later", 429)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxInput+65536)
+	mr, err := r.MultipartReader()
+	if err != nil {
+		http.Error(w, "Use multipart", 400)
+		return
+	}
+	part, err := mr.NextPart()
+	if err != nil || part.FormName() != "file" {
+		http.Error(w, "Expected file", 400)
+		return
+	}
+	data, err := io.ReadAll(io.LimitReader(part, maxInput+1))
+	if err != nil || len(data) > maxInput {
+		http.Error(w, "Limit 5 MiB", 413)
+		return
+	}
+	if _, err := mr.NextPart(); err != io.EOF {
+		http.Error(w, "One file only", 400)
+		return
+	}
+	cfg, kind, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil || (kind != "jpeg" && kind != "png") || cfg.Width > 8192 || cfg.Height > 8192 || cfg.Width*cfg.Height > 12000000 {
+		http.Error(w, "Use PNG or JPEG up to 12 MP and 8192 per side", 415)
+		return
+	}
+	img, _, err := image.Decode(bytes.NewReader(data))
+	if err != nil {
+		http.Error(w, "Invalid image", 415)
+		return
+	}
+	// Re-encode only pixels. Neither the supplied filename nor metadata survives.
+	id, key := secret(16), secret(32)
+	digest := sha256.Sum256([]byte(key))
+	file, err := os.CreateTemp(s.dir, ".pending-")
+	if err != nil {
+		http.Error(w, "Storage unavailable", 507)
+		return
+	}
+	defer os.Remove(file.Name())
+	if _, err = file.Write(digest[:]); err == nil {
+		err = png.Encode(file, img)
+	}
+	if closeErr := file.Close(); err != nil || closeErr != nil || os.Rename(file.Name(), filepath.Join(s.dir, id)) != nil {
+		http.Error(w, "Storage unavailable", 507)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	json.NewEncoder(w).Encode(map[string]string{"url": origin + "/i/" + id, "delete_url": origin + "/delete/" + id + "/" + key})
+}
+func (s *service) open(r *http.Request) *os.File {
+	id := r.PathValue("id")
+	if len(id) != 32 || strings.Trim(id, "0123456789abcdef") != "" {
+		return nil
+	}
+	f, err := os.Open(filepath.Join(s.dir, id))
+	if err != nil {
+		return nil
+	}
+	return f
+}
+func (s *service) read(w http.ResponseWriter, r *http.Request) {
+	f := s.open(r)
+	if f == nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	if _, err := f.Seek(sha256.Size, io.SeekStart); err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "image/png")
+	io.Copy(w, f)
+}
+func (s *service) remove(w http.ResponseWriter, r *http.Request) {
+	f := s.open(r)
+	if f == nil {
+		http.NotFound(w, r)
+		return
+	}
+	var expected [sha256.Size]byte
+	_, err := io.ReadFull(f, expected[:])
+	f.Close()
+	got := sha256.Sum256([]byte(r.PathValue("key")))
+	if err != nil || subtle.ConstantTimeCompare(expected[:], got[:]) != 1 || os.Remove(f.Name()) != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

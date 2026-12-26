@@ -136,3 +136,9 @@ Keep credentials, OAuth tokens, upload deletion keys and raw chat logs out of th
 Open **Public data sources** and refresh the providers you want. Try `~ecount`, `~emotesearch Rage`, `~emoteconflicts` and `~globalemotes bttv`. Counts use distinct case-sensitive channel codes and flag missing sources. Only 7TV changes observed between fresh snapshots are available. Lurkology usage totals are by code, so a code shared by several providers cannot be attributed to one of them.
 
 Use **Show history** to inspect stream starts by local month, recent records, and gaps in the public index. Simulator statistics are separate. Use `~optin stats` to share local counts and `~optout stats` to delete them. See [the step-by-step guide](STEP_BY_STEP.txt) for examples.
+
+## Local image service
+
+Run `go run ./cmd/rageimages` separately from the dashboard. This starts a loopback-only service on port 37991 and prints a temporary upload token. Keep the token private. Restarting revokes upload access for the previous token. Use the new token after each restart.
+
+Send one multipart field named `file` to `http://127.0.0.1:37991/upload` with the header `Authorization: Bearer YOUR_TOKEN`. PNG and JPEG inputs up to 5 MiB, 12 megapixels and 8192 pixels per side are re-encoded as PNG. Files persist in the user configuration directory under RageGPT-Images. The response includes a local `url` and a separate private `delete_url` for HTTP DELETE. Anyone with the local image link and access to your computer can read it. There is no public host or automatic cleanup yet. Keep local links out of Twitch chat.
