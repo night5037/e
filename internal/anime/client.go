@@ -150,6 +150,7 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 		return time.Time{}, unavailable
 	}
 	var selected entry
+	best, matches := 0, 0
 	for _, m := range response.Data.Page.Media {
 		if m.ID <= 0 || m.Type != kind || m.IsAdult == nil || *m.IsAdult || m.Genres == nil {
 			continue
@@ -168,15 +169,24 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 		}
 		for _, n := range []string{m.Title.English, m.Title.Romaji, m.Title.Native} {
 			if valid(n) && canonical(n) == name {
-				if !selected.at.IsZero() {
-					return time.Time{}, unavailable
+				// Prefer a serialized manga over a same-title one-shot,
+				// independent of how the service orders the results.
+				priority := 1
+				if kind == "MANGA" && m.Format == "MANGA" {
+					priority = 2
 				}
-				selected = m.describe(n, now)
+				if priority > best {
+					best, matches = priority, 0
+					selected = m.describe(n, now)
+				}
+				if priority == best {
+					matches++
+				}
 				break
 			}
 		}
 	}
-	if selected.at.IsZero() {
+	if matches != 1 {
 		return time.Time{}, unavailable
 	}
 	c.mu.Lock()

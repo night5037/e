@@ -21,6 +21,9 @@ func TestPublicProviders(t *testing.T) {
 		{"jaylen", "2026", "~events"}, {"potat", "25", "~emote Kappa"}, {"history", Channel, "~laststream"}, {"seventv", Channel, "~set"}, {"bttv", Channel, "~bttv"}, {"ffz", Channel, "~ffz"},
 	} {
 		t.Run(tc.source, func(t *testing.T) {
+			if tc.source == "anime" && strings.HasPrefix(tc.key, "manga:") {
+				time.Sleep(5 * time.Second)
+			}
 			s, e := OpenSession(filepath.Join(t.TempDir(), "channel.json"))
 			if e != nil {
 				t.Fatal(e)
@@ -32,6 +35,9 @@ func TestPublicProviders(t *testing.T) {
 				t.Fatal("source disabled")
 			}
 			if _, err := source.Refresh(ctx, tc.key); err != nil {
+				if tc.source == "anime" {
+					t.Fatal("AniList refresh:", err)
+				}
 				t.Fatal("refresh unavailable")
 			}
 			r, d := s.Try(t.Context(), "you", tc.line, true, true, time.Now().UTC())

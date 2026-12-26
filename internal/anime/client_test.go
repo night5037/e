@@ -112,3 +112,23 @@ func TestInvalid(t *testing.T) {
 		t.Fatal("requests", requests)
 	}
 }
+func TestSeriesAndOneShot(t *testing.T) {
+	series := `{"id":1,"isAdult":false,"genres":[],"title":{"english":"Example"},"type":"MANGA","format":"MANGA","volumes":12}`
+	short := strings.Replace(strings.Replace(series, `"format":"MANGA"`, `"format":"ONE_SHOT"`, 1), `"volumes":12`, `"volumes":1`, 1)
+	for _, data := range []string{series + "," + short, short + "," + series, series + "," + series} {
+		c := New()
+		c.http.Transport = transport(func(*http.Request) (*http.Response, error) {
+			return response(200, `{"data":{"Page":{"media":[`+data+`]}}}`)
+		})
+		at, e := c.Refresh(t.Context(), "manga:Example")
+		if data == series+","+series {
+			if e == nil {
+				t.Fatal("ambiguous selection")
+			}
+			continue
+		}
+		if e != nil || !strings.Contains(c.Lookup("manga", []string{"Example"}, at), "12 volumes") {
+			t.Fatal("wrong edition", e)
+		}
+	}
+}
