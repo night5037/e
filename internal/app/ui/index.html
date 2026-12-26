@@ -55,6 +55,12 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="movie"><h3>OMDb · films</h3><label>Film and optional year<input name="key" maxlength="80" required value="Inception 2010"></label><button>Refresh</button><p role="status">Requires RAGEGPT_OMDB_API_KEY. Try ~movie Inception 2010.</p></form>
+<form class="sourceForm" data-provider="tv">
+<h3>TVMaze · television</h3>
+<label>Series and optional episode<input maxlength="80" name="key" required value="Under the Dome S01E01"></label>
+<button>Refresh</button><p role="status">Try ~show Under the Dome or ~episode Under the Dome S01E01.</p>
+</form>
 <form class="sourceForm" data-provider="anime">
 <h3>AniList · anime and manga</h3>
 <label>Anime title or manga:title<input maxlength="80" name="key" required value="Cowboy Bebop"></label>

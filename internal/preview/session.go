@@ -27,6 +27,7 @@ import (
 	"github.com/night5037/e/internal/lurkology"
 	"github.com/night5037/e/internal/nba"
 	"github.com/night5037/e/internal/potat"
+	"github.com/night5037/e/internal/screen"
 	"github.com/night5037/e/internal/seventv"
 	"github.com/night5037/e/internal/weather"
 )
@@ -36,6 +37,7 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	screen     *screen.Client
 	anime      *anime.Client
 	games      *gameinfo.Client
 	conditions *weather.Client
@@ -73,7 +75,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{anime: anime.New(), games: gameinfo.New(), conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{screen: screen.New(), anime: anime.New(), games: gameinfo.New(), conditions: weather.New(), basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -180,6 +182,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Screen:   func() string { return s.screen.Lookup(name, r.Args, now) },
 		Anime:    func() string { return s.anime.Lookup(name, r.Args, now) },
 		GameInfo: func() string { return s.games.Lookup(name, r.Args, now) },
 		Weather:  func() string { return s.conditions.Lookup(name, r.Args, now) },

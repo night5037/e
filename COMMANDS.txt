@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 149 commands run locally as @you or @guest.
-Planned   85 entries have syntax checks only. Chat is offline.
+Preview   These 155 commands run locally as @you or @guest.
+Planned   79 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -917,16 +917,16 @@ TIME
 TV
 ==
 
-174  ~show <title>    [Planned]
+174  ~show <title>    [Preview]
      Alias    ~tv
      Find a TV series and its premiere year.
      Example  ~show Under the Dome
 
-175  ~episode <series> <SxxExx>    [Planned]
+175  ~episode <series> <SxxExx>    [Preview]
      Look up an episode title without spoilers.
      Example  ~episode Under the Dome S01E01
 
-176  ~nextair <series>    [Planned]
+176  ~nextair <series>    [Preview]
      Show the next scheduled episode.
      Example  ~nextair Under the Dome
 
@@ -934,15 +934,15 @@ TV
 MOVIES
 ======
 
-177  ~movie <title> [year]    [Planned]
+177  ~movie <title> [year]    [Preview]
      Find a film and its runtime.
      Example  ~movie Inception 2010
 
-178  ~cast <film> [year]    [Planned]
+178  ~cast <film> [year]    [Preview]
      List up to three leading cast members.
      Example  ~cast Inception 2010
 
-179  ~director <film> [year]    [Planned]
+179  ~director <film> [year]    [Preview]
      Find credited film directors.
      Example  ~director Inception 2010
 

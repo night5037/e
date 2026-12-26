@@ -16,6 +16,7 @@ import (
 	"github.com/night5037/e/internal/commands/privacy"
 	"github.com/night5037/e/internal/commands/profiles"
 	"github.com/night5037/e/internal/commands/reminders"
+	"github.com/night5037/e/internal/commands/screen"
 	"github.com/night5037/e/internal/commands/sports"
 	"github.com/night5037/e/internal/commands/stats"
 	"github.com/night5037/e/internal/commands/status"
@@ -25,6 +26,12 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		screen.Show{},
+		screen.Episode{},
+		screen.NextAir{},
+		screen.Movie{},
+		screen.Cast{},
+		screen.Director{},
 		anime.Anime{},
 		anime.Manga{},
 		anime.Airing{},

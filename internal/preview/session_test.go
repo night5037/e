@@ -70,7 +70,7 @@ func TestControlledChannel(t *testing.T) {
 	check("you", "~myreminders", "#2")
 	check("guest", "~remind 2s discarded", "#3")
 	check("guest", "~optout reminders", "Opted out")
-	check("you", "~show Example", "Planned")
+	check("you", "~book Example", "Planned")
 	s = open()
 	now = now.Add(5 * time.Second)
 	notices := func(user, ack string) Batch {
