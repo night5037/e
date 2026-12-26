@@ -16,7 +16,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
+
 	"time"
 )
 
@@ -44,6 +44,16 @@ func main() {
 		log.Fatal("Image port unavailable")
 	}
 	s := &service{dir, secret(32), make(chan struct{}, 1)}
+	if _, err := s.usage(time.Now()); err != nil {
+		log.Fatal("Cannot check local image storage")
+	}
+	go func() {
+		timer := time.NewTicker(time.Hour)
+		defer timer.Stop()
+		for now := range timer.C {
+			_, _ = s.usage(now)
+		}
+	}()
 	server := http.Server{Handler: s.routes(), ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192, ErrorLog: log.New(io.Discard, "", 0)}
 	fmt.Println("Local images", origin, "\nPrivate upload token for this session", s.token)
 	if server.Serve(ln) != nil {
@@ -53,6 +63,7 @@ func main() {
 func (s *service) routes() http.Handler {
 	m := http.NewServeMux()
 	serveUI(m)
+	m.HandleFunc("GET /storage", s.usageView)
 	m.HandleFunc("POST /upload", s.upload)
 	m.HandleFunc("GET /i/{id}", s.read)
 	m.HandleFunc("DELETE /delete/{id}/{key}", s.remove)
@@ -123,6 +134,10 @@ func (s *service) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Re-encode only pixels. Neither the supplied filename nor metadata survives.
+	if !s.room(len(pixels) + sha256.Size) {
+		http.Error(w, "Storage limit reached", 507)
+		return
+	}
 	id, key := secret(16), secret(32)
 	digest := sha256.Sum256([]byte(key))
 	file, err := os.CreateTemp(s.dir, ".pending-")
@@ -134,7 +149,7 @@ func (s *service) upload(w http.ResponseWriter, r *http.Request) {
 	if _, err = file.Write(digest[:]); err == nil {
 		_, err = file.Write(pixels)
 	}
-	if closeErr := file.Close(); err != nil || closeErr != nil || os.Rename(file.Name(), filepath.Join(s.dir, id)) != nil {
+	if closeErr := file.Close(); err != nil || closeErr != nil || os.Rename(file.Name(), filepath.Join(s.dir, id+".v2")) != nil {
 		http.Error(w, "Storage unavailable", 507)
 		return
 	}
@@ -144,14 +159,25 @@ func (s *service) upload(w http.ResponseWriter, r *http.Request) {
 }
 func (s *service) open(r *http.Request) *os.File {
 	id := r.PathValue("id")
-	if len(id) != 32 || strings.Trim(id, "0123456789abcdef") != "" {
+	if !validID(id) {
 		return nil
 	}
-	f, err := os.Open(filepath.Join(s.dir, id))
-	if err != nil {
-		return nil
+	for _, suffix := range []string{".v2", ""} {
+		path := filepath.Join(s.dir, id+suffix)
+		info, err := os.Lstat(path)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil || !info.Mode().IsRegular() || expired(info, time.Now()) {
+			return nil
+		}
+		f, err := os.Open(path)
+		if err != nil {
+			return nil
+		}
+		return f
 	}
-	return f
+	return nil
 }
 func (s *service) read(w http.ResponseWriter, r *http.Request) {
 	f := s.open(r)

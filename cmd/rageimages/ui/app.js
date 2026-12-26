@@ -201,7 +201,7 @@ el('upload').onclick = async () => {
     token.value = '';
     release();
     image.src = el('link').value = viewURL;
-    report('Saved locally. Keep this tab open to delete the image.');
+    report('Saved locally for seven days. Keep this tab open to delete the image.');
     render();
     el('copy').focus();
   } catch {
@@ -222,7 +222,7 @@ el('copy').onclick = async () => {
   }
 };
 el('clear').onclick = () => {
-  if (!deleteURL || confirm('Clear this tab and lose the delete button? The image will stay on disk.')) clear();
+  if (!deleteURL || confirm('Clear this tab and lose the delete button? The image will stay on disk until expiry.')) clear();
 };
 el('remove').onclick = async () => {
   if (busy || !deleteURL || !confirm('Delete the saved image from this computer?')) return;
