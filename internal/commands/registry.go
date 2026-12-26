@@ -20,6 +20,7 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		emotes.Franker{},
 		emotes.BetterTV{},
 		emotes.Set{},
 		emotes.SevenTV{},

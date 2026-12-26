@@ -18,6 +18,7 @@ import (
 	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/config"
+	"github.com/night5037/e/internal/ffz"
 	"github.com/night5037/e/internal/history"
 	"github.com/night5037/e/internal/jaylen"
 	"github.com/night5037/e/internal/lurkology"
@@ -30,6 +31,7 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	franker   *ffz.Client
 	better    *bttv.Client
 	seven     *seventv.Client
 	history   *history.Client
@@ -61,7 +63,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -168,6 +170,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Franker:   func() string { return s.franker.Lookup(name, r.Args, now) },
 		BetterTV:  func() string { return s.better.Lookup(name, r.Args, now) },
 		SevenTV:   func() string { return s.seven.Lookup(name, r.Args, now) },
 		Stats:     func() string { return s.data.Activity.lookup(user, name, r.Args, now) },

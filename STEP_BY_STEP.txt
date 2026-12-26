@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 6, Step 046 in the simulator. Live channel verification is pending.
+Phase 6, Step 047 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -14,7 +14,7 @@ A. Try commands on Windows
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
 4. Choose Show all to browse 256 commands. Search for lastfm to see the
-   ~song entry and its aliases. The default list shows the 105 implemented commands.
+   ~song entry and its aliases. The default list shows the 106 implemented commands.
 5. As @you, try ~remindme 10s stretch. Wait up to 15 seconds with the
    dashboard visible. Use sample text. Notes and preferences save locally
    in channel.local.json. Both simulated users share the screen.
@@ -38,7 +38,7 @@ A. Try commands on Windows
    notice gets a new ID. Finish with ~optout incoming as @guest.
 6. Switch off Command help and try both ~commands and ~help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
-7. Select Implemented to see the 105 local handlers. Tests and replies
+7. Select Implemented to see the 106 local handlers. Tests and replies
    count local activity across tabs until the app exits. Twitch stays offline.
 8. For troubleshooting, choose Download diagnostics before quitting.
    Emergency stop exits immediately and attempts to save a paused restart.
@@ -134,6 +134,7 @@ C. Project progress
 044      Inspect indexed records and history gaps before comparing channels.
 045      Refresh 7TV twice to see observed set additions and removals.
 046      Refresh BetterTTV and use ~bttv for channel and shared emotes.
+047      Refresh FFZ and use ~ffz to check room availability.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

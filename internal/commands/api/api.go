@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Franker                                     func() string
 	BetterTV                                    func() string
 	SevenTV                                     func() string
 	Stats                                       func() string
