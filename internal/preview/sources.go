@@ -33,3 +33,16 @@ func (s *Session) source(source string) (string, Source) {
 		return "", nil
 	}
 }
+
+// HistoryView reads only explicitly refreshed history. No additional provider calls.
+func (s *Session) HistoryView(view, key, period, user, zone string, now time.Time) string {
+	if s.SourceForRefresh("history") == nil || !validUser(user) {
+		return "History unavailable."
+	}
+	switch view {
+	case "comparison", "titles":
+	default:
+		return "Unknown history view."
+	}
+	return s.history.Lookup(view, []string{key, period}, now)
+}

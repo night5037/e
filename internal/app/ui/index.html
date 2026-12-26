@@ -70,7 +70,16 @@
 <label>Year, year:page (2026:2) or date (2026-12-10)<input maxlength="25" name="key" required value="2026"></label>
 <button>Refresh</button><p role="status">Try ~coverage, ~recentevents, ~eventday or ~raids. Refresh a year for totals.</p>
 </form>
-</div></details></section>
+</div>
+<form id="historyView">
+<h3>Stream history</h3>
+<p>Refresh both channels under Lurkology · stream history before comparing. Use the same completed UTC days for both.</p>
+<div class="actions">
+<input aria-label="History channel" id="historyChannel" maxlength="25" value="yourragegaming" required>
+<select aria-label="History view" id="historyKind"><option value="titles">Title changes</option><option value="comparison">Compare with YRG</option></select>
+<select aria-label="History period" id="historyPeriod"><option>7d</option><option>30d</option></select>
+<button>Show history</button></div><p id="historyResult" role="status"></p>
+</form></details></section>
 <section id="operator" hidden>
 <details><summary>Desktop controls · <span id="simulation"></span></summary>
 <p>These settings affect the simulator only. Anyone using this desktop dashboard can change them.</p>

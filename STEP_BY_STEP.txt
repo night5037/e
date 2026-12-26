@@ -124,6 +124,8 @@ C. Project progress
 037      Refresh PotatBotat with ID 25, then try ~emote Kappa.
 038      Select a Jaylen date or page and check indexed event coverage
 039      Load stream history, durations, recent titles and category changes
+040      Compare 7 or 30 completed UTC days after refreshing both channels.
+         Use Show history to see recent title changes or compare with YRG.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
