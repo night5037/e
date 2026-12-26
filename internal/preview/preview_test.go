@@ -11,7 +11,7 @@ func TestCatalog(t *testing.T) {
 	if Channel != "yourragegaming" || BroadcasterID != "36926489" || Prefix != "~" {
 		t.Fatal("wrong channel or prefix")
 	}
-	if len(Catalog()) != 100 || len(Directory()) != 256 {
+	if len(Catalog()) != 104 || len(Directory()) != 256 {
 		t.Fatal("wrong directory size")
 	}
 	for _, label := range Catalog() {
@@ -53,7 +53,7 @@ func TestLocalDiagnostics(t *testing.T) {
 			t.Errorf("unexpected diagnostic %q", hint)
 		}
 	}
-	if got := Reply("~help 7tv"); !strings.HasPrefix(got, "~seventv") || !strings.HasSuffix(got, "(Planned)") {
+	if got := Reply("~help 7tv"); !strings.HasPrefix(got, "~seventv") || strings.HasSuffix(got, "(Planned)") {
 		t.Errorf("bad numeric alias %q", got)
 	}
 	if Reply("~help poll") != "" {

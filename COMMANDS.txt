@@ -3,9 +3,9 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 100 commands run locally as @you or @guest.
-Planned   131 entries have syntax checks only. Chat is offline.
-Access review   25 entries also need permission review before use.
+Preview   These 104 commands run locally as @you or @guest.
+Planned   129 entries have syntax checks only. Chat is offline.
+Access review   23 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
@@ -649,12 +649,12 @@ EMOTES
      Resolve an active emote by exact case-sensitive name.
      Example  ~emote Kappa
 
-119  ~set [channel]    [Planned]
+119  ~set [channel]    [Preview]
      Alias    ~emoteset
      Count entries in the selected 7TV set.
      Example  ~set yourragegaming
 
-120  ~seventv [channel]    [Planned]
+120  ~seventv [channel]    [Preview]
      Alias    ~7tv
      Link to the channel's public 7TV profile.
      Example  ~seventv yourragegaming
@@ -699,11 +699,11 @@ EMOTES
      Find codes shared by multiple active emote providers.
      Example  ~emoteconflicts yourragegaming
 
-131  ~recentlyadded [channel]    [Access review]
+131  ~recentlyadded [channel]    [Preview]
      List recent additions observed on the active 7TV set.
      Example  ~recentlyadded yourragegaming
 
-132  ~removedemotes [channel]    [Access review]
+132  ~removedemotes [channel]    [Preview]
      Show recently observed removals from the active 7TV set.
      Example  ~removedemotes yourragegaming
 

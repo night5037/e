@@ -55,6 +55,11 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="seventv">
+<h3>7TV · sets and changes</h3>
+<label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>
+<button>Refresh</button><p role="status">Try ~set and ~seventv. Changes require two fresh snapshots.</p>
+</form>
 <form class="sourceForm" data-provider="history">
 <h3>Lurkology · stream history</h3>
 <label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>

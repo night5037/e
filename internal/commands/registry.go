@@ -20,6 +20,10 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		emotes.Set{},
+		emotes.SevenTV{},
+		emotes.RecentlyAdded{},
+		emotes.RemovedEmotes{},
 		stats.LineCount{},
 		stats.TopChatters{},
 		stats.OfflinerScore{},
