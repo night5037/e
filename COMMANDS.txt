@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 84 commands run locally as @you or @guest.
-Planned   138 entries have syntax checks only. Chat is offline.
+Preview   These 90 commands run locally as @you or @guest.
+Planned   132 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -530,15 +530,15 @@ TWITCH
 STREAM HISTORY
 ==============
 
-091  ~downtime [channel]    [Planned]
+091  ~downtime [channel]    [Preview]
      Time since the last recorded stream ended.
      Example  ~downtime yourragegaming
 
-092  ~laststream [channel]    [Planned]
+092  ~laststream [channel]    [Preview]
      Summarize the most recent completed broadcast.
      Example  ~laststream yourragegaming
 
-093  ~vod [channel]    [Planned]
+093  ~vod [channel]    [Preview]
      Link the latest available public Twitch archive.
      Example  ~vod yourragegaming
 
@@ -546,15 +546,15 @@ STREAM HISTORY
      Link to the public past broadcasts directory.
      Example  ~vods yourragegaming
 
-095  ~streamhistory [channel]    [Planned]
+095  ~streamhistory [channel]    [Preview]
      List dates and durations for three completed streams.
      Example  ~streamhistory yourragegaming
 
-096  ~gamesplayed [channel]    [Planned]
+096  ~gamesplayed [channel]    [Preview]
      Show category changes in the latest recorded stream.
      Example  ~gamesplayed yourragegaming
 
-097  ~lastplayed <category>    [Planned]
+097  ~lastplayed <category>    [Preview]
      Find the latest appearance of a category in 30 days of records.
      Example  ~lastplayed Minecraft
 

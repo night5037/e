@@ -55,6 +55,11 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="history">
+<h3>Lurkology · stream history</h3>
+<label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>
+<button>Refresh</button><p role="status">Try ~laststream, ~streamhistory or ~gamesplayed.</p>
+</form>
 <form class="sourceForm" data-provider="potat">
 <h3>PotatBotat · Twitch emotes</h3>
 <label>Twitch emote ID<input maxlength="25" name="key" required value="25"></label>

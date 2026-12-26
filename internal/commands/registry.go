@@ -19,6 +19,12 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		history.Downtime{},
+		history.LastStream{},
+		history.VOD{},
+		history.StreamHistory{},
+		history.GamesPlayed{},
+		history.LastPlayed{},
 		events.EventSearch{},
 		events.EventDay{},
 		events.Coverage{},
