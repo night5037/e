@@ -18,7 +18,7 @@ Replace only `YOUR_TOKEN` with the local image service token. Keep the space aft
 
 ## Test without sending a message
 
-1. Drag a small, non-sensitive PNG or JPEG into the Chatterino input, or paste an image. The service accepts up to 5 MiB and 12 megapixels per image.
+1. Drag a small, non-sensitive PNG, JPEG or GIF into the Chatterino input, or paste an image. The service accepts up to 5 MiB and 12 megapixels per image.
 2. Copy the resulting local URL into a browser on the same computer. Clear the chat draft without sending it.
 3. Open the private deletion link in the browser. Opening the page should leave the image intact. Confirm deletion and reload the original image URL to check that it is gone.
 

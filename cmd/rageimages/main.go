@@ -2,16 +2,14 @@
 package main
 
 import (
-	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"image"
-	_ "image/jpeg"
-	"image/png"
+	"strconv"
+
 	"io"
 	"log"
 	"net"
@@ -111,14 +109,17 @@ func (s *service) upload(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "One file only", 400)
 		return
 	}
-	cfg, kind, err := image.DecodeConfig(bytes.NewReader(data))
-	if err != nil || (kind != "jpeg" && kind != "png") || cfg.Width > 8192 || cfg.Height > 8192 || cfg.Width*cfg.Height > 12000000 {
-		http.Error(w, "Use PNG or JPEG up to 12 MP and 8192 per side", 415)
-		return
+	maxSide := 0
+	if raw := r.Header.Get("X-Image-Max-Side"); raw != "" {
+		maxSide, err = strconv.Atoi(raw)
+		if err != nil || maxSide < 1 || maxSide > 8192 {
+			http.Error(w, "Choose a side from 1 to 8192", 400)
+			return
+		}
 	}
-	img, _, err := image.Decode(bytes.NewReader(data))
+	pixels, err := normalize(data, r.Header.Get("X-Image-Format"), maxSide)
 	if err != nil {
-		http.Error(w, "Invalid image", 415)
+		http.Error(w, "Invalid or oversized image or unsupported conversion", 415)
 		return
 	}
 	// Re-encode only pixels. Neither the supplied filename nor metadata survives.
@@ -131,7 +132,7 @@ func (s *service) upload(w http.ResponseWriter, r *http.Request) {
 	}
 	defer os.Remove(file.Name())
 	if _, err = file.Write(digest[:]); err == nil {
-		err = png.Encode(file, img)
+		_, err = file.Write(pixels)
 	}
 	if closeErr := file.Close(); err != nil || closeErr != nil || os.Rename(file.Name(), filepath.Join(s.dir, id)) != nil {
 		http.Error(w, "Storage unavailable", 507)
@@ -163,7 +164,19 @@ func (s *service) read(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	w.Header().Set("Content-Type", "image/png")
+	var header [512]byte
+	n, err := f.Read(header[:])
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	kind := http.DetectContentType(header[:n])
+	if kind != "image/png" && kind != "image/jpeg" && kind != "image/gif" {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", kind)
+	w.Write(header[:n])
 	io.Copy(w, f)
 }
 func (s *service) remove(w http.ResponseWriter, r *http.Request) {
