@@ -146,3 +146,7 @@ Send one multipart field named `file` to `http://127.0.0.1:37991/upload` with th
 See [Chatterino setup](docs/images/CHATTERINO.md) for local multipart uploads. Opening a deletion URL asks for confirmation.
 
 [ShareX setup](docs/images/SHAREX.md) uses the included [local uploader template](docs/images/RageGPT.sxcu). Replace the placeholder only in your local ShareX settings.
+
+### Local review API
+
+The session permits 20 authenticated upload attempts and 10 reports per rolling minute. Submit a report with `POST /report/{id}`, header `X-RageGPT-Report: 1` and a JSON string of `"privacy"`, `"abuse"` or `"other"`. Use the session bearer token for `GET /review` to list reported IDs and reasons, `POST /review/{id}` to dismiss a report or `DELETE /review/{id}` to remove the reported image. The queue stays in memory for this session. This local tool has no public moderation service.

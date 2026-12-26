@@ -27,6 +27,7 @@ const maxInput = 5 << 20
 type service struct {
 	dir, token string
 	busy       chan struct{}
+	review     reviewQueue
 }
 
 func secret(n int) string { b := make([]byte, n); rand.Read(b); return hex.EncodeToString(b) }
@@ -43,7 +44,7 @@ func main() {
 	if err != nil {
 		log.Fatal("Image port unavailable")
 	}
-	s := &service{dir, secret(32), make(chan struct{}, 1)}
+	s := &service{dir, secret(32), make(chan struct{}, 1), reviewQueue{}}
 	if _, err := s.usage(time.Now()); err != nil {
 		log.Fatal("Cannot check local image storage")
 	}
@@ -63,6 +64,10 @@ func main() {
 func (s *service) routes() http.Handler {
 	m := http.NewServeMux()
 	serveUI(m)
+	m.HandleFunc("POST /report/{id}", s.report)
+	m.HandleFunc("GET /review", s.moderate)
+	m.HandleFunc("POST /review/{id}", s.moderate)
+	m.HandleFunc("DELETE /review/{id}", s.moderate)
 	m.HandleFunc("GET /storage", s.usageView)
 	m.HandleFunc("POST /upload", s.upload)
 	m.HandleFunc("GET /i/{id}", s.read)
@@ -91,6 +96,10 @@ func (s *service) routes() http.Handler {
 func (s *service) upload(w http.ResponseWriter, r *http.Request) {
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+s.token)) != 1 {
 		http.Error(w, "Check session token", 401)
+		return
+	}
+	if !s.review.admit(time.Now(), false) {
+		http.Error(w, "Retry later", 429)
 		return
 	}
 	select {

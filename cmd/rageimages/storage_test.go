@@ -9,7 +9,7 @@ import (
 )
 
 func TestRetentionAndLegacy(t *testing.T) {
-	s := &service{t.TempDir(), "new", make(chan struct{}, 1)}
+	s := &service{t.TempDir(), "new", make(chan struct{}, 1), reviewQueue{}}
 	now := time.Now()
 	for _, suffix := range []string{"", ".v2"} {
 		id := secret(16)

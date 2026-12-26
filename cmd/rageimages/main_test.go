@@ -15,7 +15,7 @@ import (
 )
 
 func TestUpload(t *testing.T) {
-	s := &service{t.TempDir(), "new", make(chan struct{}, 1)}
+	s := &service{t.TempDir(), "new", make(chan struct{}, 1), reviewQueue{}}
 	h := s.routes()
 	do := func(method, url, token string, data []byte, want int) []byte {
 		t.Helper()
@@ -58,7 +58,7 @@ func TestUpload(t *testing.T) {
 	do("DELETE", d, "", nil, 404)
 }
 func TestBrowserConfirmation(t *testing.T) {
-	s := &service{t.TempDir(), "new", make(chan struct{}, 1)}
+	s := &service{t.TempDir(), "new", make(chan struct{}, 1), reviewQueue{}}
 	h := s.routes()
 	id, key := secret(16), secret(32)
 	digest := sha256.Sum256([]byte(key))
