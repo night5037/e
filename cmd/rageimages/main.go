@@ -58,6 +58,14 @@ func (s *service) routes() http.Handler {
 	m.HandleFunc("POST /upload", s.upload)
 	m.HandleFunc("GET /i/{id}", s.read)
 	m.HandleFunc("DELETE /delete/{id}/{key}", s.remove)
+	m.HandleFunc("GET /delete/{id}/{key}", confirmDelete)
+	m.HandleFunc("POST /delete/{id}/{key}", func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Origin") != origin {
+			http.Error(w, "Use the local confirmation page", 403)
+			return
+		}
+		s.remove(w, r)
+	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -170,6 +178,10 @@ func (s *service) remove(w http.ResponseWriter, r *http.Request) {
 	got := sha256.Sum256([]byte(r.PathValue("key")))
 	if err != nil || subtle.ConstantTimeCompare(expected[:], got[:]) != 1 || os.Remove(f.Name()) != nil {
 		http.NotFound(w, r)
+		return
+	}
+	if r.Method == http.MethodPost {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

@@ -2,12 +2,15 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"image"
 	"image/png"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -44,6 +47,8 @@ func TestUpload(t *testing.T) {
 	}
 	u, d := v["url"], v["delete_url"]
 	do("DELETE", d+"x", "", nil, 404)
+	do("GET", d, "", nil, 200)
+	do("POST", d, "", nil, 403)
 	data := do(http.MethodGet, u, "", nil, 200)
 	if _, err := png.Decode(bytes.NewReader(data)); err != nil || bytes.Contains(data, []byte("metadata")) {
 		t.Fatal("pixel conversion")
@@ -51,4 +56,27 @@ func TestUpload(t *testing.T) {
 	do("DELETE", d, "", nil, 204)
 	do("GET", u, "", nil, 404)
 	do("DELETE", d, "", nil, 404)
+}
+func TestBrowserConfirmation(t *testing.T) {
+	s := &service{t.TempDir(), "new", make(chan struct{}, 1)}
+	h := s.routes()
+	id, key := secret(16), secret(32)
+	digest := sha256.Sum256([]byte(key))
+	file := filepath.Join(s.dir, id)
+	if err := os.WriteFile(file, digest[:], 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, method := range []string{"GET", "POST"} {
+		r := httptest.NewRequest(method, origin+"/delete/"+id+"/"+key, nil)
+		r.Header.Set("Origin", origin)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		_, err := os.Stat(file)
+		if method == "GET" && (err != nil || w.Code != 200 || bytes.Contains(w.Body.Bytes(), []byte(key))) {
+			t.Fatal("unsafe preview")
+		}
+		if method == "POST" && (!os.IsNotExist(err) || w.Code != 303) {
+			t.Fatal("confirmation failed")
+		}
+	}
 }

@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 6, Step 051 in the simulator. Live channel verification is pending.
+Phase 6, Step 052 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Neither Windows app posts to Twitch.
 
@@ -142,6 +142,7 @@ C. Project progress
 
 050      Run go run ./cmd/rageimages separately. Restart to revoke the token.
 051      Open http://127.0.0.1:37991 on the same computer and paste the token.
+052      See CHATTERINO.md. Keep the private deletion URL separate.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

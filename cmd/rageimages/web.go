@@ -20,3 +20,10 @@ func serveUI(m *http.ServeMux) {
 		})
 	}
 }
+
+// A link preview or GET must never trigger deletion. Do not interpolate the
+// secret into page content or copy it to another origin.
+func confirmDelete(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Write([]byte(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Delete local image</title><link rel="stylesheet" href="/style.css"><main><h1>Delete local image?</h1><p>This permanently removes the saved image from this computer.</p><form method="post"><button class="primary" type="submit">Delete permanently</button></form><p><a href="/">Cancel</a></p></main></html>`))
+}
