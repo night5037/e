@@ -150,3 +150,7 @@ See [Chatterino setup](docs/images/CHATTERINO.md) for local multipart uploads. O
 ### Local review API
 
 The session permits 20 authenticated upload attempts and 10 reports per rolling minute. Submit a report with `POST /report/{id}`, header `X-RageGPT-Report: 1` and a JSON string of `"privacy"`, `"abuse"` or `"other"`. Use the session bearer token for `GET /review` to list reported IDs and reasons, `POST /review/{id}` to dismiss a report or `DELETE /review/{id}` to remove the reported image. The queue stays in memory for this session. This local tool has no public moderation service.
+
+### Temporary text
+
+Open [Local paste](http://127.0.0.1:37991/paste) while Images is running. Use a session token to create or delete plain text. Each paste holds up to 32 KiB and expires after 10 minutes, one hour or one day. The server keeps at most 100 pastes in memory. Stopping it clears all pastes. A local reader with a link can see the text without a token.
