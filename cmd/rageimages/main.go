@@ -54,6 +54,7 @@ func main() {
 }
 func (s *service) routes() http.Handler {
 	m := http.NewServeMux()
+	serveUI(m)
 	m.HandleFunc("POST /upload", s.upload)
 	m.HandleFunc("GET /i/{id}", s.read)
 	m.HandleFunc("DELETE /delete/{id}/{key}", s.remove)

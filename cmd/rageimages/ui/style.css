@@ -1,0 +1,45 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+  color: #f5f5f6;
+  background: #0d0d11;
+  --accent: #ff5364;
+  --line: #34343f;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, figure, p { margin: 0 }
+header { border-bottom: 1px solid var(--line); background: #111115 }
+.bar, main { width: min(94%, 630px); margin: auto }
+.bar { display: flex; align-items: center; gap: 10px; height: 72px; font-size: 24px; font-weight: 800; letter-spacing: -1px }
+svg { color: var(--accent) }
+.bar span { margin-left: auto; font: 600 13px/1.6 "Segoe UI",sans-serif; letter-spacing: .03em; border: 1px solid #474754; border-radius: 24px; padding: 3px 12px }
+main { padding: clamp(22px, 6vh, 62px) 0 }
+h1 { letter-spacing: -.04em; font-size: clamp(28px, 5vw, 40px) }
+p, small, figcaption { color: #bdbdc9; overflow-wrap: anywhere; font-weight: 400 }
+section { margin-top: 24px; background: #17171d; padding: clamp(15px, 4vw, 28px); border: 1px solid var(--line); border-radius: 18px }
+label, button { font-weight: 600 }
+input, button { border: 1px solid #444450; border-radius: 9px; color: inherit; font: inherit; padding: 11px 15px; min-width: 0 }
+input { display: block; width: 100%; background: #101015; margin-top: 8px }
+button { background: #23232b; cursor: pointer; font-weight: 600 }
+button:hover:enabled { background: #32323c }
+button:disabled { cursor: default; opacity: .53 }
+:focus-visible { outline: 3px solid #ff9ca5; outline-offset: 3px }
+section p, figcaption, small { margin-top: 6px; font-size: 14px }
+#drop { margin-top: 22px; width: 100%; padding: 30px 12px; border: 2px dashed #535363; display: grid; justify-items: center; background: #131318 }
+#drop svg { margin-bottom: 12px }
+#drop:hover:enabled, #drop.active { background: #2a1c24; border-color: var(--accent) }
+#limits { text-align: center }
+figure { margin: 18px auto }
+img { display: block; width: 100%; max-height: 34vh; object-fit: contain; background: #101015; border-radius: 8px }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px }
+.primary { background: var(--accent); color: #120c0d }
+.primary:hover:enabled { background: #ff8491 }
+#remove, #status.error { color: #ff92a0 }
+#status { color: #c6efdc; margin-top: 12px }
+#status:empty { margin: 0 }
+@media (max-width: 480px) {
+  .actions button { flex: 1 0 auto }
+  .primary { flex-basis: 100% !important }
+  .bar { height: 60px }
+}

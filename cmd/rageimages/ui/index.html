@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RageGPT · Image uploader</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <svg width="36" height="30" viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M10 2H46L41 20 31 24 39 38H26L15 18H30L32 12H7ZM5 18H15L10 38H0Z"/></svg>
+  RageGPT <span>Local only</span>
+</div></header>
+<main>
+  <h1>Upload an image</h1>
+  <p>Links work only on this computer while the image server is running.</p>
+  <section aria-label="Image uploader">
+    <div id="editor">
+      <label for="token">Upload token</label>
+      <input id="token" type="password" placeholder="Paste your token" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="privacy">
+      <p id="privacy">Kept in this tab until you clear it or reload.</p>
+      <input hidden type="file" id="file" accept="image/png,image/jpeg">
+      <button id="drop" aria-describedby="limits" type="button">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 16V3m-5 5 5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5"/>
+        </svg>
+        Choose an image
+        <small>or drop a file or paste a screenshot</small>
+      </button>
+      <p id="limits">PNG or JPEG · 5 MiB · 12 MP · 8192 px per side max · Saved as PNG</p>
+    </div>
+    <figure hidden id="preview">
+      <img id="image" alt="Selected image preview">
+      <figcaption id="info"></figcaption>
+    </figure>
+    <div id="result" hidden>
+      <label for="link">Local image link</label>
+      <input id="link" readonly>
+      <p>Clearing this tab removes the delete button. It leaves the saved image on disk.</p>
+    </div>
+    <div class="actions">
+      <button id="clear">Clear</button>
+      <button hidden id="remove">Delete image</button>
+      <button class="primary" id="upload" disabled>Upload</button>
+      <button class="primary" hidden id="copy">Copy local link</button>
+    </div>
+    <p role="status" id="status"></p>
+  </section>
+</main>
+</body>
+</html>
