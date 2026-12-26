@@ -19,6 +19,10 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		events.EventSearch{},
+		events.EventDay{},
+		events.Coverage{},
+		events.Raids{},
 		emotes.Emote{},
 		emotes.EmoteID{},
 		emotes.EmoteLink{},

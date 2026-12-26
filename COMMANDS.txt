@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 80 commands run locally as @you or @guest.
-Planned   142 entries have syntax checks only. Chat is offline.
+Preview   These 84 commands run locally as @you or @guest.
+Planned   138 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -601,15 +601,15 @@ EVENTS
      List the three latest indexed public event types and times.
      Example  ~recentevents yourragegaming
 
-108  ~eventsearch <type> [year]    [Planned]
+108  ~eventsearch <type> [year]    [Preview]
      Count indexed events of a public type for the channel.
      Example  ~eventsearch raid 2026
 
-109  ~eventday <date>    [Planned]
+109  ~eventday <date>    [Preview]
      Summarize public events recorded on a calendar date.
      Example  ~eventday 2026-12-10
 
-110  ~coverage [channel]    [Planned]
+110  ~coverage [channel]    [Preview]
      Show the indexed date range and source availability.
      Example  ~coverage yourragegaming
 
@@ -625,7 +625,7 @@ EVENTS
      Separate new sub events and resub events in the index.
      Example  ~subevents 2026
 
-114  ~raids [channel] [year]    [Planned]
+114  ~raids [channel] [year]    [Preview]
      Show recent incoming raid dates and sizes where available.
      Example  ~raids yourragegaming 2026
 
