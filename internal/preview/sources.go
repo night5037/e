@@ -41,6 +41,15 @@ func (s *Session) HistoryView(view, key, period, user, zone string, now time.Tim
 	}
 	switch view {
 	case "comparison", "titles":
+	case "calendar":
+		if len(zone) > 80 || zone == "Local" {
+			return "Invalid time zone."
+		}
+		loc, err := time.LoadLocation(zone)
+		if err != nil {
+			return "Invalid time zone."
+		}
+		now = s.data.People[user].local(now.In(loc))
 	default:
 		return "Unknown history view."
 	}

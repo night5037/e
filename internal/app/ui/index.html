@@ -76,8 +76,9 @@
 <p>Refresh both channels under Lurkology · stream history before comparing. Use the same completed UTC days for both.</p>
 <div class="actions">
 <input aria-label="History channel" id="historyChannel" maxlength="25" value="yourragegaming" required>
-<select aria-label="History view" id="historyKind"><option value="titles">Title changes</option><option value="comparison">Compare with YRG</option></select>
+<select aria-label="History view" id="historyKind"><option value="titles">Title changes</option><option value="comparison">Compare with YRG</option><option value="calendar">Stream calendar</option></select>
 <select aria-label="History period" id="historyPeriod"><option>7d</option><option>30d</option></select>
+<input type="month" aria-label="Calendar month" id="historyMonth" hidden>
 <button>Show history</button></div><p id="historyResult" role="status"></p>
 </form></details></section>
 <section id="operator" hidden>

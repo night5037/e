@@ -400,10 +400,17 @@ for(const form of document.querySelectorAll('.sourceForm')) {
 el('historyView').onsubmit=async event=>{
   event.preventDefault();
   const result=el('historyResult'),view=el('historyKind').value;
-  const period=el('historyPeriod').value;
+  const period=el(view==='calendar'?'historyMonth':'historyPeriod').value;
   const body=new URLSearchParams({view,period,channel:el('historyChannel').value.trim(),user:el('actor').value,zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'});
   try{
     const r=await fetch('/history',{method:'POST',headers:{'X-RageGPT':'preview'},body,redirect:'error',signal:AbortSignal.timeout(5000)});
     result.textContent=await r.text();
   }catch{result.textContent='History unavailable.';}
 };
+function historyFields(){
+  const view=el('historyKind').value;
+  el('historyMonth').hidden=view!=='calendar';
+  el('historyPeriod').hidden=view!=='comparison' && view!=='records';
+}
+el('historyKind').onchange=historyFields;
+historyFields();
