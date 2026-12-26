@@ -23,6 +23,7 @@ import (
 	"github.com/night5037/e/internal/jaylen"
 	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/lurkology"
+	"github.com/night5037/e/internal/nba"
 	"github.com/night5037/e/internal/potat"
 	"github.com/night5037/e/internal/seventv"
 )
@@ -32,18 +33,19 @@ const ChannelVersion = 4
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
-	music     *lastfm.Client
-	franker   *ffz.Client
-	better    *bttv.Client
-	seven     *seventv.Client
-	history   *history.Client
-	potat     *potat.Client
-	events    *jaylen.Client
-	analytics *lurkology.Client
-	path      string
-	away      awayState
-	data      channelData
-	recent    map[string][]localReminder
+	basketball *nba.Client
+	music      *lastfm.Client
+	franker    *ffz.Client
+	better     *bttv.Client
+	seven      *seventv.Client
+	history    *history.Client
+	potat      *potat.Client
+	events     *jaylen.Client
+	analytics  *lurkology.Client
+	path       string
+	away       awayState
+	data       channelData
+	recent     map[string][]localReminder
 }
 
 type channelData struct {
@@ -65,7 +67,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{basketball: nba.New(), music: lastfm.New(), franker: ffz.New(), better: bttv.New(), seven: seventv.New(), history: history.New(), potat: potat.New(), events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -172,6 +174,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		NBA: func() string { return s.basketball.Lookup(name, r.Args, now) },
 		Music: func() string {
 			mask := prefAFK | prefReminders
 			d := s.data.Prefs.Denied

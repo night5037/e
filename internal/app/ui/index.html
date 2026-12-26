@@ -55,6 +55,11 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="nba">
+<h3>NBA · ESPN scoreboard</h3>
+<label>Date in US Eastern time<input type="date" name="key"></label>
+<button>Refresh</button><p role="status">Leave blank for today. Try ~nba or ~nba Heat with the same date.</p>
+</form>
 <form class="sourceForm" data-provider="ffz">
 <h3>FrankerFaceZ · room and global</h3>
 <label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>

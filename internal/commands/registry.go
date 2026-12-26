@@ -14,6 +14,7 @@ import (
 	"github.com/night5037/e/internal/commands/privacy"
 	"github.com/night5037/e/internal/commands/profiles"
 	"github.com/night5037/e/internal/commands/reminders"
+	"github.com/night5037/e/internal/commands/sports"
 	"github.com/night5037/e/internal/commands/stats"
 	"github.com/night5037/e/internal/commands/status"
 	"github.com/night5037/e/internal/commands/twitch"
@@ -21,6 +22,7 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		sports.NBA{},
 		music.Song{},
 		music.Scrobbles{},
 		music.Plays{},

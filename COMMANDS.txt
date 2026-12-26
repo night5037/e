@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 130 commands run locally as @you or @guest.
-Planned   104 entries have syntax checks only. Chat is offline.
+Preview   These 131 commands run locally as @you or @guest.
+Planned   103 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -811,7 +811,7 @@ MUSIC
 SPORTS
 ======
 
-152  ~nba [team] [date]    [Planned]
+152  ~nba [team] [date]    [Preview]
      Get NBA scores or scheduled tipoffs for the selected day.
      Example  ~nba MIA 2026-03-10
 
