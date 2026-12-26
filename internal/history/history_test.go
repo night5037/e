@@ -53,7 +53,7 @@ func TestHistoryRefreshAndCommands(t *testing.T) {
 	if hit, err := c.Refresh(t.Context(), ""); err != nil || !hit.Equal(fetched) {
 		t.Fatal("cache missed")
 	}
-	for name, want := range map[string]string{"vod": "https://www.twitch.tv/videos/123", "laststream": "Final crowd", "streamhistory": "1h0m0s", "downtime": "in progress", "gamesplayed": "A → B → A", "titles": "Current", "lastplayed": "matching main category"} {
+	for name, want := range map[string]string{"coverage": "Gaps do not establish downtime.", "vod": "https://www.twitch.tv/videos/123", "laststream": "Final crowd", "streamhistory": "1h0m0s", "downtime": "in progress", "gamesplayed": "A → B → A", "titles": "Current", "lastplayed": "matching main category"} {
 		args := []string{home}
 		if name == "lastplayed" {
 			args[0] = "minecraft"

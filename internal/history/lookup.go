@@ -1,6 +1,7 @@
 package history
 
 import (
+	"fmt"
 	"strings"
 	"time"
 	"unicode"
@@ -123,6 +124,15 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 		return prefix + s.calendar(month, now.Location())
 	case "titles":
 		return prefix + s.titles()
+	case "coverage":
+		if len(s.Streams) == 0 {
+			return prefix + "No indexed streams. Coverage unknown."
+		}
+		gap := "No further page reported"
+		if s.NextOffset != nil || len(s.Streams) >= 100 {
+			gap = "Partial index, older streams may be missing"
+		}
+		return prefix + fmt.Sprintf("%d indexed starts • %s to %s UTC • %s • Gaps do not establish downtime.", len(s.Streams), s.Streams[len(s.Streams)-1].StartedAt.UTC().Format(time.DateOnly), s.Streams[0].StartedAt.UTC().Format(time.DateOnly), gap)
 	case "records":
 		return prefix + s.records(args, now)
 	case "comparison":

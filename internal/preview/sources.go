@@ -40,7 +40,7 @@ func (s *Session) HistoryView(view, key, period, user, zone string, now time.Tim
 		return "History unavailable."
 	}
 	switch view {
-	case "comparison", "titles":
+	case "comparison", "titles", "records", "coverage":
 	case "calendar":
 		if len(zone) > 80 || zone == "Local" {
 			return "Invalid time zone."
