@@ -14,7 +14,7 @@ A. Try commands on Windows
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
 4. Choose Show all to browse 256 commands. Search for lastfm to see the
-   ~song entry and its aliases. The default list shows the 72 implemented commands.
+   ~song entry and its aliases. The default list shows the 77 implemented commands.
 5. As @you, try ~remindme 10s stretch. Wait up to 15 seconds with the
    dashboard visible. Use sample text. Notes and preferences save locally
    in channel.local.json. Both simulated users share the screen.
@@ -38,7 +38,7 @@ A. Try commands on Windows
    notice gets a new ID. Finish with ~optout incoming as @guest.
 6. Switch off Command help and try both ~commands and ~help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
-7. Select Implemented to see the 72 local handlers. Tests and replies
+7. Select Implemented to see the 77 local handlers. Tests and replies
    count local activity across tabs until the app exits. Twitch stays offline.
 8. For troubleshooting, choose Download diagnostics before quitting.
    Emergency stop exits immediately and attempts to save a paused restart.
@@ -118,6 +118,8 @@ C. Project progress
          Try ~peak 7d, ~chatvolume 7d and ~uniquechatters 7d. Default 7d.
          ~chatactivity reports the latest indexed minute. Snapshots expire
          after 15 minutes. A partial page gives a minimum stream count.
+036      Open Public data sources and refresh Jaylen for a UTC year.
+         Try ~events, ~recentevents, ~giftvolume, ~subevents and ~announcements.
 
 Try the new features
 --------------------

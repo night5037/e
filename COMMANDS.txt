@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 72 commands run locally as @you or @guest.
-Planned   150 entries have syntax checks only. Chat is offline.
+Preview   These 77 commands run locally as @you or @guest.
+Planned   145 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -593,11 +593,11 @@ STREAM HISTORY
 EVENTS
 ======
 
-106  ~events [channel] [year]    [Planned]
+106  ~events [channel] [year]    [Preview]
      Summarize indexed event counts by category.
      Example  ~events yourragegaming 2026
 
-107  ~recentevents [channel]    [Planned]
+107  ~recentevents [channel]    [Preview]
      List the three latest indexed public event types and times.
      Example  ~recentevents yourragegaming
 
@@ -621,7 +621,7 @@ EVENTS
      Show the largest recorded single gift drop.
      Example  ~giftbomb 2026
 
-113  ~subevents [year]    [Planned]
+113  ~subevents [year]    [Preview]
      Separate new sub events and resub events in the index.
      Example  ~subevents 2026
 
@@ -629,7 +629,7 @@ EVENTS
      Show recent incoming raid dates and sizes where available.
      Example  ~raids yourragegaming 2026
 
-115  ~announcements [year]    [Planned]
+115  ~announcements [year]    [Preview]
      Show recent announcement dates and link to the event index.
      Example  ~announcements 2026
 
@@ -637,7 +637,7 @@ EVENTS
      Compare aggregated gifter overlap against YourRAGE.
      Example  ~comparechannels kaicenat 2026
 
-117  ~giftvolume [year]    [Planned]
+117  ~giftvolume [year]    [Preview]
      Show total gifted subscriptions recorded for the channel.
      Example  ~giftvolume 2026
 

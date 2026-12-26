@@ -379,3 +379,21 @@ el('loadStats').onclick=async()=>{
   } catch {result.textContent='No response received. Refresh again later.';}
   finally {loadingStats=false;}
 };
+for(const form of document.querySelectorAll('.sourceForm')) {
+  const status=form.querySelector('p'), hint=status.textContent;
+  let pending=false;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(pending||ended||stopping||!current) return;
+    pending=true;
+    status.textContent='Checking source…';
+    try{
+      const response=await fetch('/sources/'+form.dataset.provider,{
+        method:'POST',headers:{'X-RageGPT':'preview'},body:form.elements.key.value.trim(),
+        redirect:'error',signal:AbortSignal.timeout(5500)
+      });
+      status.textContent=(await response.text()).trim()+' '+hint;
+    }catch{status.textContent='Refresh failed. '+hint;}
+    finally{pending=false;}
+  };
+}

@@ -17,6 +17,7 @@ import (
 	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/config"
+	"github.com/night5037/e/internal/jaylen"
 	"github.com/night5037/e/internal/lurkology"
 )
 
@@ -25,6 +26,7 @@ const ChannelVersion = 3
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	events    *jaylen.Client
 	analytics *lurkology.Client
 	path      string
 	away      awayState
@@ -50,7 +52,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
+	s := &Session{events: jaylen.New(), analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -153,6 +155,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	return impl.Execute(api.Context{
+		Events:    func() string { return s.events.Lookup(name, r.Args, now) },
 		Aggregate: func() string { return s.analytics.Lookup(name, r.Args, now) },
 		Settings: func() (string, string) {
 			return s.commitAction(func(d *channelData) string { return d.settings(user, name, r.Args[0]) })

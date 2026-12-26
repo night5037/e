@@ -114,3 +114,11 @@ footer a:hover{color:#fff}
 .analytics,.analytics .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .analytics{margin-top:18px;justify-content:space-between}
 .analytics p{margin:6px 0 0}
+.sources{margin-top:18px}
+.sources summary{cursor:pointer;font-weight:600}
+.sourceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:16px}
+.sourceForm{background:#16161b;padding:14px;border-radius:12px;min-width:0}
+.sourceForm h3{margin:0 0 14px;font-size:16px}
+.sourceForm label{display:block;font-size:14px;color:var(--muted)}
+.sourceForm input{display:block;width:100%;margin:6px 0 10px}
+.sourceForm p{overflow-wrap:anywhere}

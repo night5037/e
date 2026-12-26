@@ -54,6 +54,13 @@
 <div class="actions"><select id="window" aria-label="Lurkology period"><option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="1y">1 year</option><option value="all">All available</option></select>
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
+<section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="jaylen">
+<h3>Jaylen · Twitch Events</h3>
+<label>Year, year:page or date<input maxlength="25" name="key" required value="2026"></label>
+<button>Refresh</button><p role="status">Try ~events or ~recentevents for yourragegaming.</p>
+</form>
+</div></details></section>
 <section id="operator" hidden>
 <details><summary>Desktop controls · <span id="simulation"></span></summary>
 <p>These settings affect the simulator only. Anyone using this desktop dashboard can change them.</p>

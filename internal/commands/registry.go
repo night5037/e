@@ -5,6 +5,7 @@ import (
 	"github.com/night5037/e/internal/commands/aliases"
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/commands/cookies"
+	"github.com/night5037/e/internal/commands/events"
 	"github.com/night5037/e/internal/commands/general"
 	"github.com/night5037/e/internal/commands/history"
 	"github.com/night5037/e/internal/commands/preferences"
@@ -17,6 +18,11 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		events.Events{},
+		events.RecentEvents{},
+		events.SubEvents{},
+		events.Announcements{},
+		events.GiftVolume{},
 		general.Commands{},
 		general.Ping{},
 		status.AFK{},
