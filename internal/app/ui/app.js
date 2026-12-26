@@ -367,3 +367,15 @@ el('customForm').onsubmit=e=>{
   e.preventDefault();
   operator('configure',{Action:'save',Key:el('customName').value,Value:el('customText').value,Mode:el('customMode').value});
 };
+let loadingStats=false;
+el('loadStats').onclick=async()=>{
+  if (loadingStats || !current || ended || stopping) return;
+  loadingStats=true;
+  const period=el('window').value, result=el('analyticsResult');
+  result.textContent='Checking public channel totals…';
+  try {
+    const r=await fetch('/analytics/'+period,{method:'POST',headers:{'X-RageGPT':'preview'},redirect:'error',signal:AbortSignal.timeout(5000)});
+    result.textContent=await r.text();
+  } catch {result.textContent='No response received. Refresh again later.';}
+  finally {loadingStats=false;}
+};

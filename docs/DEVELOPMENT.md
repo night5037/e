@@ -23,7 +23,7 @@ Switches save to `RageGPT/config.local.json` under the OS user configuration dir
 Run `go vet ./...` and `go test ./...` from the repository root. For a Windows x64 GUI build, run the following on Windows.
 
 ```powershell
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.11.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o bin/RageGPT-v0.0.12.exe ./cmd/ragebot
 ```
 
 CI also runs `go test -race ./...` on Linux with a C compiler and compiles a Linux Arm64 and Windows x64 binary. These checks do not publish releases.
@@ -140,7 +140,7 @@ The lifecycle test receives a command on the old connection during a transfer, t
 
 ## Command routing
 
-The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 65 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
+The [generated catalog](../internal/command/catalog.json) lists 256 commands and 52 aliases. The dashboard loads structured metadata from `/catalog` and runs 72 commands. The isolated console runs ping and help only. Category and status filters use the same registry as dispatch. Cooldowns in dashboard help describe policy values. The simulation allows repeated tests without waiting.
 
 ### Implementing a command
 
@@ -188,7 +188,7 @@ Run `go test -race ./internal/policy ./internal/eventsub` for simulated events a
 
 ## Diagnostics and recovery
 
-The v0.0.11 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
+The v0.0.12 dashboard has a **Download diagnostics** link in the footer. It downloads a local text file with the version, UTC timestamps and the latest 128 operational events from this preview process. Download it before quitting. The history is held in memory and resets on exit. Separate sign-in and database utilities do not feed the dashboard. No automatic upload or background log file is created.
 
 The recorder accepts only predefined codes. It has no field for tokens, chat messages, arguments, notes, user IDs, URLs, file paths, request headers, raw exceptions or stack traces. The transcript visible in the browser is separate. Review downloaded reports before sharing them.
 
@@ -253,19 +253,25 @@ Built-in names and aliases take precedence over personal shortcuts, then custom 
 
 The Windows helper validates the existing grant and writes selected public fields from Helix users, channels, streams and chat settings to twitch-public.local.json in the application directory. Only the operator can initiate this refresh. No token or raw provider payload is included. The preview rejects snapshots older than 15 minutes or for another broadcaster. Missing stream results are inconclusive. The simulator mode is independent of snapshot data. Channel links require no credentials. No live Twitch grant is required by CI.
 
+## Phase 5 — Channel aggregates
+
+[Public API reference](https://lurkology.com/developers/docs/reference). The dashboard requests /stats, /streams and /chat for yourragegaming only after an explicit refresh. Submitted chat text and tokens are never included. The decoder ignores individual chatters. No raw chat history is requested. Snapshots stay in memory and expire after 15 minutes. A 2-minute per-window cache and 5-second global refresh interval limit traffic. Respect Retry-After. Three parallel requests each have a 3.5-second timeout and a 2 MiB response limit. Tests use synthetic payloads. An explicit [check-lurkology] main commit requests a public contract check and reports only which metrics decoded.
+
+Day windows use UTC and include today. Missing daily observations are shown as partial coverage. Never add daily unique counts together. Completed broadcasts must start and finish inside the window. At most 100 recent streams are inspected. If earlier dates are missing, counts are lower bounds. The latest indexed minute can predate the selected period.
+
 ## Release checks
 
 Use a successful build and record its commit, version and last known working commit. Windows archives include RELEASE.txt in SHA256SUMS. Install side by side and quit the old app first. See section E in STEP_BY_STEP.txt.
 
 ### Container updates
 
-For v0.0.11 the rollback target is v0.0.9 at `2dd1fda499678286b4b5309f141c27a40827e6da`. Both read channel format 1. Multi-occurrence schedules, incoming consent and alert holds upgrade the file to format 2. Profile settings, social records, shortcuts and studio controls upgrade to format 3. The old build refuses formats 2 and 3. Roll back only with a separate format 1 backup in that case. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
+For v0.0.12 the rollback target is v0.0.9 at `2dd1fda499678286b4b5309f141c27a40827e6da`. Both read channel format 1. Multi-occurrence schedules, incoming consent and alert holds upgrade the file to format 2. Profile settings, social records, shortcuts and studio controls upgrade to format 3. The old build refuses formats 2 and 3. Roll back only with a separate format 1 backup in that case. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
 
 On Compose, save the previous image and stop the old writer. Build the candidate with `docker compose build`. Run `docker compose run --rm --no-deps ragegpt check` for an initialized volume. The check reads the mount marker, settings and channel without starting a server. On failure keep the old build. For a new installation use normal startup. On success run `docker compose up -d --no-build` and verify /ready and the dashboard version.
 
 On Railway pin the tested commit. Check deployment status, the release checkpoint log and /ready. If needed, pin the previous tested commit and verify readiness again. Rollback is operator initiated. Do not downgrade an incompatible schema or launch two writers. No automatic database reversal runs.
 
-Before serving, v0.0.11 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.11`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
+Before serving, v0.0.12 saves and validates the first loaded settings and channel state for that version in `/data/backups/before-v0.0.12`. Repeated starts validate and reuse that checkpoint. Failure blocks startup. This is a same-volume copy with the same privacy considerations as daily backups. Retain it for the rollback window and remove it manually once retired. It persists outside daily rotation. Reverting code normally keeps current data. Restore files only after preserving newer state and testing a separate copy as described in DOCKER.md.
 
 ### PostgreSQL
 

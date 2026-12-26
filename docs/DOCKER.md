@@ -1,6 +1,6 @@
 # RageGPT in Docker
 
-This runs the two-profile test channel on a trusted computer with Docker Compose. The directory includes 65 preview commands. The Windows snapshot refresh and desktop operator controls are unavailable in containers. No Twitch grants, PostgreSQL server or hosting subscription are required. The container has no Twitch sender. Keep the dashboard private because there is no account login.
+This runs the two-profile test channel on a trusted computer with Docker Compose. The directory includes 72 preview commands. Refresh Lurkology uses outbound HTTPS on demand. The Windows snapshot refresh and desktop operator controls are unavailable in containers. No Twitch grants, PostgreSQL server or hosting subscription are required. The container has no Twitch sender. Keep the dashboard private because there is no account login.
 
 ## Start
 

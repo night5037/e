@@ -103,7 +103,7 @@ footer a:hover{color:#fff}
 
 #operator{margin-top:18px}
 #operator summary{cursor:pointer;font-weight:600}
-#operator select{font:inherit;background:#18181d;border:1px solid #43434d;border-radius:8px;color:inherit;padding:8px;max-width:100%}
+#window,#operator select{font:inherit;background:#18181d;border:1px solid #43434d;border-radius:8px;color:inherit;padding:8px;max-width:100%}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:24px}
 .tools label,.tools input{display:block;margin:10px 0;max-width:100%}
 .tools input{width:100%}
@@ -111,3 +111,6 @@ footer a:hover{color:#fff}
 .tools button{padding:8px 12px}
 #customList{overflow-wrap:anywhere}
 #operatorResult{color:inherit}
+.analytics,.analytics .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.analytics{margin-top:18px;justify-content:space-between}
+.analytics p{margin:6px 0 0}

@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Aggregate                                   func() string
 	Settings, Shortcut, Privacy, Social, Twitch func() (string, string)
 	User                                        string
 	Args                                        []string

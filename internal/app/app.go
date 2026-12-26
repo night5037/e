@@ -21,13 +21,14 @@ import (
 	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/config"
 	"github.com/night5037/e/internal/diagnostics"
+	"github.com/night5037/e/internal/lurkology"
 	"github.com/night5037/e/internal/preview"
 )
 
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.11"
+const Version = "0.0.12"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
@@ -202,6 +203,32 @@ func (a *application) handler(host string) http.Handler {
 			return
 		}
 		w.WriteHeader(204)
+	})
+	mux.HandleFunc("POST /analytics/{period}", func(w http.ResponseWriter, r *http.Request) {
+		period := r.PathValue("period")
+		if !lurkology.Supported(period) {
+			http.Error(w, "Unsupported period.", 400)
+			return
+		}
+		a.mu.Lock()
+		session := a.channel
+		disabled := a.stopping || a.settings.Paused || session == nil || !session.AnalyticsEnabled()
+		a.mu.Unlock()
+		if disabled {
+			http.Error(w, "Resume the preview and enable Stream history.", 409)
+			return
+		}
+		fetched, err := session.RefreshAnalytics(r.Context(), period)
+		if err != nil {
+			if errors.Is(err, lurkology.ErrBusy) {
+				http.Error(w, lurkology.ErrBusy.Error(), 429)
+			} else {
+				http.Error(w, lurkology.ErrUnavailable.Error(), 502)
+			}
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprintf(w, "Loaded %s at %s UTC. Try ~peak %s or ~chatvolume %s.", period, fetched.UTC().Format("15:04"), period, period)
 	})
 	mux.HandleFunc("POST /try", func(w http.ResponseWriter, r *http.Request) {
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2048))

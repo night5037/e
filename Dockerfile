@@ -7,6 +7,7 @@ RUN mkdir -m 0700 /data && touch /data/.writer && \
     CGO_ENABLED=0 GOPROXY=off go build -trimpath -buildvcs=false -o /rageserver ./cmd/rageserver
 
 FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /rageserver /rageserver
 COPY --from=build --chown=10001:10001 /data /data
 USER 10001:10001

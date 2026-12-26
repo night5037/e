@@ -101,7 +101,7 @@
 ~streamcount 7d
 ~chatactivity yourragegaming
 ~uniquechatters 7d
-~chatvolume 24h
+~chatvolume 7d
 ~logs
 ~events yourragegaming 2026
 ~recentevents yourragegaming

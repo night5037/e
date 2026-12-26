@@ -17,6 +17,7 @@ import (
 	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/config"
+	"github.com/night5037/e/internal/lurkology"
 )
 
 const ChannelVersion = 3
@@ -24,10 +25,11 @@ const ChannelVersion = 3
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
-	path   string
-	away   awayState
-	data   channelData
-	recent map[string][]localReminder
+	analytics *lurkology.Client
+	path      string
+	away      awayState
+	data      channelData
+	recent    map[string][]localReminder
 }
 
 type channelData struct {
@@ -48,7 +50,7 @@ type Batch struct {
 }
 
 func OpenSession(path string) (*Session, error) {
-	s := &Session{path: path, data: channelData{Version: 1}}
+	s := &Session{analytics: lurkology.New(), path: path, data: channelData{Version: 1}}
 	if path == "" {
 		return s, nil
 	}
@@ -151,6 +153,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	return impl.Execute(api.Context{
+		Aggregate: func() string { return s.analytics.Lookup(name, r.Args, now) },
 		Settings: func() (string, string) {
 			return s.commitAction(func(d *channelData) string { return d.settings(user, name, r.Args[0]) })
 		},
@@ -384,4 +387,15 @@ func (s *Session) snooze(user string, args []string, now time.Time) (string, str
 		return reply, diag
 	}
 	return "No matching recent reminder.", ""
+}
+
+func (s *Session) AnalyticsEnabled() bool {
+	spec, ok := command.Lookup("peak")
+	return ok && s.data.Controls.available(spec)
+}
+
+// The client has its own synchronization. A slow provider never blocks chat.
+func (s *Session) RefreshAnalytics(ctx context.Context, period string) (time.Time, error) {
+	data, err := s.analytics.Refresh(ctx, period)
+	return data.Fetched, err
 }

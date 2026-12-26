@@ -43,7 +43,7 @@ func readOnlyCommand(line string) (command.Request, bool) {
 	switch r.Command.Name {
 	case "ping", "commands", "status", "reminders", "nextreminder", "privacy",
 		"profile", "joindate", "cookies", "cookiestats", "gifters", "cookiejar",
-		"channel", "schedule", "channelid", "vods", "streaminfo", "uptime", "title", "game", "viewers", "tags", "streamlanguage", "chatmode", "slowmode", "followmode", "channelage":
+		"channel", "schedule", "channelid", "vods", "streaminfo", "uptime", "title", "game", "viewers", "tags", "streamlanguage", "chatmode", "slowmode", "followmode", "channelage", "peak", "hourslive", "avgviewers", "streamcount", "chatactivity", "uniquechatters", "chatvolume":
 		return r, true
 	}
 	return command.Request{}, false

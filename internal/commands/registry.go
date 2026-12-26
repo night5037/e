@@ -6,6 +6,7 @@ import (
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/commands/cookies"
 	"github.com/night5037/e/internal/commands/general"
+	"github.com/night5037/e/internal/commands/history"
 	"github.com/night5037/e/internal/commands/preferences"
 	"github.com/night5037/e/internal/commands/privacy"
 	"github.com/night5037/e/internal/commands/profiles"
@@ -81,5 +82,12 @@ func Active() []api.Command {
 		twitch.Schedule{},
 		twitch.ChannelID{},
 		twitch.VODs{},
+		history.Peak{},
+		history.HoursLive{},
+		history.AvgViewers{},
+		history.StreamCount{},
+		history.ChatActivity{},
+		history.UniqueChatters{},
+		history.ChatVolume{},
 	}
 }

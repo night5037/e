@@ -14,4 +14,5 @@
 !internal/config/*.go
 !internal/diagnostics/*.go
 !internal/preview/*.go
+!internal/lurkology/*.go
 **/*_test.go

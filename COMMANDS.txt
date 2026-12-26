@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 65 commands run locally as @you or @guest.
-Planned   157 entries have syntax checks only. Chat is offline.
+Preview   These 72 commands run locally as @you or @guest.
+Planned   150 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -14,6 +14,7 @@ Examples use placeholder names. Access requirements describe the design.
 
 For profile and cookie tests, enable ~optin profile and ~optin cookies
 separately on both profiles. Replace example names with @you or @guest.
+Use Refresh Lurkology before commands 098–104. The default window is 7d.
 Eleven Twitch lookups need a recent Windows snapshot. See STEP_BY_STEP.txt.
 Owner tools and profile deletion are in Desktop controls.
 
@@ -557,33 +558,33 @@ STREAM HISTORY
      Find the latest appearance of a category in 30 days of records.
      Example  ~lastplayed Minecraft
 
-098  ~peak [period]    [Planned]
+098  ~peak [period]    [Preview]
      Return the highest recorded concurrent viewer count.
      Example  ~peak 7d
 
-099  ~hourslive [period]    [Planned]
+099  ~hourslive [period]    [Preview]
      Total broadcast hours over a supported period.
      Example  ~hourslive 30d
 
-100  ~avgviewers [period]    [Planned]
+100  ~avgviewers [period]    [Preview]
      Show mean concurrent viewers over a streaming window.
      Example  ~avgviewers 7d
 
-101  ~streamcount [period]    [Planned]
+101  ~streamcount [period]    [Preview]
      Count completed broadcasts in the requested window.
      Example  ~streamcount 7d
 
-102  ~chatactivity [channel]    [Planned]
+102  ~chatactivity [channel]    [Preview]
      Show the latest available stream chat rate.
      Example  ~chatactivity yourragegaming
 
-103  ~uniquechatters [period]    [Planned]
+103  ~uniquechatters [period]    [Preview]
      Report distinct chatters from an aggregated channel window.
      Example  ~uniquechatters 7d
 
-104  ~chatvolume [period]    [Planned]
+104  ~chatvolume [period]    [Preview]
      Show the channel's aggregate message volume.
-     Example  ~chatvolume 24h
+     Example  ~chatvolume 7d
 
 105  ~logs    [Access review]
      Link to Lurkology's public channel log search.

@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.11 dashboard runs offline and supports 65 commands in a simulated two-person channel. The dashboard cannot post to Twitch. Eleven commands use an optional snapshot from the Windows sign-in app.
+RageGPT is an independent fan project in early development. The v0.0.12 dashboard runs offline and supports 72 commands in a simulated two-person channel. The dashboard cannot post to Twitch. Eleven commands use an optional snapshot from the Windows sign-in app.
 
 ## Download for Windows
 
@@ -18,7 +18,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 65 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
+Try `~ping` or `~help remind`. The directory opens with 72 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
@@ -68,6 +68,10 @@ RageGPT  Restored your dinner status and the original start time.
 Try `~brb lunch`, then switch to @guest and type `~status @you`. As @you, use `~quiet 10m` to hide the status or `~back` to clear it. Away and quiet state expire on restart. Personal reminders continue in quiet mode.
 
 Chat messages are public. A reminder such as `~remind 20m stretch` should return an ID. Use `~unset 42` to cancel reminder 42. Returning a list of reminders should reveal only your IDs and due times.
+
+### Lurkology channel totals
+
+Select **Refresh Lurkology** in the dashboard for a public yourragegaming snapshot. Try `~peak 7d`, `~avgviewers 7d`, `~hourslive 7d`, `~streamcount 7d`, `~chatvolume 7d`, `~uniquechatters 7d` or `~chatactivity`. Choose a different period before refreshing to load it. The preview uses no Lurkology login or raw chat logs.
 
 ### Phase 4 tests
 
