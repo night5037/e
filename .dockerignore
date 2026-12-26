@@ -15,5 +15,6 @@
 !internal/diagnostics/*.go
 !internal/preview/*.go
 !internal/lurkology/*.go
+!internal/potat/*.go
 !internal/jaylen/*.go
 **/*_test.go

@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Emote                                       func() string
 	Events                                      func() string
 	Aggregate                                   func() string
 	Settings, Shortcut, Privacy, Social, Twitch func() (string, string)

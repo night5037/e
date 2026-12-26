@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 77 commands run locally as @you or @guest.
-Planned   145 entries have syntax checks only. Chat is offline.
+Preview   These 80 commands run locally as @you or @guest.
+Planned   142 entries have syntax checks only. Chat is offline.
 Access review   34 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -645,7 +645,7 @@ EVENTS
 EMOTES
 ======
 
-118  ~emote <code>    [Planned]
+118  ~emote <code>    [Preview]
      Resolve an active emote by exact case-sensitive name.
      Example  ~emote Kappa
 
@@ -683,11 +683,11 @@ EMOTES
      Find up to five active codes matching a substring.
      Example  ~emotesearch clap
 
-127  ~emoteid <code>    [Planned]
+127  ~emoteid <code>    [Preview]
      Show provider-specific IDs for an active code.
      Example  ~emoteid Kappa
 
-128  ~emotelink <code>    [Planned]
+128  ~emotelink <code>    [Preview]
      Link to a public provider page or official CDN asset.
      Example  ~emotelink Kappa
 

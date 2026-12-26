@@ -5,6 +5,7 @@ import (
 	"github.com/night5037/e/internal/commands/aliases"
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/commands/cookies"
+	"github.com/night5037/e/internal/commands/emotes"
 	"github.com/night5037/e/internal/commands/events"
 	"github.com/night5037/e/internal/commands/general"
 	"github.com/night5037/e/internal/commands/history"
@@ -18,6 +19,9 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		emotes.Emote{},
+		emotes.EmoteID{},
+		emotes.EmoteLink{},
 		events.Events{},
 		events.RecentEvents{},
 		events.SubEvents{},

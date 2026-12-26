@@ -55,6 +55,11 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="potat">
+<h3>PotatBotat · Twitch emotes</h3>
+<label>Twitch emote ID<input maxlength="25" name="key" required value="25"></label>
+<button>Refresh</button><p role="status">Use exact capitalization with ~emote, ~emoteid and ~emotelink.</p>
+</form>
 <form class="sourceForm" data-provider="jaylen">
 <h3>Jaylen · Twitch Events</h3>
 <label>Year, year:page or date<input maxlength="25" name="key" required value="2026"></label>

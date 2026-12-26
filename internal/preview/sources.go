@@ -23,6 +23,8 @@ func (s *Session) SourceForRefresh(name string) Source {
 
 func (s *Session) source(source string) (string, Source) {
 	switch source {
+	case "potat":
+		return "emote", s.potat
 	case "jaylen":
 		return "events", s.events
 	default:
