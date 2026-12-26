@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Quiz                                        func() string
 	Utility                                     func() string
 	Language                                    func() string
 	Screen                                      func() string

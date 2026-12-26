@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 161 commands run locally as @you or @guest.
-Planned   74 entries have syntax checks only. Chat is offline.
+Preview   These 168 commands run locally as @you or @guest.
+Planned   67 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1122,7 +1122,7 @@ YRG
 GAMES
 =====
 
-215  ~trivia [topic]    [Planned]
+215  ~trivia [topic]    [Preview]
      Start a general quiz.
      Example  ~trivia science
      Access   Anyone | Offline only
@@ -1133,21 +1133,21 @@ GAMES
      Example  ~yrgtrivia 2017
      Access   Anyone | Offline only
 
-217  ~a <guess>    [Planned]
+217  ~a <guess>    [Preview]
      Alias    ~answer
      Submit one quiz answer.
      Example  ~a Hammer Time
      Access   Anyone | Offline only
 
-218  ~hint    [Planned]
+218  ~hint    [Preview]
      Reveal the next clue.
      Access   Anyone | Offline only
 
-219  ~skip    [Planned]
+219  ~skip    [Preview]
      Vote to skip a question.
      Access   Anyone | Offline only
 
-220  ~score    [Planned]
+220  ~score    [Preview]
      Show current round scores.
      Access   Anyone | Offline only
 
@@ -1183,11 +1183,11 @@ GAMES
      Guess the documented speaker.
      Access   Anyone | Offline only
 
-228  ~geography    [Planned]
+228  ~geography    [Preview]
      Start a geography challenge.
      Access   Anyone | Offline only
 
-229  ~riddle    [Planned]
+229  ~riddle    [Preview]
      Start a riddle round.
      Access   Anyone | Offline only
 

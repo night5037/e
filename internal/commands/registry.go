@@ -9,6 +9,7 @@ import (
 	"github.com/night5037/e/internal/commands/emotes"
 	"github.com/night5037/e/internal/commands/events"
 	"github.com/night5037/e/internal/commands/gameinfo"
+	"github.com/night5037/e/internal/commands/games"
 	"github.com/night5037/e/internal/commands/general"
 	"github.com/night5037/e/internal/commands/history"
 	"github.com/night5037/e/internal/commands/language"
@@ -28,6 +29,13 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		games.Trivia{},
+		games.Answer{},
+		games.Hint{},
+		games.Skip{},
+		games.Score{},
+		games.Geography{},
+		games.Riddle{},
 		utility.Convert{},
 		utility.Calculate{},
 		language.Define{},
