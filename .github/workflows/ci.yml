@@ -58,6 +58,12 @@ jobs:
         env:
           RAGEGPT_CHECK_LURKOLOGY: '1'
         run: go test -v -count=1 -run '^TestPublicChannelContract$' ./internal/lurkology
+      - name: Check public provider contracts on explicit request
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[check-providers]')
+        continue-on-error: true
+        env:
+          RAGEGPT_CHECK_PROVIDERS: '1'
+        run: go test -v -count=1 -run '^TestPublicProviders$' ./internal/preview
       - name: Verify native and cross-platform builds
         run: |
           go build -trimpath -o "$RUNNER_TEMP/ragebot" ./cmd/ragebot

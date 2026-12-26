@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	CatalogEmotes                               func() string
 	TwitchEmotes                                func() string
 	Franker                                     func() string
 	BetterTV                                    func() string

@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.12 dashboard runs offline and supports 107 commands in a simulated two-person channel. The dashboard cannot post to Twitch. Eleven commands use an optional snapshot from the Windows sign-in app.
+RageGPT is an independent fan project in early development. The v0.0.13 dashboard runs offline and supports 114 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
 
 ## Download for Windows
 
@@ -18,7 +18,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 107 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
+Try `~ping` or `~help remind`. The directory opens with 114 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
@@ -130,3 +130,9 @@ Keep credentials, OAuth tokens, upload deletion keys and raw chat logs out of th
 ## References
 
 [Hvdras](https://hvdras.dev/commands) is the primary reference for everyday command behavior. [PotatBotat](https://potat.app/help) informs emote tools and offline settings. See the [Twitch chat documentation](https://dev.twitch.tv/docs/chat/) for platform requirements.
+
+## Exploring emotes and history
+
+Open **Public data sources** and refresh the providers you want. Try `~ecount`, `~emotesearch Rage`, `~emoteconflicts` and `~globalemotes bttv`. Counts use distinct case-sensitive channel codes and flag missing sources. Only 7TV changes observed between fresh snapshots are available. Lurkology usage totals are by code, so a code shared by several providers cannot be attributed to one of them.
+
+Use **Show history** to inspect stream starts by local month, recent records, and gaps in the public index. Simulator statistics are separate. Use `~optin stats` to share local counts and `~optout stats` to delete them. See [the step-by-step guide](STEP_BY_STEP.txt) for examples.

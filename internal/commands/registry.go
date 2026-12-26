@@ -20,6 +20,13 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		emotes.Emotes{},
+		emotes.ECount{},
+		emotes.EmoteSearch{},
+		emotes.Animated{},
+		emotes.EmoteConflicts{},
+		emotes.EmoteOfTheDay{},
+		emotes.GlobalEmotes{},
 		emotes.TwitchEmotes{},
 		emotes.Franker{},
 		emotes.BetterTV{},

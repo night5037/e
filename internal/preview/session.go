@@ -170,15 +170,16 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
-		TwitchEmotes: func() string { return s.twitchEmotes(r.Args, now) },
-		Franker:      func() string { return s.franker.Lookup(name, r.Args, now) },
-		BetterTV:     func() string { return s.better.Lookup(name, r.Args, now) },
-		SevenTV:      func() string { return s.seven.Lookup(name, r.Args, now) },
-		Stats:        func() string { return s.data.Activity.lookup(user, name, r.Args, now) },
-		History:      func() string { return s.history.Lookup(name, r.Args, now) },
-		Emote:        func() string { return s.potat.Lookup(name, r.Args, now) },
-		Events:       func() string { return s.events.Lookup(name, r.Args, now) },
-		Aggregate:    func() string { return s.analytics.Lookup(name, r.Args, now) },
+		CatalogEmotes: func() string { return s.catalogEmotes(name, r.Args, now) },
+		TwitchEmotes:  func() string { return s.twitchEmotes(r.Args, now) },
+		Franker:       func() string { return s.franker.Lookup(name, r.Args, now) },
+		BetterTV:      func() string { return s.better.Lookup(name, r.Args, now) },
+		SevenTV:       func() string { return s.seven.Lookup(name, r.Args, now) },
+		Stats:         func() string { return s.data.Activity.lookup(user, name, r.Args, now) },
+		History:       func() string { return s.history.Lookup(name, r.Args, now) },
+		Emote:         func() string { return s.catalogEmotes(name, r.Args, now) },
+		Events:        func() string { return s.events.Lookup(name, r.Args, now) },
+		Aggregate:     func() string { return s.analytics.Lookup(name, r.Args, now) },
 		Settings: func() (string, string) {
 			return s.commitAction(func(d *channelData) string { return d.settings(user, name, r.Args[0]) })
 		},

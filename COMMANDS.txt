@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 107 commands run locally as @you or @guest.
-Planned   126 entries have syntax checks only. Chat is offline.
+Preview   These 114 commands run locally as @you or @guest.
+Planned   119 entries have syntax checks only. Chat is offline.
 Access review   23 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -671,15 +671,15 @@ EMOTES
      Count Twitch channel emotes by type.
      Example  ~twitchemotes yourragegaming
 
-124  ~emotes [channel]    [Planned]
+124  ~emotes [channel]    [Preview]
      List representative channel emotes across providers.
      Example  ~emotes yourragegaming
 
-125  ~ecount [channel]    [Planned]
+125  ~ecount [channel]    [Preview]
      Count distinct active emote codes across providers.
      Example  ~ecount yourragegaming
 
-126  ~emotesearch <fragment>    [Planned]
+126  ~emotesearch <fragment>    [Preview]
      Find up to five active codes matching a substring.
      Example  ~emotesearch clap
 
@@ -691,11 +691,11 @@ EMOTES
      Link to a public provider page or official CDN asset.
      Example  ~emotelink Kappa
 
-129  ~animated [channel]    [Planned]
+129  ~animated [channel]    [Preview]
      List active channel codes confirmed to support animation.
      Example  ~animated yourragegaming
 
-130  ~emoteconflicts [channel]    [Planned]
+130  ~emoteconflicts [channel]    [Preview]
      Find codes shared by multiple active emote providers.
      Example  ~emoteconflicts yourragegaming
 
@@ -711,11 +711,11 @@ EMOTES
      Rank the most used channel emotes in a supported time window.
      Example  ~topemotes 7d
 
-134  ~emoteoftheday    [Planned]
+134  ~emoteoftheday    [Preview]
      Alias    ~eotd
      Select a stable daily feature from the active channel set.
 
-135  ~globalemotes <provider>    [Planned]
+135  ~globalemotes <provider>    [Preview]
      Count available global emotes for a supported provider.
      Example  ~globalemotes twitch
 
