@@ -1,7 +1,58 @@
 'use strict';
 const el = id => document.getElementById(id);
 const token = el('token'), file = el('file'), drop = el('drop'), image = el('image');
-let selected, blob, deleteURL, busy = false;
+let selected, blob, deleteURL, source, busy = false;
+const crop = el('crop'), side = el('side'), x = el('left'), y = el('top');
+const sizes = document.querySelectorAll('.sizes button');
+
+function paint() {
+  if (!source || !crop.checked) return;
+  const size = Number(side.value);
+  const dx = source.naturalWidth - size, dy = source.naturalHeight - size;
+  x.disabled = !dx;
+  y.disabled = !dy;
+  el('sideValue').textContent = size + ' × ' + size + ' px';
+  el('quality').textContent = size < 112 ? 'This crop will be enlarged and may look soft.' : '';
+  for (const button of sizes) {
+    const canvas = button.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, Math.round(dx * x.value / 100), Math.round(dy * y.value / 100),
+      size, size, 0, 0, canvas.width, canvas.height);
+  }
+}
+for (const slider of [side, x, y]) slider.oninput = paint;
+crop.onchange = () => {
+  el('tools').hidden = !crop.checked;
+  paint();
+  render();
+};
+function exportPNG(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(data => {
+      if (!data || data.type !== 'image/png' || !data.size || data.size > 5 * 1024 ** 2 ||
+          canvas.width !== canvas.height || ![28, 56, 112].includes(canvas.width)) {
+        reject(new Error('Invalid export'));
+      } else resolve(data);
+    }, 'image/png');
+  });
+}
+for (const button of sizes) {
+  button.onclick = async () => {
+    if (busy || !source || !crop.checked) return;
+    try {
+      const png = await exportPNG(button.querySelector('canvas'));
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(png);
+      link.download = 'emote-' + button.dataset.size + '.png';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    } catch {
+      report('Could not export the crop as PNG.', true);
+    }
+  };
+}
 
 function report(text, error = false) {
   el('status').classList.toggle('error', error);
@@ -13,11 +64,20 @@ function render() {
   el('result').hidden = el('copy').hidden = el('remove').hidden = !saved;
   el('preview').hidden = !blob && !saved;
   for (const control of [token, drop, file, el('clear'), el('remove')]) control.disabled = busy;
+  el('studio').hidden = !source;
+  el('gifHint').hidden = !selected || !!source;
+  crop.disabled = el('tools').disabled = busy;
+  el('upload').textContent = crop.checked ? 'Upload 112 px PNG' : 'Upload';
   el('upload').disabled = busy || !selected || !token.value.trim();
 }
 function release() {
   if (blob) URL.revokeObjectURL(blob);
-  selected = blob = null;
+  selected = blob = source = null;
+  crop.checked = false;
+  el('tools').hidden = true;
+  for (const canvas of document.querySelectorAll('.sizes canvas')) {
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  }
   image.removeAttribute('src');
   file.value = '';
   el('info').textContent = '';
@@ -35,15 +95,23 @@ function choose(files) {
   const candidate = files[0];
   release();
   render();
-  if (files.length !== 1 || !['image/png', 'image/jpeg'].includes(candidate.type) ||
+  if (files.length !== 1 || !['image/png', 'image/jpeg', 'image/gif'].includes(candidate.type) ||
       !candidate.size || candidate.size > 5 * 1024 ** 2) {
-    report('Choose one PNG or JPEG up to 5 MiB.', true);
+    report('Choose one PNG, JPEG or GIF up to 5 MiB.', true);
     return;
   }
   report('Checking the image…');
   const url = blob = URL.createObjectURL(candidate);
   const probe = new Image();
-  probe.onload = () => {
+  probe.onload = async () => {
+    if (blob !== url) return;
+    let signature;
+    try {
+      signature = new Uint8Array(await candidate.slice(0, 8).arrayBuffer());
+    } catch {
+      probe.onerror();
+      return;
+    }
     if (blob !== url) return;
     if (probe.naturalWidth > 8192 || probe.naturalHeight > 8192 || probe.naturalWidth * probe.naturalHeight > 12000000) {
       release();
@@ -51,6 +119,17 @@ function choose(files) {
     } else {
       selected = candidate;
       image.src = url;
+      // Offer cropping only for actual PNG/JPEG images. Preserve GIF frames.
+      const isPNG = [137,80,78,71,13,10,26,10].every((byte,i) => signature[i] === byte);
+      const isJPEG = signature[0] === 255 && signature[1] === 216 && signature[2] === 255;
+      if ((isPNG || isJPEG) && candidate.type !== 'image/gif') {
+        source = probe;
+        const max = Math.min(source.naturalWidth, source.naturalHeight);
+        side.max = String(max);
+        side.value = String(max);
+        side.disabled = max === 1;
+        x.value = y.value = '50';
+      }
       el('info').textContent = candidate.name + ' · ' + probe.naturalWidth + ' × ' + probe.naturalHeight;
       report(token.value.trim() ? 'Ready to upload.' : 'Enter the upload token to continue.');
     }
@@ -101,7 +180,8 @@ el('upload').onclick = async () => {
   report('Uploading…');
   try {
     const body = new FormData();
-    body.append('file', selected, 'image');
+    const payload = crop.checked ? await exportPNG(el('tools').querySelector('[data-size="112"] canvas')) : selected;
+    body.append('file', payload, 'image');
     const response = await fetch('/upload', {
       method: 'POST', body, headers: {Authorization: 'Bearer ' + token.value.trim()},
       credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(30000)
@@ -109,7 +189,7 @@ el('upload').onclick = async () => {
     if (!response.ok) {
       const messages = {
         401: 'Check your upload token.', 403: 'Check your upload token.',
-        413: 'This image exceeds the server limit.', 415: 'Use a PNG or JPEG up to 12 MP and 8192 pixels per side.',
+        413: 'This image exceeds the server limit.', 415: 'Use a PNG, JPEG or GIF up to 12 MP and 8192 pixels per side.',
         429: 'Too many uploads. Wait a moment and retry.'
       };
       report(messages[response.status] || 'Upload rejected. Check the file and server settings.', true);

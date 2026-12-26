@@ -20,7 +20,7 @@
       <label for="token">Upload token</label>
       <input id="token" type="password" placeholder="Paste your token" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="privacy">
       <p id="privacy">Kept in this tab until you clear it or reload.</p>
-      <input hidden type="file" id="file" accept="image/png,image/jpeg">
+      <input hidden type="file" id="file" accept="image/png,image/jpeg,image/gif">
       <button id="drop" aria-describedby="limits" type="button">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 16V3m-5 5 5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5"/>
@@ -28,12 +28,33 @@
         Choose an image
         <small>or drop a file or paste a screenshot</small>
       </button>
-      <p id="limits">PNG or JPEG · 5 MiB · 12 MP · 8192 px per side max · Saved as PNG</p>
+      <p id="limits">PNG, JPEG or GIF · 5 MiB · 12 MP · 8192 px per side max</p>
     </div>
     <figure hidden id="preview">
       <img id="image" alt="Selected image preview">
       <figcaption id="info"></figcaption>
     </figure>
+    <p hidden id="gifHint">GIFs upload directly to preserve animation. Choose a PNG or JPEG to crop an emote.</p>
+    <div id="studio" hidden>
+      <label class="switch"><input type="checkbox" id="crop"> Emote studio</label>
+      <p>Crop a square for chat. The original file stays unchanged.</p>
+      <fieldset id="tools" hidden>
+        <legend>Square crop</legend>
+        <label for="side">Size <output id="sideValue" for="side"></output></label>
+        <input id="side" type="range" min="1" max="100">
+        <label for="left">Horizontal position</label>
+        <input id="left" type="range" min="0" max="100">
+        <label for="top">Vertical position</label>
+        <input id="top" type="range" min="0" max="100">
+        <div class="sizes">
+          <button data-size="28" aria-label="Download 28 pixel PNG"><canvas width="28" height="28"></canvas>28 px</button>
+          <button data-size="56" aria-label="Download 56 pixel PNG"><canvas width="56" height="56"></canvas>56 px</button>
+          <button data-size="112" aria-label="Download 112 pixel PNG"><canvas width="112" height="112"></canvas>112 px</button>
+        </div>
+        <p>Click a preview to save its PNG. Upload sends the 112 px version.</p>
+        <p id="quality" role="status"></p>
+      </fieldset>
+    </div>
     <div id="result" hidden>
       <label for="link">Local image link</label>
       <input id="link" readonly>

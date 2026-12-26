@@ -43,3 +43,16 @@ img { display: block; width: 100%; max-height: 34vh; object-fit: contain; backgr
   .primary { flex-basis: 100% !important }
   .bar { height: 60px }
 }
+#studio { border-block: 1px solid var(--line); padding: 14px 0 }
+.switch { display: flex; gap: 10px; align-items: center; cursor: pointer }
+#studio input { accent-color: var(--accent); margin: 0; padding: 0 }
+.switch input { width: 20px; height: 20px }
+#tools { padding: 0; margin: 16px 0 0; border: 0; min-width: 0 }
+#tools legend { padding: 0; margin-bottom: 10px; font-weight: 700 }
+#tools label { font-size: 14px; color: #c8c8d1 }
+#tools input { height: 32px }
+#sideValue { float: right }
+.sizes { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 8px; margin: 12px 0 }
+.sizes button { display: grid; justify-items: center; gap: 6px; padding: 6px; font-size: 13px }
+.sizes canvas { background: #101015 }
+#quality { color: #ffad80 }
