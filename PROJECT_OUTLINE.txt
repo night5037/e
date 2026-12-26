@@ -19,7 +19,7 @@ Chat role          Regular chatter
 Hosting goal       24/7, independent of the owner's desktop
 Language           Go
 Command target     250+ distinct commands, excluding aliases
-Status             Phase 7, Step 062 in offline preview. See STEP_BY_STEP.txt for progress.
+Status             Phase 7, Step 063 in offline preview. See STEP_BY_STEP.txt for progress.
 
 The project stands alone. YourClipper integration is outside its scope.
 The channel login must resolve to the expected ID before chat is enabled.

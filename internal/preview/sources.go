@@ -23,6 +23,8 @@ func (s *Session) SourceForRefresh(name string) Source {
 
 func (s *Session) source(source string) (string, Source) {
 	switch source {
+	case "weather":
+		return "weather", s.conditions
 	case "nba":
 		return "nba", s.basketball
 	case "ffz":

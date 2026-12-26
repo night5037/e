@@ -18,10 +18,19 @@ import (
 	"github.com/night5037/e/internal/commands/stats"
 	"github.com/night5037/e/internal/commands/status"
 	"github.com/night5037/e/internal/commands/twitch"
+	"github.com/night5037/e/internal/commands/weather"
 )
 
 func Active() []api.Command {
 	return []api.Command{
+		weather.Weather{},
+		weather.Forecast{},
+		weather.Rain{},
+		weather.Sunset{},
+		weather.Time{},
+		weather.TimeConvert{},
+		weather.Until{},
+		weather.Weekday{},
 		sports.NBA{},
 		music.Song{},
 		music.Scrobbles{},

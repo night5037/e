@@ -104,6 +104,7 @@ type Away interface {
 }
 
 type Context struct {
+	Weather                                     func() string
 	NBA                                         func() string
 	Music                                       func() string
 	CatalogEmotes                               func() string

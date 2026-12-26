@@ -55,6 +55,12 @@
 <button id="loadStats">Refresh Lurkology</button></div>
 </section>
 <section class="sources"><details><summary>Public data sources</summary><p>Refresh only the sources you need. Lookups use public data and never send your test messages.</p><div class="sourceGrid">
+<form class="sourceForm" data-provider="weather">
+<h3>City weather · Open-Meteo</h3>
+<small>Data from <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> and <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>.</small>
+<label>City and optional region<input maxlength="25" name="key" required value="Miami FL"></label>
+<button>Refresh</button><p role="status">Use a city only. Try ~weather Miami FL or ~forecast Miami FL.</p>
+</form>
 <form class="sourceForm" data-provider="nba">
 <h3>NBA · ESPN scoreboard</h3>
 <label>Date in US Eastern time<input type="date" name="key"></label>

@@ -14,6 +14,7 @@ func TestPublicProviders(t *testing.T) {
 		t.Skip()
 	}
 	for _, tc := range []struct{ source, key, line string }{
+		{"weather", "Miami FL", "~weather Miami FL"},
 		{"jaylen", "2026", "~events"}, {"potat", "25", "~emote Kappa"}, {"history", Channel, "~laststream"}, {"seventv", Channel, "~set"}, {"bttv", Channel, "~bttv"}, {"ffz", Channel, "~ffz"},
 	} {
 		t.Run(tc.source, func(t *testing.T) {

@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 131 commands run locally as @you or @guest.
-Planned   103 entries have syntax checks only. Chat is offline.
+Preview   These 139 commands run locally as @you or @guest.
+Planned   95 entries have syntax checks only. Chat is offline.
 Access review   22 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -874,20 +874,20 @@ SPORTS
 WEATHER
 -------
 
-166  ~weather <city>    [Planned]
+166  ~weather <city>    [Preview]
      Alias    ~wx
      Show temperature and current conditions.
      Example  ~weather Miami FL
 
-167  ~forecast <city>    [Planned]
+167  ~forecast <city>    [Preview]
      Show the next three daily highs.
      Example  ~forecast Chicago IL
 
-168  ~rain <city>    [Planned]
+168  ~rain <city>    [Preview]
      Show the highest rain probability over six hours.
      Example  ~rain Seattle WA
 
-169  ~sunset <city>    [Planned]
+169  ~sunset <city>    [Preview]
      Get local sunrise and sunset times.
      Example  ~sunset Boston MA
 
@@ -895,21 +895,21 @@ WEATHER
 TIME
 ====
 
-170  ~time <zone>    [Planned]
+170  ~time <zone>    [Preview]
      Alias    ~localtime
      Show local time in a named time zone.
      Example  ~time Asia/Tokyo
 
-171  ~timeconvert <date> <time> <from> <to>    [Planned]
+171  ~timeconvert <date> <time> <from> <to>    [Preview]
      Alias    ~tzconvert
      Convert a date and time between zones.
      Example  ~timeconvert 2026-12-24 20:00 America/New_York Europe/London
 
-172  ~until <date> [zone]    [Planned]
+172  ~until <date> [zone]    [Preview]
      Count down to midnight on a date, defaulting to UTC.
      Example  ~until 2027-01-01 UTC
 
-173  ~weekday <date>    [Planned]
+173  ~weekday <date>    [Preview]
      Find the day of the week for a calendar date.
      Example  ~weekday 2026-12-24
 
