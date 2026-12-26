@@ -32,7 +32,7 @@ input{background:#0c0c10;border:1px solid #52525b;color:white}button{background:
 <form method="post" action="/login" autocomplete="off"><label>Public Client ID<input name="client" required pattern="[A-Za-z0-9]{30}" maxlength="30" placeholder="From the Twitch Developer Console"></label>
 <button>Continue to Twitch →</button>
 <button name="refresh" value="yes">Refresh channel data</button>
-<p>Already signed in? Enter the same public client ID and refresh to save a 15-minute snapshot of public YourRAGE data for the dashboard.</p></form>
+<p>Already signed in? Enter the same public client ID and refresh to save a 15-minute snapshot of public YourRAGE data for the dashboard. This also tries to refresh channel emotes. Check ~twitchemotes for availability.</p></form>
 <small>Never enter a client secret or token. This setup checks identity and saves the login locally. It cannot post to chat.</small>{{end}}</main></html>`))
 
 func setup(host string, login func(string) error, done chan struct{}, refresh ...func(string) error) http.Handler {

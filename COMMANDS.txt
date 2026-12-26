@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 106 commands run locally as @you or @guest.
-Planned   127 entries have syntax checks only. Chat is offline.
+Preview   These 107 commands run locally as @you or @guest.
+Planned   126 entries have syntax checks only. Chat is offline.
 Access review   23 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -667,7 +667,7 @@ EMOTES
      List up to five primary FrankerFaceZ emotes.
      Example  ~ffz yourragegaming
 
-123  ~twitchemotes [channel]    [Planned]
+123  ~twitchemotes [channel]    [Preview]
      Count Twitch channel emotes by type.
      Example  ~twitchemotes yourragegaming
 

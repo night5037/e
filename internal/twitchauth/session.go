@@ -73,7 +73,7 @@ func (s *Session) request(ctx context.Context, target, access string, form url.V
 	if access != "" {
 		req.Header.Set("Authorization", "Bearer "+access)
 	}
-	if target == users || target == channelInfo || target == streamInfo || target == chatInfo {
+	if target == users || target == channelInfo || target == streamInfo || target == chatInfo || target == emoteInfo {
 		req.Header.Set("Client-Id", s.client)
 	}
 	resp, err := s.do(req)
@@ -91,8 +91,12 @@ func (s *Session) request(ctx context.Context, target, access string, form url.V
 		return ErrService
 	}
 	if out != nil {
-		data, err := io.ReadAll(io.LimitReader(resp.Body, 65537))
-		if err != nil || len(data) > 65536 || json.Unmarshal(data, out) != nil {
+		limit := 65536
+		if target == emoteInfo {
+			limit = 1 << 20
+		}
+		data, err := io.ReadAll(io.LimitReader(resp.Body, int64(limit+1)))
+		if err != nil || len(data) > limit || json.Unmarshal(data, out) != nil {
 			return ErrService
 		}
 	}

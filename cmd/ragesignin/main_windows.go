@@ -115,7 +115,11 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		return s.RefreshChannel(ctx, filepath.Join(dir, preview.SnapshotFile))
+		if err := s.RefreshChannel(ctx, filepath.Join(dir, preview.SnapshotFile)); err != nil {
+			return err
+		}
+		_ = s.RefreshEmotes(ctx, filepath.Join(dir, preview.TwitchEmotesFile))
+		return nil
 	})), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Minute, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8192}
 	defer server.Close()
 	stopped := make(chan struct{})
