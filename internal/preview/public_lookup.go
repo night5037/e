@@ -6,6 +6,7 @@ import (
 	"github.com/night5037/e/internal/gameinfo"
 	"github.com/night5037/e/internal/lurkology"
 	"github.com/night5037/e/internal/nba"
+	"github.com/night5037/e/internal/screen"
 	"strings"
 	"sync"
 	"time"
@@ -147,6 +148,8 @@ func (s *Session) publicLookup(ctx context.Context, name string, args []string) 
 	if provider == nil {
 		return ""
 	}
-	_, _ = provider.Refresh(ctx, key)
+	if _, err := provider.Refresh(ctx, key); err != nil && src == "movie" {
+		return screen.MovieFailure(err)
+	}
 	return lookup(name, args, time.Now())
 }

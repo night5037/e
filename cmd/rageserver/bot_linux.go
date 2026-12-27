@@ -3,11 +3,14 @@ package main
 import (
 	"context"
 	"encoding/hex"
+	"github.com/night5037/e/internal/command"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
+	"sync/atomic"
 	_ "time/tzdata"
 
 	"github.com/night5037/e/internal/cloudlogin"
@@ -20,6 +23,38 @@ import (
 
 // Only the public site and a key-gated Twitch consent flow share this port.
 func website(ctx context.Context, cfg community.Config, dir string, wg *sync.WaitGroup) http.Handler {
+	// Exercise all three movie routes once at startup using a single cached title.
+	// Status reads never trigger external traffic or expose provider bodies.
+	cfg.InboxPath = filepath.Join(dir, "lore-inbox.json")
+	if os.Getenv("RAGEGPT_OMDB_API_KEY") != "" {
+		var status atomic.Value
+		status.Store("Checking")
+		cfg.MovieStatus = func() string { return status.Load().(string) }
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			lookup := preview.NewPublicLookup(preview.Channel)
+			for _, tc := range [][2]string{{"?movie", "148 min"}, {"?cast", "DiCaprio"}, {"?director", "Nolan"}} {
+				req, e := command.LiveParse(command.Input{Text: tc[0] + " Inception 2010"})
+				if e != nil {
+					status.Store("Parser unavailable")
+					return
+				}
+				got, e := lookup(ctx, req)
+				if e != nil || !strings.Contains(got, tc[1]) {
+					status.Store("Unavailable")
+					if strings.Contains(got, "rejected") {
+						status.Store("Key rejected")
+					}
+					if strings.Contains(got, "limit") {
+						status.Store("Rate limited")
+					}
+					return
+				}
+			}
+			status.Store("Passed")
+		}()
+	}
 	if os.Getenv("RAGEGPT_CHAT_CHANNEL") != preview.Channel {
 		return community.Handler(cfg)
 	}

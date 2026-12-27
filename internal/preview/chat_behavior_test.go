@@ -174,3 +174,24 @@ func TestChatLedgerRestart(t *testing.T) {
 		t.Fatal("opt-in all")
 	}
 }
+
+func TestReminderNextSpeaker(t *testing.T) {
+	for _, recipient := range []string{"user43", "@user43"} {
+		p := NewChatPeople(func(string) bool { return true })
+		if got := testViewer(t, p, "42", "43", "?reminder "+recipient+" watch replay"); !strings.Contains(got, "?unset 1") {
+			t.Fatal(got)
+		}
+		now := time.Now()
+		p.Observe("44", true, "", "Offline", now, "unrelated")
+		if _, got := p.NextDue(now); got != "" {
+			t.Fatal(got)
+		}
+		p.Observe("43", true, "", "Offline", now, "correct")
+		if id, got := p.NextDue(now); id != "correct" || !strings.Contains(got, "watch replay") {
+			t.Fatal(id, got)
+		}
+		if _, got := p.NextDue(now); got != "" {
+			t.Fatal("duplicate", got)
+		}
+	}
+}

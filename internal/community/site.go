@@ -13,6 +13,8 @@ import (
 type Config struct {
 	Origin, ClientID, OwnerID, Version string
 	ChatStatus                         func() string
+	MovieStatus                        func() string
+	InboxPath                          string
 }
 
 func jsonReply(w http.ResponseWriter, v any) {
@@ -49,7 +51,11 @@ func Handler(cfg Config) http.Handler {
 		if cfg.ChatStatus != nil {
 			state = cfg.ChatStatus()
 		}
-		jsonReply(w, map[string]string{"version": cfg.Version, "site": "Online", "twitch": state})
+		status := map[string]string{"version": cfg.Version, "site": "Online", "twitch": state, "prefix": "?"}
+		if cfg.MovieStatus != nil {
+			status["movieCheck"] = cfg.MovieStatus()
+		}
+		jsonReply(w, status)
 	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")

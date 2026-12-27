@@ -116,7 +116,7 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 		if page < 1 || page > pages {
 			return fmt.Sprintf("Try ?commands 1 to %d or ?help ping.", pages), nil
 		}
-		return fmt.Sprintf("Twitch %d/%d • -%s • ?commands %d", page, pages, strings.Join(names[(page-1)*20:min(page*20, len(names))], " -"), page%pages+1), nil
+		return fmt.Sprintf("Twitch %d/%d • ?%s • ?commands %d", page, pages, strings.Join(names[(page-1)*20:min(page*20, len(names))], " ?"), page%pages+1), nil
 	case "calculate", "convert":
 		return utility.Lookup(name, r.Args), nil
 	}

@@ -27,3 +27,15 @@ func titleKey(s string) string {
 		return -1
 	}, strings.TrimPrefix(strings.ToLower(s), "the "))
 }
+
+// MovieFailure maps errors to fixed chat text without exposing request URLs.
+func MovieFailure(err error) string {
+	switch err {
+	case errRejected:
+		return "OMDb rejected the movie key. The bot operator should check activation."
+	case errBusy:
+		return "OMDb is busy or rate limited. Try again later."
+	default:
+		return "No verified movie match. Try the full title and year, like ?movie Inception 2010."
+	}
+}

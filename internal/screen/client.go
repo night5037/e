@@ -33,6 +33,7 @@ const (
 var (
 	errInput       = errors.New("enter a series with optional S01E01, or film with optional year")
 	errUnavailable = errors.New("metadata unavailable")
+	errRejected    = errors.New("OMDb rejected the movie key")
 	errKey         = errors.New("set RAGEGPT_OMDB_API_KEY to use movie lookups")
 	errBusy        = errors.New("metadata refresh busy or rate limited")
 	code           = regexp.MustCompile("(?i)^S([0-9]{2})E([0-9]{2})$")
@@ -172,6 +173,9 @@ func (c *Client) get(ctx context.Context, kind, endpoint string, out any) error 
 		return errUnavailable
 	}
 	defer res.Body.Close()
+	if kind == "movie" && res.StatusCode == http.StatusUnauthorized {
+		return errRejected
+	}
 	if res.StatusCode == http.StatusTooManyRequests {
 		delay := time.Minute
 		v := res.Header.Get("Retry-After")
@@ -268,11 +272,17 @@ func (c *Client) movie(ctx context.Context, q query) (entry, error) {
 	if q.detail != "" {
 		params.Set("y", q.detail)
 	}
-	var film struct{ Response, Type, Title, Year, Rated, Runtime, Actors, Director string }
+	var film struct{ Error, Response, Type, Title, Year, Rated, Runtime, Actors, Director string }
 	var item entry
 	err := c.get(ctx, "movie", filmBase+"?"+params.Encode(), &film)
 	if err != nil {
 		return item, err
+	}
+	if strings.Contains(strings.ToLower(film.Error), "invalid api key") {
+		return item, errRejected
+	}
+	if strings.Contains(strings.ToLower(film.Error), "limit reached") {
+		return item, errBusy
 	}
 	if film.Response != "True" || film.Type != "movie" || titleKey(film.Title) != titleKey(q.title) || !year.MatchString(film.Year) || q.detail != "" && q.detail != film.Year || film.Rated == "NC-17" || film.Rated == "X" || !validText(film.Title) {
 		return item, errUnavailable
