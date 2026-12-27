@@ -48,10 +48,10 @@ func TestReadCity(t *testing.T) {
 		}
 		switch r.URL.Host {
 		case "geocoding-api.open-meteo.com":
-			if r.URL.Query().Get("name") != "Miami, FL" {
+			if r.URL.Query().Get("name") != "Miami" {
 				t.Fatal("city", r.URL)
 			}
-			return response(200, `{"results":[{"name":"Miami","admin1":"Florida","country_code":"US","timezone":"UTC","latitude":25.7617,"longitude":-80.1918,"feature_code":"PPLA2"}]}`), nil
+			return response(200, `{"results":[{"name":"Miami","admin1":"Oklahoma","feature_code":"PPL"},{"name":"Miami","admin1":"Florida","country_code":"US","timezone":"UTC","latitude":25.7617,"longitude":-80.1918,"feature_code":"PPLA2"}]}`), nil
 		case "api.open-meteo.com":
 			if r.URL.Query().Get("latitude") != "25.762" || r.URL.Query().Get("timeformat") != "unixtime" {
 				t.Fatal("forecast", r.URL)

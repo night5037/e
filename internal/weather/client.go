@@ -40,6 +40,7 @@ type Client struct {
 }
 type place struct {
 	Name, Admin1, Timezone string
+	CountryName            string   `json:"country"`
 	Country                string   `json:"country_code"`
 	Feature                string   `json:"feature_code"`
 	Lat                    *float64 `json:"latitude"`
@@ -157,11 +158,12 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 	var result struct{ Results []place }
-	if err := c.get(ctx, geocode, url.Values{"name": {name}, "count": {"10"}, "language": {"en"}}, &result); err != nil {
+	base, region := cityRegion(name)
+	if err := c.get(ctx, geocode, url.Values{"name": {base}, "count": {"30"}, "language": {"en"}}, &result); err != nil {
 		return time.Time{}, err
 	}
 	// A state or county can rank above the city itself (notably New York).
-	for len(result.Results) > 0 && !strings.HasPrefix(result.Results[0].Feature, "PPL") {
+	for len(result.Results) > 0 && (!strings.HasPrefix(result.Results[0].Feature, "PPL") || !matchesRegion(result.Results[0], region)) {
 		result.Results = result.Results[1:]
 	}
 	if len(result.Results) == 0 {
