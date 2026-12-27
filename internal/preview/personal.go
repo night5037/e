@@ -73,7 +73,7 @@ func (p personal) format(reply, diag string) (string, string) {
 	if p.Unping {
 		reply = strings.ReplaceAll(reply, "@", "")
 	}
-	if p.Compact && (strings.HasPrefix(reply, "-") || strings.HasPrefix(reply, "Pong!")) {
+	if p.Compact && (strings.HasPrefix(reply, "?") || strings.HasPrefix(reply, "Pong!")) {
 		reply, _, _ = strings.Cut(reply, " · Cooldown")
 		reply = strings.TrimSuffix(reply, " Local preview only.")
 	}
@@ -90,7 +90,7 @@ func privacyInfo(name string) string {
 	case "forgetme":
 		return "Open Profile data and confirm Delete for the selected test profile. Backups are separate."
 	default:
-		return "Use -block @guest all, -optout incoming or -optout all. See -mydata and -forgetme. Both test profiles share this screen."
+		return "Use ?block @guest all, ?optout incoming or ?optout all. See ?mydata and ?forgetme. Both test profiles share this screen."
 	}
 }
 

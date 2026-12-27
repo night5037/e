@@ -159,7 +159,7 @@ func (a *awayState) Quiet(user, rawDuration string, now time.Time) string {
 	a.expire(now)
 	d, ok := reminderDelay(rawDuration)
 	if user == "" || !ok {
-		return "Usage: -quiet <duration>"
+		return "Usage: ?quiet <duration>"
 	}
 	if a.quietUntil == nil {
 		a.quietUntil = make(map[string]time.Time)

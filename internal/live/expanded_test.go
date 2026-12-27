@@ -15,7 +15,7 @@ func TestExpanded(t *testing.T) {
 		t.Fatal(err)
 	}
 	run := func(user, line string) string {
-		_, out, err := router.Dispatch(t.Context(), command.Input{UserID: user, Text: "-" + line})
+		_, out, err := router.Dispatch(t.Context(), command.Input{UserID: user, Text: "?" + line})
 		if err != nil {
 			t.Fatal(line, err)
 		}
@@ -56,7 +56,7 @@ func TestExpanded(t *testing.T) {
 			t.Fatalf("%s: %s", cmd, got)
 		}
 	}
-	if !strings.Contains(run("42", "help ping"), "-ping") {
+	if !strings.Contains(run("42", "help ping"), "?ping") {
 		t.Fatal("command lookup")
 	}
 	if !strings.Contains(run("42", "commands 2"), "2/") {
@@ -79,33 +79,33 @@ func TestViewerHelp(t *testing.T) {
 		}
 		return out
 	}
-	for line, want := range map[string]string{"-ask secretword": "public text", "-linecount": "messages", "-cookies": "available", "-profile": "shared", "-optin": "incoming", "-weather": "-weather ", "-help mute": "-mute [duration]", "-help reminder": "[@user] [duration]", "-help os": "percentage", "-help song": "track", "-help ping": "Cooldown", "-help trivia": "Offline only"} {
+	for line, want := range map[string]string{"?ask secretword": "public text", "?linecount": "messages", "?cookies": "available", "?profile": "shared", "?optin": "incoming", "?weather": "?weather ", "?help mute": "?mute [duration]", "?help reminder": "[@user] [duration]", "?help os": "percentage", "?help song": "track", "?help ping": "Cooldown", "?help trivia": "Offline only"} {
 		if got := run(line); !strings.Contains(got, want) || strings.Contains(got, "secretword") {
 			t.Errorf("%s: %s", line, got)
 		}
 	}
-	for _, line := range []string{"-cookie @alex", "-profile @alex", "-reminduser @alex 1m hello", "-ping | -commands", "-unknown"} {
+	for _, line := range []string{"?cookie @alex", "?profile @alex", "?reminduser @alex 1m hello", "?ping | ?commands", "?unknown"} {
 		if got := c.guide(t.Context(), command.Input{UserID: "43", Text: line}); got != line {
 			t.Errorf("unexpected redirect %s", got)
 		}
 	}
-	run("-optin ai")
-	if got := run("-ask What does YRG mean?"); !strings.Contains(got, "YourRAGE Gang") {
+	run("?optin ai")
+	if got := run("?ask What does YRG mean?"); !strings.Contains(got, "YourRAGE Gang") {
 		t.Error(got)
 	}
-	q := run("-trivia science")
+	q := run("?trivia science")
 	a := "Jupiter"
 	if strings.Contains(q, "smallest") {
 		a = "Mercury"
 	}
-	if got := run("-a " + a); !strings.Contains(got, "P1 1") {
+	if got := run("?a " + a); !strings.Contains(got, "P1 1") {
 		t.Fatal(q, got)
 	}
-	if got := run("-score"); !strings.Contains(got, "P1 1") {
+	if got := run("?score"); !strings.Contains(got, "P1 1") {
 		t.Error(got)
 	}
-	run("-trivia science")
-	if got := run("-score"); !strings.Contains(got, "P1 0") {
+	run("?trivia science")
+	if got := run("?score"); !strings.Contains(got, "P1 0") {
 		t.Error(got)
 	}
 }

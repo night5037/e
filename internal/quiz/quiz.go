@@ -62,11 +62,11 @@ func (s *State) start(topic string, now time.Time, player uint8) string {
 	if s.current.q != nil {
 		if s.current.daily != "" && s.current.joined&player == 0 {
 			if topic != "daily" {
-				return "Daily challenge in progress. Use -daily to join."
+				return "Daily challenge in progress. Use ?daily to join."
 			}
 			s.current.joined |= player
 		}
-		return "In progress • " + s.current.q.prompt + " • -a <answer>"
+		return "In progress • " + s.current.q.prompt + " • ?a <answer>"
 	}
 	// A date selects the same card across restarts. Reserve it from casual
 	// play so a practice round cannot give away today's answer.
@@ -101,7 +101,7 @@ func (s *State) start(topic string, now time.Time, player uint8) string {
 	if r.daily != "" {
 		label = "Daily • " + now.UTC().Format("01-02-2006") + " UTC"
 	}
-	return label + " • " + r.q.prompt + " • -a <answer> or -hint"
+	return label + " • " + r.q.prompt + " • ?a <answer> or ?hint"
 }
 
 func (s *State) finish(result string) string {
@@ -130,7 +130,7 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 	switch name {
 	case "yrgtrivia":
 		if s.current.q != nil {
-			return "Round in progress • use -a or -hint"
+			return "Round in progress • use ?a or ?hint"
 		}
 		era := strings.Join(args, " ")
 		for range yrgDeck {
@@ -140,9 +140,9 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 				continue
 			}
 			s.current = round{q: &c.question, until: now.Add(5 * time.Minute)}
-			return "YRG • " + c.prompt + " • -a <answer> or -hint"
+			return "YRG • " + c.prompt + " • ?a <answer> or ?hint"
 		}
-		return "No card for that year. Try -yrgtrivia 2018."
+		return "No card for that year. Try ?yrgtrivia 2018."
 	case "score":
 		return s.score()
 	case "trivia":
@@ -164,21 +164,21 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 	}
 	r := &s.current
 	if expired {
-		return "Quiz expired. Start -trivia or reopen -daily."
+		return "Quiz expired. Start ?trivia or reopen ?daily."
 	}
 	if r.q == nil {
-		return "Start -trivia, -geography, -riddle or -daily."
+		return "Start ?trivia, ?geography, ?riddle or ?daily."
 	}
 	if r.daily != "" && r.joined&player == 0 {
-		return "Use -daily to join today's challenge."
+		return "Use ?daily to join today's challenge."
 	}
 	switch name {
 	case "a":
 		if len(args) == 0 || strings.TrimSpace(strings.Join(args, " ")) == "" {
-			return "Use -a <answer>."
+			return "Use ?a <answer>."
 		}
 		if !r.q.accepts(strings.Join(args, " ")) {
-			return "Try again or use -hint."
+			return "Try again or use ?hint."
 		}
 		s.points[index]++
 		return s.finish("Correct, " + user + "! +1")
@@ -192,7 +192,7 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 			first, _ := utf8.DecodeRuneInString(r.q.answer)
 			return fmt.Sprintf("Clue • Starts with %c, %d characters including spaces.", first, utf8.RuneCountInString(r.q.answer))
 		}
-		return "No more clues. Use -a <answer> or -skip."
+		return "No more clues. Use ?a <answer> or ?skip."
 	case "skip":
 		r.votes |= player
 		if r.votes == 3 {

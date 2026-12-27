@@ -33,7 +33,7 @@ func Cite(c Card) string {
 	return label + " • " + c.Text + " • " + c.URL
 }
 
-const Missing = "I couldn’t verify that in the YRG archive. Try -loresearch yrg."
+const Missing = "I couldn’t verify that in the YRG archive. Try ?loresearch yrg."
 
 func Lookup(name, q string) string {
 	if name == "throwback" || name == "thisday" || name == "era" || name == "timeline" || name == "collabs" {
@@ -74,7 +74,7 @@ func Lookup(name, q string) string {
 		return Cite(c)
 	}
 	if len(keys) > 0 {
-		return "Try -lore with • " + strings.Join(keys[:min(10, len(keys))], " • ")
+		return "Try ?lore with • " + strings.Join(keys[:min(10, len(keys))], " • ")
 	}
 	return Missing
 }
@@ -132,7 +132,7 @@ func history(name, q string) string {
 		}
 		labels = append(labels, c.Date+" "+c.Key)
 	}
-	return strings.Join(labels, " → ") + " • -source <key> for evidence"
+	return strings.Join(labels, " → ") + " • ?source <key> for evidence"
 }
 
 // Check only certifies explicit reviewed propositions. A keyword hit alone

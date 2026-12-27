@@ -38,14 +38,14 @@
 <p id="delivery" role="alert" hidden></p>
 <div id="transcript" role="log" aria-label="Local messages" tabindex="0"></div>
 <form id="test">
-<div class="chips"><span>Try</span><button type="button">-ping</button><button type="button">-afk dinner</button><button type="button">-brb</button><button type="button">-repeatreminder 1d 3 stretch</button><button type="button">-remind 10s stretch</button></div>
+<div class="chips"><span>Try</span><button type="button">?ping</button><button type="button">?afk dinner</button><button type="button">?brb</button><button type="button">?repeatreminder 1d 3 stretch</button><button type="button">?remind 10s stretch</button></div>
 <div class="entry"><input id="line" maxlength="256" autocomplete="off" spellcheck="false" placeholder="Type a command or chat message…" aria-label="Test a command or message" required>
 <button id="send" class="primary">Run <span aria-hidden="true">↵</span></button></div>
 </form>
 </section>
 <section><div class="title"><h2>Command controls</h2></div>
-<div class="setting"><div><strong>Ping</strong><p>Respond to -ping</p></div><button class="switch" role="switch" aria-label="Ping" aria-checked="false" id="ping"></button></div>
-<div class="setting"><div><strong>Command help</strong><p>Respond to -help and -commands</p></div><button class="switch" role="switch" aria-label="Command help" aria-checked="false" id="help"></button></div>
+<div class="setting"><div><strong>Ping</strong><p>Respond to ?ping</p></div><button class="switch" role="switch" aria-label="Ping" aria-checked="false" id="ping"></button></div>
+<div class="setting"><div><strong>Command help</strong><p>Respond to ?help and ?commands</p></div><button class="switch" role="switch" aria-label="Command help" aria-checked="false" id="help"></button></div>
 <div class="setting"><div><strong>Local assistant</strong><p id="aiHealth">Checking session…</p></div><button class="switch" role="switch" aria-label="Local assistant for selected profile" aria-checked="false" id="aiConsent"></button></div>
 <dl><div><dt>Target channel</dt><dd id="channel">—</dd></div><div><dt>Local uptime</dt><dd id="uptime">—</dd></div><div><dt>Prefix</dt><dd>-</dd></div></dl>
 <p id="saved" role="status">Checking settings…</p></section></div>
@@ -59,64 +59,64 @@
 <form class="sourceForm" data-provider="words">
 <h3>English dictionary</h3>
 <label>Word<input maxlength="25" name="key" required value="orbit"></label>
-<button>Refresh</button><p role="status">Try -define orbit, -syn orbit or -ant orbit.</p>
+<button>Refresh</button><p role="status">Try ?define orbit, ?syn orbit or ?ant orbit.</p>
 </form>
-<form class="sourceForm" data-provider="movie"><h3>OMDb · films</h3><label>Film and optional year<input name="key" maxlength="80" required value="Inception 2010"></label><button>Refresh</button><p role="status">Requires RAGEGPT_OMDB_API_KEY. Try -movie Inception 2010.</p></form>
+<form class="sourceForm" data-provider="movie"><h3>OMDb · films</h3><label>Film and optional year<input name="key" maxlength="80" required value="Inception 2010"></label><button>Refresh</button><p role="status">Requires RAGEGPT_OMDB_API_KEY. Try ?movie Inception 2010.</p></form>
 <form class="sourceForm" data-provider="tv">
 <h3>TVMaze · television</h3>
 <label>Series and optional episode<input maxlength="80" name="key" required value="Under the Dome S01E01"></label>
-<button>Refresh</button><p role="status">Try -show Under the Dome or -episode Under the Dome S01E01.</p>
+<button>Refresh</button><p role="status">Try ?show Under the Dome or ?episode Under the Dome S01E01.</p>
 </form>
 <form class="sourceForm" data-provider="anime">
 <h3>AniList · anime and manga</h3>
 <label>Anime title or manga:title<input maxlength="80" name="key" required value="Cowboy Bebop"></label>
-<button>Refresh</button><p role="status">Try -anime Cowboy Bebop or refresh manga:Death Note.</p>
+<button>Refresh</button><p role="status">Try ?anime Cowboy Bebop or refresh manga:Death Note.</p>
 </form>
 <form class="sourceForm" data-provider="gameinfo">
 <h3>Steam and PokéAPI</h3>
 <label>Title, App ID or pokemon:name<input maxlength="80" name="key" required value="Portal"></label>
-<button>Refresh</button><p role="status">Try -gameinfo Portal. Refresh 730 for -steamplayers 730 or pokemon:pikachu for -dex 25.</p>
+<button>Refresh</button><p role="status">Try ?gameinfo Portal. Refresh 730 for ?steamplayers 730 or pokemon:pikachu for ?dex 25.</p>
 </form>
 <form class="sourceForm" data-provider="weather">
 <h3>City weather · Open-Meteo</h3>
 <small>Data from <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> and <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>.</small>
 <label>City and optional region<input maxlength="25" name="key" required value="Miami FL"></label>
-<button>Refresh</button><p role="status">Use a city only. Try -weather Miami FL or -forecast Miami FL.</p>
+<button>Refresh</button><p role="status">Use a city only. Try ?weather Miami FL or ?forecast Miami FL.</p>
 </form>
 <form class="sourceForm" data-provider="nba">
 <h3>NBA · ESPN scoreboard</h3>
 <label>Date in US Eastern time<input type="date" name="key"></label>
-<button>Refresh</button><p role="status">Leave blank for today. Try -nba or -nba Heat with the same date.</p>
+<button>Refresh</button><p role="status">Leave blank for today. Try ?nba or ?nba Heat with the same date.</p>
 </form>
 <form class="sourceForm" data-provider="ffz">
 <h3>FrankerFaceZ · room and global</h3>
 <label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>
-<button>Refresh</button><p role="status">Try -ffz.</p>
+<button>Refresh</button><p role="status">Try ?ffz.</p>
 </form>
 <form class="sourceForm" data-provider="bttv">
 <h3>BetterTTV · channel and shared</h3>
 <label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>
-<button>Refresh</button><p role="status">Try -bttv.</p>
+<button>Refresh</button><p role="status">Try ?bttv.</p>
 </form>
 <form class="sourceForm" data-provider="seventv">
 <h3>7TV · sets and changes</h3>
 <label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>
-<button>Refresh</button><p role="status">Try -set and -seventv. Changes require two fresh snapshots.</p>
+<button>Refresh</button><p role="status">Try ?set and ?seventv. Changes require two fresh snapshots.</p>
 </form>
 <form class="sourceForm" data-provider="history">
 <h3>Lurkology · stream history</h3>
 <label>Twitch login<input maxlength="25" name="key" required value="yourragegaming"></label>
-<button>Refresh</button><p role="status">Try -laststream, -streamhistory or -gamesplayed.</p>
+<button>Refresh</button><p role="status">Try ?laststream, ?streamhistory or ?gamesplayed.</p>
 </form>
 <form class="sourceForm" data-provider="potat">
 <h3>PotatBotat · Twitch emotes</h3>
 <label>Twitch emote ID<input maxlength="25" name="key" required value="25"></label>
-<button>Refresh</button><p role="status">Use exact capitalization with -emote, -emoteid and -emotelink.</p>
+<button>Refresh</button><p role="status">Use exact capitalization with ?emote, ?emoteid and ?emotelink.</p>
 </form>
 <form class="sourceForm" data-provider="jaylen">
 <h3>Jaylen · Twitch Events</h3>
 <label>Year, year:page (2026:2) or date (2026-12-10)<input maxlength="25" name="key" required value="2026"></label>
-<button>Refresh</button><p role="status">Try -coverage, -recentevents, -eventday or -raids. Refresh a year for totals.</p>
+<button>Refresh</button><p role="status">Try ?coverage, ?recentevents, ?eventday or ?raids. Refresh a year for totals.</p>
 </form>
 </div>
 <form id="historyView">
@@ -132,7 +132,7 @@
 <section id="operator" hidden>
 <details id="community">
 <summary>Community · <span id="communityUser"></span></summary>
-<p>Both profiles use this screen. Start with -optin profile, then load your card. Use -optin sharing to share it or -optout sharing to hide it.</p>
+<p>Both profiles use this screen. Start with ?optin profile, then load your card. Use ?optin sharing to share it or ?optout sharing to hide it.</p>
 <div class="tools">
 <div>
 <h3>Profile card</h3>
@@ -145,7 +145,7 @@
 <label>Favorite emote code <input id="favorite" maxlength="40" placeholder="Kappa"></label>
 <button data-community="saveCard">Save card</button>
 </div></div>
-<div><h3>My activity</h3><p>Use -optin stats to count messages and commands. Dates are UTC.</p>
+<div><h3>My activity</h3><p>Use ?optin stats to count messages and commands. Dates are UTC.</p>
 <label>Window <select id="statsPeriod"><option>7d</option><option>1d</option><option>30d</option><option>90d</option><option>all</option></select></label>
 <button data-community="breakdown" data-input="statsPeriod">View breakdown</button>
 <p>Joining shares retained counts in activity rankings and community recaps. Leaving keeps your private history.</p><div class="actions"><button data-community="join">Join rankings</button><button data-community="leave">Leave rankings</button></div>
@@ -155,12 +155,12 @@
 <label>Year <input id="recapYear" type="number" min="1000" max="9999" placeholder="Current"></label><div class="actions"><button data-community="personal" data-input="recapYear">My Wrapped</button><button data-community="annual" data-input="recapYear">Community Wrapped</button></div>
 </div>
 <div><h3>Milestone alerts</h3><p>Announce new achievements in the shared simulator transcript. Alerts start off. Silent mode mutes them.</p><div class="actions"><button data-community="alertsOn">Enable alerts</button><button data-community="alertsOff">Disable alerts</button></div></div>
-<div><h3>Feature suggestions</h3><p>Use -suggest in offline mode. You can withdraw a pending idea with -withdraw and its number.</p><button data-community="ideas">View suggestions</button>
+<div><h3>Feature suggestions</h3><p>Use ?suggest in offline mode. You can withdraw a pending idea with ?withdraw and its number.</p><button data-community="ideas">View suggestions</button>
 <label>Idea number <input id="ideaNumber" type="number" min="1" placeholder="1"></label>
 <div class="actions"><button data-community="vote" data-input="ideaNumber">Vote</button><button data-community="unvote" data-input="ideaNumber">Undo vote</button></div>
 <div id="ideaReview"><p>Desktop review · @you</p><div class="actions"><button data-community="approve" data-input="ideaNumber">Approve</button><button data-community="reject" data-input="ideaNumber">Reject pending</button><button data-community="remove" data-input="ideaNumber">Remove notice</button></div></div></div>
 </div><p id="communityResult" role="status"></p></details>
-<details><summary>Local translation</summary><form class="sourceForm" data-provider="translation"><label>Language code and public text<input name="key" required maxlength="80" placeholder="es Hello"></label><button>Translate locally</button><p role="status">Requires local LibreTranslate. This sends the entered phrase to this computer only. Use -tr es Hello to read it.</p></form></details>
+<details><summary>Local translation</summary><form class="sourceForm" data-provider="translation"><label>Language code and public text<input name="key" required maxlength="80" placeholder="es Hello"></label><button>Translate locally</button><p role="status">Requires local LibreTranslate. This sends the entered phrase to this computer only. Use ?tr es Hello to read it.</p></form></details>
 <details id="lastfm"><summary>Last.fm</summary><p>Authorize only your own account. This shared desktop keeps the link until unlink or restart. Both test profiles use the same screen.</p><div class="actions"><button data-fm="start">Start authorization</button><a id="fmLink" hidden target="_blank" rel="noopener noreferrer">Approve on Last.fm</a><button data-fm="confirm">Confirm link</button><button data-fm="unlink">Unlink</button></div><p>Sharing lets the other test profile compare artists and see listening data. Both profiles must opt in.</p><div class="actions"><button data-fm="share">Share music</button><button data-fm="private">Stop sharing</button><select id="fmPeriod" aria-label="Listening period"><option>3month</option><option>7day</option><option>1month</option><option>6month</option><option>12month</option><option>overall</option></select><button data-fm="artists" data-input="fmPeriod">Refresh top artists</button></div><div class="actions"><button data-fm="tracks" data-input="fmPeriod">Top tracks</button><button data-fm="albums" data-input="fmPeriod">Top albums</button><button data-fm="recent">Recent tracks</button><button data-fm="week">Week total</button></div><div class="actions"><input id="fmArtist" aria-label="Artist or artist / track" placeholder="Artist or artist / track" maxlength="150"><button data-fm="artist" data-input="fmArtist">Artist</button><button data-fm="track" data-input="fmArtist">Track</button></div><p id="fmStatus" role="status"></p></details>
 <details><summary>Desktop controls · <span id="simulation"></span></summary>
 <p>These settings affect the simulator only. Anyone using this desktop dashboard can change them.</p>

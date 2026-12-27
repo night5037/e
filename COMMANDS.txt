@@ -1,7 +1,7 @@
 RageGPT  /  YRG command directory
 =================================
 
-256 commands  |  52 aliases  |  Prefix -  |  yourragegaming
+256 commands  |  52 aliases  |  Prefix ?  |  yourragegaming
 
 Preview   These 219 commands run locally as @you or @guest.
 Planned   23 entries have syntax checks only.
@@ -12,7 +12,7 @@ brackets out when typing. Keep emote capitalization. Use double quotes to
 group words. Chat is public, so keep private information out of commands.
 Examples use placeholder names. Access requirements describe the design.
 
-For profile and cookie tests, enable -optin profile and -optin cookies
+For profile and cookie tests, enable ?optin profile and ?optin cookies
 separately on both profiles. Replace example names with @you or @guest.
 Use Refresh Lurkology before commands 098–104. The default window is 7d.
 Eleven Twitch lookups need a recent Windows snapshot. See STEP_BY_STEP.txt.
@@ -55,98 +55,98 @@ INDEX
 FIRST 12
 ========
 
-001  -commands [command]    [Preview]
-     Alias    -help
+001  ?commands [command]    [Preview]
+     Alias    ?help
      Show syntax, aliases and cooldowns for one command.
-     Example  -commands unset
+     Example  ?commands unset
 
-002  -ping    [Preview]
+002  ?ping    [Preview]
      Check whether the bot can respond.
 
-003  -afk [reason]    [Preview]
-     Alias    -away
+003  ?afk [reason]    [Preview]
+     Alias    ?away
      Mark yourself away until ordinary chat resumes. Respond once to a direct
      mention.
-     Example  -afk studying
+     Example  ?afk studying
      Access   Self
 
-004  -gn [note]    [Preview]
-     Alias    -goodnight
+004  ?gn [note]    [Preview]
+     Alias    ?goodnight
      Set a goodnight status until your next ordinary message.
-     Example  -gn early class
+     Example  ?gn early class
      Access   Self
 
-005  -rafk    [Preview]
+005  ?rafk    [Preview]
      Restore the last status within 60 seconds of accidental return.
      Access   Self
 
-006  -remind <duration> <note>    [Preview]
-     Alias    -remindme
+006  ?remind <duration> <note>    [Preview]
+     Alias    ?remindme
      Create a personal reminder with a persistent ID.
-     Example  -remind 20m homework
+     Example  ?remind 20m homework
      Access   Self
 
-007  -reminders [page]    [Preview]
-     Alias    -myreminders
+007  ?reminders [page]    [Preview]
+     Alias    ?myreminders
      List your pending IDs and due times.
-     Example  -reminders 1
+     Example  ?reminders 1
      Access   Self
 
-008  -unset <id>    [Preview]
-     Alias    -cancel
+008  ?unset <id>    [Preview]
+     Alias    ?cancel
      Cancel one of your pending reminders.
-     Example  -unset 42
+     Example  ?unset 42
      Access   Self
 
-009  -block <@user> <feature>    [Preview]
+009  ?block <@user> <feature>    [Preview]
      Prevent targeting by a user for a feature or all features.
-     Example  -block @guest all
+     Example  ?block @guest all
      Access   Self
 
-010  -unblock <@user> <feature>    [Preview]
+010  ?unblock <@user> <feature>    [Preview]
      Remove your chosen block without changing opt-outs.
-     Example  -unblock @guest all
+     Example  ?unblock @guest all
      Access   Self
 
-011  -optout <feature>    [Preview]
+011  ?optout <feature>    [Preview]
      Disable a feature and suppress matching pending interactions.
-     Example  -optout remind
+     Example  ?optout remind
      Access   Self
 
-012  -optin <feature>    [Preview]
+012  ?optin <feature>    [Preview]
      Enable a selected feature while retaining blocks.
-     Example  -optin remind
+     Example  ?optin remind
      Access   Self
 
 
 STATUS
 ======
 
-013  -brb [reason]    [Preview]
+013  ?brb [reason]    [Preview]
      Set a short break with automatic expiry after 15 minutes.
-     Example  -brb food
+     Example  ?brb food
      Access   Self
 
-014  -back    [Preview]
-     Alias    -return
+014  ?back    [Preview]
+     Alias    ?return
      Clear your current away status explicitly.
      Access   Self
 
-015  -status [@user]    [Preview]
+015  ?status [@user]    [Preview]
      Show a voluntarily shared status.
-     Example  -status @guest
+     Example  ?status @guest
 
-016  -awayuntil <time> [note]    [Preview]
+016  ?awayuntil <time> [note]    [Preview]
      Set an away status until the next specified local time.
-     Example  -awayuntil 17:30 class
+     Example  ?awayuntil 17:30 class
      Access   Self
 
-017  -quiet <duration>    [Preview]
+017  ?quiet <duration>    [Preview]
      Temporarily mute bot mentions aimed at you.
-     Example  -quiet 1h
+     Example  ?quiet 1h
      Access   Self
 
-018  -resume    [Preview]
+018  ?resume    [Preview]
      End your temporary quiet period.
      Access   Self
 
@@ -154,46 +154,46 @@ STATUS
 REMINDERS
 =========
 
-019  -remindat <date> <time> <note>    [Preview]
+019  ?remindat <date> <time> <note>    [Preview]
      Schedule a one-time local reminder.
-     Example  -remindat 2027-02-10 18:00 practice
+     Example  ?remindat 2027-02-10 18:00 practice
      Access   Self
 
-020  -snooze <id> <duration>    [Preview]
+020  ?snooze <id> <duration>    [Preview]
      Delay your recent reminder from now.
-     Example  -snooze 42 10m
+     Example  ?snooze 42 10m
      Access   Self
 
-021  -reschedule <id> <duration>    [Preview]
+021  ?reschedule <id> <duration>    [Preview]
      Move a pending reminder relative to now.
-     Example  -reschedule 43 2h
+     Example  ?reschedule 43 2h
      Access   Self
 
-022  -repeatreminder <interval> <count> <note>    [Preview]
+022  ?repeatreminder <interval> <count> <note>    [Preview]
      Schedule up to seven daily or weekly notices.
-     Example  -repeatreminder 1d 3 stretch
+     Example  ?repeatreminder 1d 3 stretch
      Access   Self
 
-023  -reminduser <@user> <duration> <note>    [Preview]
+023  ?reminduser <@user> <duration> <note>    [Preview]
      Schedule a reminder for a consenting recipient.
-     Example  -reminduser @guest 30m meetup
+     Example  ?reminduser @guest 30m meetup
      Access   Opt-in
 
-024  -nextchat <@user> <note>    [Preview]
+024  ?nextchat <@user> <note>    [Preview]
      Queue a notice for a consenting user's next chat here.
-     Example  -nextchat @guest check schedule
+     Example  ?nextchat @guest check schedule
      Access   Opt-in
 
-025  -nextreminder    [Preview]
+025  ?nextreminder    [Preview]
      Show time remaining on your nearest scheduled notice.
      Access   Self
 
-026  -pausealerts <duration>    [Preview]
+026  ?pausealerts <duration>    [Preview]
      Hold your scheduled notices temporarily.
-     Example  -pausealerts 2h
+     Example  ?pausealerts 2h
      Access   Self
 
-027  -unpausealerts    [Preview]
+027  ?unpausealerts    [Preview]
      Resume paused scheduled notices.
      Access   Self
 
@@ -201,50 +201,50 @@ REMINDERS
 PREFERENCES
 ===========
 
-028  -timezone <zone>    [Preview]
-     Alias    -tz
+028  ?timezone <zone>    [Preview]
+     Alias    ?tz
      Set your preferred IANA timezone.
-     Example  -timezone America/New_York
+     Example  ?timezone America/New_York
      Access   Self
 
-029  -clockformat <format>    [Preview]
+029  ?clockformat <format>    [Preview]
      Choose 12h or 24h reminder times.
-     Example  -clockformat 24h
+     Example  ?clockformat 24h
      Access   Self
 
-030  -unping <on/off>    [Preview]
+030  ?unping <on/off>    [Preview]
      Suppress direct tags in replies to you.
-     Example  -unping on
+     Example  ?unping on
      Access   Self
 
-031  -compact <on/off>    [Preview]
+031  ?compact <on/off>    [Preview]
      Choose shorter replies for your requests.
-     Example  -compact on
+     Example  ?compact on
      Access   Self
 
-032  -silent <on/off>    [Preview]
+032  ?silent <on/off>    [Preview]
      Suppress routine error replies to your commands.
-     Example  -silent on
+     Example  ?silent on
      Access   Self
 
-033  -language <code>    [Preview]
-     Alias    -lang
+033  ?language <code>    [Preview]
+     Alias    ?lang
      Choose an installed interface language.
-     Example  -language en
+     Example  ?language en
      Access   Self
 
 
 PRIVACY
 -------
 
-034  -privacy    [Preview]
+034  ?privacy    [Preview]
      Explain how to control saved bot data.
 
-035  -mydata    [Preview]
+035  ?mydata    [Preview]
      Explain how to get a private copy of saved data.
      Access   Self
 
-036  -forgetme    [Preview]
+036  ?forgetme    [Preview]
      Open the process for verified data deletion.
      Access   Self
 
@@ -252,1002 +252,1002 @@ PRIVACY
 ALIASES
 -------
 
-037  -alias <shortcut> <command> [args]    [Preview]
+037  ?alias <shortcut> <command> [args]    [Preview]
      Save a private shortcut for an allowed command.
-     Example  -alias pending reminders
+     Example  ?alias pending reminders
      Access   Self
 
-038  -aliases [page]    [Preview]
+038  ?aliases [page]    [Preview]
      List your shortcut names only.
-     Example  -aliases 1
+     Example  ?aliases 1
      Access   Self
 
-039  -unalias <shortcut>    [Preview]
+039  ?unalias <shortcut>    [Preview]
      Remove one of your shortcuts.
-     Example  -unalias pending
+     Example  ?unalias pending
      Access   Self
 
 
 PROFILES
 ========
 
-040  -profile [@user]    [Preview]
+040  ?profile [@user]    [Preview]
      Display an opted-in public profile card.
-     Example  -profile @alex
+     Example  ?profile @alex
      Access   Opt-in
 
-041  -bio <text>    [Preview]
+041  ?bio <text>    [Preview]
      Set a short public profile introduction.
-     Example  -bio Here for offline chat
+     Example  ?bio Here for offline chat
      Access   Opt-in
 
-042  -clearbio    [Preview]
+042  ?clearbio    [Preview]
      Remove your public introduction.
      Access   Self
 
-043  -titlebadge <title>    [Preview]
+043  ?titlebadge <title>    [Preview]
      Equip an earned profile title.
-     Example  -titlebadge Regular
+     Example  ?titlebadge Regular
      Access   Opt-in
 
-044  -joindate    [Preview]
+044  ?joindate    [Preview]
      Show when you opted into community profiles.
      Access   Opt-in
 
-045  -profilecolor <hex>    [Preview]
+045  ?profilecolor <hex>    [Preview]
      Select a color for your website profile.
-     Example  -profilecolor #CC1122
+     Example  ?profilecolor #CC1122
      Access   Opt-in
 
 
 STATS
 =====
 
-046  -linecount [@user] [period]    [Preview]
+046  ?linecount [@user] [period]    [Preview]
      Count eligible messages recorded during opt-in.
-     Example  -linecount @alex 7d
+     Example  ?linecount @alex 7d
      Access   Opt-in
 
-047  -topchatters [period]    [Preview]
+047  ?topchatters [period]    [Preview]
      Rank consenting participants by recorded message totals.
-     Example  -topchatters 7d
+     Example  ?topchatters 7d
      Access   Opt-in
 
-048  -offlinerscore [@user]    [Preview]
+048  ?offlinerscore [@user]    [Preview]
      Show the percentage of recorded messages sent offline.
-     Example  -offlinerscore @alex
+     Example  ?offlinerscore @alex
      Access   Opt-in
 
-049  -offliners [period]    [Preview]
+049  ?offliners [period]    [Preview]
      Show leading offline participants by active days.
-     Example  -offliners 30d
+     Example  ?offliners 30d
      Access   Opt-in | Offline only
 
-050  -streak    [Preview]
+050  ?streak    [Preview]
      Show consecutive active UTC days.
      Access   Opt-in
 
-051  -activity [period]    [Preview]
+051  ?activity [period]    [Preview]
      Show your active days and average messages per active day.
-     Example  -activity 7d
+     Example  ?activity 7d
      Access   Opt-in
 
-052  -wrapped [year]    [Preview]
+052  ?wrapped [year]    [Preview]
      Summarize your recorded year of community activity.
-     Example  -wrapped 2026
+     Example  ?wrapped 2026
      Access   Opt-in
 
-053  -myrank [period]    [Preview]
+053  ?myrank [period]    [Preview]
      Show your position among sharing participants.
-     Example  -myrank 30d
+     Example  ?myrank 30d
      Access   Opt-in
 
-054  -commandstats [period]    [Preview]
+054  ?commandstats [period]    [Preview]
      List your three most frequently used commands.
-     Example  -commandstats 7d
+     Example  ?commandstats 7d
      Access   Opt-in
 
 
 COOKIES
 -------
 
-055  -cookie <@user>    [Preview]
-     Alias    -giftcookie
+055  ?cookie <@user>    [Preview]
+     Alias    ?giftcookie
      Give one symbolic cookie to a consenting participant.
-     Example  -cookie @alex
+     Example  ?cookie @alex
      Access   Opt-in | Offline only
 
-056  -cookies [@user]    [Preview]
-     Alias    -checkcookie
+056  ?cookies [@user]    [Preview]
+     Alias    ?checkcookie
      Show total virtual cookies received.
-     Example  -cookies @alex
+     Example  ?cookies @alex
      Access   Opt-in
 
-057  -cookiestats    [Preview]
+057  ?cookiestats    [Preview]
      Compare your sent and received cookies.
      Access   Opt-in
 
-058  -gifters [period]    [Preview]
+058  ?gifters [period]    [Preview]
      Rank virtual cookie senders.
-     Example  -gifters 7d
+     Example  ?gifters 7d
      Access   Opt-in | Offline only
 
-059  -cookiejar [period]    [Preview]
+059  ?cookiejar [period]    [Preview]
      Count community cookies exchanged.
-     Example  -cookiejar 30d
+     Example  ?cookiejar 30d
      Access   Anyone | Offline only
 
 
 ACHIEVEMENTS
 ============
 
-060  -achievements [page]    [Preview]
+060  ?achievements [page]    [Preview]
      Show your unlocked community milestones.
-     Example  -achievements 1
+     Example  ?achievements 1
      Access   Opt-in
 
-061  -progress <achievement>    [Preview]
+061  ?progress <achievement>    [Preview]
      Check progress toward a listed milestone.
-     Example  -progress Regular
+     Example  ?progress Regular
      Access   Opt-in
 
-062  -milestones [page]    [Preview]
+062  ?milestones [page]    [Preview]
      List public achievement criteria.
-     Example  -milestones 1
+     Example  ?milestones 1
 
 
 POLLS
 =====
 
-063  -poll <question> <choice1> <choice2>    [Preview]
+063  ?poll <question> <choice1> <choice2>    [Preview]
      Open a five-minute poll using quoted text for multiword entries.
-     Example  -poll "Next meetup?" Friday Saturday
+     Example  ?poll "Next meetup?" Friday Saturday
      Access   Owner | Offline only
 
-064  -vote <option>    [Preview]
+064  ?vote <option>    [Preview]
      Select or update your vote in the open poll.
-     Example  -vote 2
+     Example  ?vote 2
      Access   Anyone | Offline only
 
-065  -pollstatus    [Preview]
+065  ?pollstatus    [Preview]
      Show the current choices and time remaining.
      Access   Anyone | Offline only
 
-066  -endpoll    [Preview]
+066  ?endpoll    [Preview]
      Close the open poll early and publish aggregate totals.
      Access   Owner | Offline only
 
-067  -pollresults    [Preview]
+067  ?pollresults    [Preview]
      Show totals from the last completed poll.
 
 
 COMMUNITY
 =========
 
-068  -suggest <idea>    [Preview]
+068  ?suggest <idea>    [Preview]
      Send a public idea to the bot owner's review queue.
-     Example  -suggest Add a monthly meetup
+     Example  ?suggest Add a monthly meetup
      Access   Anyone | Offline only
 
-069  -withdraw <id>    [Preview]
+069  ?withdraw <id>    [Preview]
      Remove your own pending suggestion.
-     Example  -withdraw 12
+     Example  ?withdraw 12
      Access   Self
 
-070  -noticeboard    [Preview]
-     Alias    -board
+070  ?noticeboard    [Preview]
+     Alias    ?board
      Show the latest approved community notice.
 
 
 TWITCH
 ======
 
-071  -streaminfo [channel]    [Preview]
-     Alias    -si
+071  ?streaminfo [channel]    [Preview]
+     Alias    ?si
      Summarize the stream in one line.
-     Example  -streaminfo yourragegaming
+     Example  ?streaminfo yourragegaming
 
-072  -uptime [channel]    [Preview]
+072  ?uptime [channel]    [Preview]
      Show elapsed time since the broadcast began.
-     Example  -uptime yourragegaming
+     Example  ?uptime yourragegaming
 
-073  -title [channel]    [Preview]
+073  ?title [channel]    [Preview]
      Show the current channel title.
-     Example  -title yourragegaming
+     Example  ?title yourragegaming
 
-074  -game [channel]    [Preview]
-     Alias    -category
+074  ?game [channel]    [Preview]
+     Alias    ?category
      Show the configured Twitch category.
-     Example  -game yourragegaming
+     Example  ?game yourragegaming
 
-075  -viewers [channel]    [Preview]
+075  ?viewers [channel]    [Preview]
      Show current concurrent viewers.
-     Example  -viewers yourragegaming
+     Example  ?viewers yourragegaming
 
-076  -channel [channel]    [Preview]
+076  ?channel [channel]    [Preview]
      Link to the official Twitch channel.
-     Example  -channel yourragegaming
+     Example  ?channel yourragegaming
 
-077  -tags [channel]    [Preview]
+077  ?tags [channel]    [Preview]
      List up to five channel tags.
-     Example  -tags yourragegaming
+     Example  ?tags yourragegaming
 
-078  -streamlanguage [channel]    [Preview]
+078  ?streamlanguage [channel]    [Preview]
      Show the channel broadcast language.
-     Example  -streamlanguage yourragegaming
+     Example  ?streamlanguage yourragegaming
 
-079  -schedule [channel]    [Preview]
+079  ?schedule [channel]    [Preview]
      Link to the broadcaster's public schedule.
-     Example  -schedule yourragegaming
+     Example  ?schedule yourragegaming
 
-080  -nextstream [channel]    [Planned]
+080  ?nextstream [channel]    [Planned]
      Show the next uncanceled scheduled segment in UTC.
-     Example  -nextstream yourragegaming
+     Example  ?nextstream yourragegaming
 
-081  -chatmode [channel]    [Preview]
+081  ?chatmode [channel]    [Preview]
      Summarize public chat restrictions.
-     Example  -chatmode yourragegaming
+     Example  ?chatmode yourragegaming
 
-082  -slowmode [channel]    [Preview]
+082  ?slowmode [channel]    [Preview]
      Check the channel's minimum interval between messages.
-     Example  -slowmode yourragegaming
+     Example  ?slowmode yourragegaming
 
-083  -followmode [channel]    [Preview]
+083  ?followmode [channel]    [Preview]
      Explain the channel's minimum follow duration for chat.
-     Example  -followmode yourragegaming
+     Example  ?followmode yourragegaming
 
-084  -mc <login>    [Access review]
-     Alias    -modcheck
+084  ?mc <login>    [Access review]
+     Alias    ?modcheck
      Check a moderator badge on recent channel activity.
-     Example  -mc exampleuser
+     Example  ?mc exampleuser
 
-085  -vc <login>    [Access review]
-     Alias    -vipcheck
+085  ?vc <login>    [Access review]
+     Alias    ?vipcheck
      Check a VIP badge on recent channel activity.
-     Example  -vc exampleuser
+     Example  ?vc exampleuser
 
-086  -sharedchat [channel]    [Planned]
+086  ?sharedchat [channel]    [Planned]
      List channels participating in a shared chat session.
-     Example  -sharedchat yourragegaming
+     Example  ?sharedchat yourragegaming
 
-087  -channelid [channel]    [Preview]
+087  ?channelid [channel]    [Preview]
      Resolve a broadcaster login to a Twitch channel ID.
-     Example  -channelid yourragegaming
+     Example  ?channelid yourragegaming
 
-088  -badges [channel]    [Planned]
+088  ?badges [channel]    [Planned]
      List available channel badge sets.
-     Example  -badges yourragegaming
+     Example  ?badges yourragegaming
 
-089  -categoryid <category>    [Planned]
+089  ?categoryid <category>    [Planned]
      Resolve an exact game or category name to a Twitch ID.
-     Example  -categoryid Just Chatting
+     Example  ?categoryid Just Chatting
 
-090  -channelage [channel]    [Preview]
+090  ?channelage [channel]    [Preview]
      Show when the broadcaster account was created.
-     Example  -channelage yourragegaming
+     Example  ?channelage yourragegaming
 
 
 STREAM HISTORY
 ==============
 
-091  -downtime [channel]    [Preview]
+091  ?downtime [channel]    [Preview]
      Time since the last recorded stream ended.
-     Example  -downtime yourragegaming
+     Example  ?downtime yourragegaming
 
-092  -laststream [channel]    [Preview]
+092  ?laststream [channel]    [Preview]
      Summarize the most recent completed broadcast.
-     Example  -laststream yourragegaming
+     Example  ?laststream yourragegaming
 
-093  -vod [channel]    [Preview]
+093  ?vod [channel]    [Preview]
      Link the latest available public Twitch archive.
-     Example  -vod yourragegaming
+     Example  ?vod yourragegaming
 
-094  -vods [channel]    [Preview]
+094  ?vods [channel]    [Preview]
      Link to the public past broadcasts directory.
-     Example  -vods yourragegaming
+     Example  ?vods yourragegaming
 
-095  -streamhistory [channel]    [Preview]
+095  ?streamhistory [channel]    [Preview]
      List dates and durations for three completed streams.
-     Example  -streamhistory yourragegaming
+     Example  ?streamhistory yourragegaming
 
-096  -gamesplayed [channel]    [Preview]
+096  ?gamesplayed [channel]    [Preview]
      Show category changes in the latest recorded stream.
-     Example  -gamesplayed yourragegaming
+     Example  ?gamesplayed yourragegaming
 
-097  -lastplayed <category>    [Preview]
+097  ?lastplayed <category>    [Preview]
      Find the latest appearance of a category in 30 days of records.
-     Example  -lastplayed Minecraft
+     Example  ?lastplayed Minecraft
 
-098  -peak [period]    [Preview]
+098  ?peak [period]    [Preview]
      Return the highest recorded concurrent viewer count.
-     Example  -peak 7d
+     Example  ?peak 7d
 
-099  -hourslive [period]    [Preview]
+099  ?hourslive [period]    [Preview]
      Total broadcast hours over a supported period.
-     Example  -hourslive 30d
+     Example  ?hourslive 30d
 
-100  -avgviewers [period]    [Preview]
+100  ?avgviewers [period]    [Preview]
      Show mean concurrent viewers over a streaming window.
-     Example  -avgviewers 7d
+     Example  ?avgviewers 7d
 
-101  -streamcount [period]    [Preview]
+101  ?streamcount [period]    [Preview]
      Count completed broadcasts in the requested window.
-     Example  -streamcount 7d
+     Example  ?streamcount 7d
 
-102  -chatactivity [channel]    [Preview]
+102  ?chatactivity [channel]    [Preview]
      Show the latest available stream chat rate.
-     Example  -chatactivity yourragegaming
+     Example  ?chatactivity yourragegaming
 
-103  -uniquechatters [period]    [Preview]
+103  ?uniquechatters [period]    [Preview]
      Report distinct chatters from an aggregated channel window.
-     Example  -uniquechatters 7d
+     Example  ?uniquechatters 7d
 
-104  -chatvolume [period]    [Preview]
+104  ?chatvolume [period]    [Preview]
      Show the channel's aggregate message volume.
-     Example  -chatvolume 7d
+     Example  ?chatvolume 7d
 
-105  -logs    [Access review]
+105  ?logs    [Access review]
      Link to Lurkology's public channel log search.
 
 
 EVENTS
 ======
 
-106  -events [channel] [year]    [Preview]
+106  ?events [channel] [year]    [Preview]
      Summarize indexed event counts by category.
-     Example  -events yourragegaming 2026
+     Example  ?events yourragegaming 2026
 
-107  -recentevents [channel]    [Preview]
+107  ?recentevents [channel]    [Preview]
      List the three latest indexed public event types and times.
-     Example  -recentevents yourragegaming
+     Example  ?recentevents yourragegaming
 
-108  -eventsearch <type> [year]    [Preview]
+108  ?eventsearch <type> [year]    [Preview]
      Count indexed events of a public type for the channel.
-     Example  -eventsearch raid 2026
+     Example  ?eventsearch raid 2026
 
-109  -eventday <date>    [Preview]
+109  ?eventday <date>    [Preview]
      Summarize public events recorded on a calendar date.
-     Example  -eventday 2026-12-10
+     Example  ?eventday 2026-12-10
 
-110  -coverage [channel]    [Preview]
+110  ?coverage [channel]    [Preview]
      Show the indexed date range and source availability.
-     Example  -coverage yourragegaming
+     Example  ?coverage yourragegaming
 
-111  -subgifters [year]    [Planned]
+111  ?subgifters [year]    [Planned]
      Show gift totals for the top three ranks without naming accounts.
-     Example  -subgifters 2026
+     Example  ?subgifters 2026
 
-112  -giftbomb [year]    [Planned]
+112  ?giftbomb [year]    [Planned]
      Show the largest recorded single gift drop.
-     Example  -giftbomb 2026
+     Example  ?giftbomb 2026
 
-113  -subevents [year]    [Preview]
+113  ?subevents [year]    [Preview]
      Separate new sub events and resub events in the index.
-     Example  -subevents 2026
+     Example  ?subevents 2026
 
-114  -raids [channel] [year]    [Preview]
+114  ?raids [channel] [year]    [Preview]
      Show recent incoming raid dates and sizes where available.
-     Example  -raids yourragegaming 2026
+     Example  ?raids yourragegaming 2026
 
-115  -announcements [year]    [Preview]
+115  ?announcements [year]    [Preview]
      Show recent announcement dates and link to the event index.
-     Example  -announcements 2026
+     Example  ?announcements 2026
 
-116  -comparechannels <channel> [year]    [Planned]
+116  ?comparechannels <channel> [year]    [Planned]
      Compare aggregated gifter overlap against YourRAGE.
-     Example  -comparechannels kaicenat 2026
+     Example  ?comparechannels kaicenat 2026
 
-117  -giftvolume [year]    [Preview]
+117  ?giftvolume [year]    [Preview]
      Show total gifted subscriptions recorded for the channel.
-     Example  -giftvolume 2026
+     Example  ?giftvolume 2026
 
 
 EMOTES
 ======
 
-118  -emote <code>    [Preview]
+118  ?emote <code>    [Preview]
      Resolve an active emote by exact case-sensitive name.
-     Example  -emote Kappa
+     Example  ?emote Kappa
 
-119  -set [channel]    [Preview]
-     Alias    -emoteset
+119  ?set [channel]    [Preview]
+     Alias    ?emoteset
      Count entries in the selected 7TV set.
-     Example  -set yourragegaming
+     Example  ?set yourragegaming
 
-120  -seventv [channel]    [Preview]
-     Alias    -7tv
+120  ?seventv [channel]    [Preview]
+     Alias    ?7tv
      Link to the channel's public 7TV profile.
-     Example  -seventv yourragegaming
+     Example  ?seventv yourragegaming
 
-121  -bttv [channel]    [Preview]
+121  ?bttv [channel]    [Preview]
      Count channel and shared BetterTTV emotes separately.
-     Example  -bttv yourragegaming
+     Example  ?bttv yourragegaming
 
-122  -ffz [channel]    [Preview]
+122  ?ffz [channel]    [Preview]
      List up to five primary FrankerFaceZ emotes.
-     Example  -ffz yourragegaming
+     Example  ?ffz yourragegaming
 
-123  -twitchemotes [channel]    [Preview]
+123  ?twitchemotes [channel]    [Preview]
      Count Twitch channel emotes by type.
-     Example  -twitchemotes yourragegaming
+     Example  ?twitchemotes yourragegaming
 
-124  -emotes [channel]    [Preview]
+124  ?emotes [channel]    [Preview]
      List representative channel emotes across providers.
-     Example  -emotes yourragegaming
+     Example  ?emotes yourragegaming
 
-125  -ecount [channel]    [Preview]
+125  ?ecount [channel]    [Preview]
      Count distinct active emote codes across providers.
-     Example  -ecount yourragegaming
+     Example  ?ecount yourragegaming
 
-126  -emotesearch <fragment>    [Preview]
+126  ?emotesearch <fragment>    [Preview]
      Find up to five active codes matching a substring.
-     Example  -emotesearch clap
+     Example  ?emotesearch clap
 
-127  -emoteid <code>    [Preview]
+127  ?emoteid <code>    [Preview]
      Show provider-specific IDs for an active code.
-     Example  -emoteid Kappa
+     Example  ?emoteid Kappa
 
-128  -emotelink <code>    [Preview]
+128  ?emotelink <code>    [Preview]
      Link to a public provider page or official CDN asset.
-     Example  -emotelink Kappa
+     Example  ?emotelink Kappa
 
-129  -animated [channel]    [Preview]
+129  ?animated [channel]    [Preview]
      List active channel codes confirmed to support animation.
-     Example  -animated yourragegaming
+     Example  ?animated yourragegaming
 
-130  -emoteconflicts [channel]    [Preview]
+130  ?emoteconflicts [channel]    [Preview]
      Find codes shared by multiple active emote providers.
-     Example  -emoteconflicts yourragegaming
+     Example  ?emoteconflicts yourragegaming
 
-131  -recentlyadded [channel]    [Preview]
+131  ?recentlyadded [channel]    [Preview]
      List recent additions observed on the active 7TV set.
-     Example  -recentlyadded yourragegaming
+     Example  ?recentlyadded yourragegaming
 
-132  -removedemotes [channel]    [Preview]
+132  ?removedemotes [channel]    [Preview]
      Show recently observed removals from the active 7TV set.
-     Example  -removedemotes yourragegaming
+     Example  ?removedemotes yourragegaming
 
-133  -topemotes [period]    [Preview]
+133  ?topemotes [period]    [Preview]
      Rank the most used channel emotes in a supported time window.
-     Example  -topemotes 7d
+     Example  ?topemotes 7d
 
-134  -emoteoftheday    [Preview]
-     Alias    -eotd
+134  ?emoteoftheday    [Preview]
+     Alias    ?eotd
      Select a stable daily feature from the active channel set.
 
-135  -globalemotes <provider>    [Preview]
+135  ?globalemotes <provider>    [Preview]
      Count available global emotes for a supported provider.
-     Example  -globalemotes twitch
+     Example  ?globalemotes twitch
 
 
 MUSIC
 =====
 
-136  -song [@user]    [Preview]
-     Aliases  -fm, -np, -lastfm
+136  ?song [@user]    [Preview]
+     Aliases  ?fm, ?np, ?lastfm
      Show the current or most recent track.
-     Example  -song @CB
+     Example  ?song @CB
      Access   Opt-in
 
-137  -scrobbles [@user]    [Preview]
+137  ?scrobbles [@user]    [Preview]
      Count plays recorded on a linked profile.
-     Example  -scrobbles @CB
+     Example  ?scrobbles @CB
      Access   Opt-in
 
-138  -plays <artist> [@user]    [Preview]
+138  ?plays <artist> [@user]    [Preview]
      Count plays of a named artist.
-     Example  -plays SZA @CB
+     Example  ?plays SZA @CB
      Access   Opt-in
 
-139  -trackplays <artist> / <track> [@user]    [Preview]
+139  ?trackplays <artist> / <track> [@user]    [Preview]
      Count plays of one song.
-     Example  -trackplays SZA / Saturn @CB
+     Example  ?trackplays SZA / Saturn @CB
      Access   Opt-in
 
-140  -whoknows <artist>    [Preview]
-     Alias    -wk
+140  ?whoknows <artist>    [Preview]
+     Alias    ?wk
      Rank up to three participating listeners for an artist.
-     Example  -whoknows SZA
+     Example  ?whoknows SZA
      Access   Opt-in
 
-141  -topartists [period] [@user]    [Preview]
-     Alias    -ta
+141  ?topartists [period] [@user]    [Preview]
+     Alias    ?ta
      List up to three favorite artists over a period.
-     Example  -topartists 7day @CB
+     Example  ?topartists 7day @CB
      Access   Opt-in
 
-142  -toptracks [period] [@user]    [Preview]
-     Alias    -tt
+142  ?toptracks [period] [@user]    [Preview]
+     Alias    ?tt
      List up to three most played songs.
-     Example  -toptracks 1month @CB
+     Example  ?toptracks 1month @CB
      Access   Opt-in
 
-143  -topalbums [period] [@user]    [Preview]
-     Alias    -tal
+143  ?topalbums [period] [@user]    [Preview]
+     Alias    ?tal
      List up to three most played albums.
-     Example  -topalbums 1month @CB
+     Example  ?topalbums 1month @CB
      Access   Opt-in
 
-144  -compat <@user>    [Preview]
-     Alias    -compare
+144  ?compat <@user>    [Preview]
+     Alias    ?compare
      Compare your top 50 artists over 90 days using shared names.
-     Example  -compat @Jay
+     Example  ?compat @Jay
      Access   Opt-in
 
-145  -topcompat [period]    [Preview]
-     Alias    -musicmatch
+145  ?topcompat [period]    [Preview]
+     Alias    ?musicmatch
      Find your strongest shared-artist match among volunteers.
-     Example  -topcompat 3month
+     Example  ?topcompat 3month
      Access   Opt-in
 
-146  -recenttracks [count]    [Preview]
+146  ?recenttracks [count]    [Preview]
      List your latest one to three completed scrobbles.
-     Example  -recenttracks 2
+     Example  ?recenttracks 2
      Access   Opt-in
 
-147  -weekplays    [Preview]
+147  ?weekplays    [Preview]
      Count your completed plays over seven days.
      Access   Opt-in
 
-148  -linklastfm    [Preview]
-     Alias    -linkfm
+148  ?linklastfm    [Preview]
+     Alias    ?linkfm
      Start linking your Last.fm profile through the dashboard.
      Access   Self
 
-149  -unlinklastfm    [Preview]
-     Alias    -unlinkfm
+149  ?unlinklastfm    [Preview]
+     Alias    ?unlinkfm
      Remove your music link and cached rankings.
      Access   Self
 
-150  -similarartists <artist>    [Preview]
+150  ?similarartists <artist>    [Preview]
      Suggest related artists using public similarity data.
-     Example  -similarartists SZA
+     Example  ?similarartists SZA
 
-151  -artisttags <artist>    [Preview]
+151  ?artisttags <artist>    [Preview]
      Show the leading genre tags for an artist.
-     Example  -artisttags Tems
+     Example  ?artisttags Tems
 
 
 SPORTS
 ======
 
-152  -nba [team] [date]    [Preview]
+152  ?nba [team] [date]    [Preview]
      Get NBA scores or scheduled tipoffs for the selected day.
-     Example  -nba MIA 2026-03-10
+     Example  ?nba MIA 2026-03-10
 
-153  -nbateam <team>    [Planned]
+153  ?nbateam <team>    [Planned]
      Look up a franchise and its conference and division.
-     Example  -nbateam MIA
+     Example  ?nbateam MIA
 
-154  -nbaplayer <player>    [Planned]
+154  ?nbaplayer <player>    [Planned]
      Look up a player’s listed position and team.
-     Example  -nbaplayer Bam Adebayo
+     Example  ?nbaplayer Bam Adebayo
 
-155  -nbah2h <team> <opponent> [season]    [Planned]
+155  ?nbah2h <team> <opponent> [season]    [Planned]
      Summarize completed head-to-head games in a season.
-     Example  -nbah2h MIA WAS 2025
+     Example  ?nbah2h MIA WAS 2025
 
-156  -nfl [team] [week]    [Access review]
+156  ?nfl [team] [week]    [Access review]
      Get NFL scores by team or week.
-     Example  -nfl MIA 2
+     Example  ?nfl MIA 2
 
-157  -mlb [team] [date]    [Access review]
+157  ?mlb [team] [date]    [Access review]
      Show MLB games and inning status.
-     Example  -mlb NYY
+     Example  ?mlb NYY
 
-158  -nhl [team] [date]    [Access review]
+158  ?nhl [team] [date]    [Access review]
      Show NHL games with period and overtime status.
-     Example  -nhl NYR
+     Example  ?nhl NYR
 
-159  -cbb [school] [date]    [Access review]
-     Alias    -ncaab
+159  ?cbb [school] [date]    [Access review]
+     Alias    ?ncaab
      Get college basketball scores for a school.
-     Example  -cbb Duke
+     Example  ?cbb Duke
 
-160  -cfb [school] [week]    [Access review]
-     Alias    -ncaaf
+160  ?cfb [school] [week]    [Access review]
+     Alias    ?ncaaf
      Get college football scores by school and week.
-     Example  -cfb Miami 5
+     Example  ?cfb Miami 5
 
-161  -pl [club] [date]    [Access review]
-     Alias    -epl
+161  ?pl [club] [date]    [Access review]
+     Alias    ?epl
      Show Premier League fixtures or scores.
-     Example  -pl Arsenal
+     Example  ?pl Arsenal
 
-162  -ucl [club] [date]    [Access review]
+162  ?ucl [club] [date]    [Access review]
      Show Champions League fixtures and scores.
-     Example  -ucl Inter
+     Example  ?ucl Inter
 
-163  -laliga [club] [date]    [Access review]
+163  ?laliga [club] [date]    [Access review]
      Show Spanish top-flight fixtures or results.
-     Example  -laliga Sevilla
+     Example  ?laliga Sevilla
 
-164  -seriea [club] [date]    [Access review]
+164  ?seriea [club] [date]    [Access review]
      Show Italian top-flight fixtures or results.
-     Example  -seriea Roma
+     Example  ?seriea Roma
 
-165  -bundesliga [club] [date]    [Access review]
+165  ?bundesliga [club] [date]    [Access review]
      Show German top-flight fixtures or scores.
-     Example  -bundesliga Dortmund
+     Example  ?bundesliga Dortmund
 
 
 WEATHER
 -------
 
-166  -weather <city>    [Preview]
-     Alias    -wx
+166  ?weather <city>    [Preview]
+     Alias    ?wx
      Show temperature and current conditions.
-     Example  -weather Miami FL
+     Example  ?weather Miami FL
 
-167  -forecast <city>    [Preview]
+167  ?forecast <city>    [Preview]
      Show the next three daily highs.
-     Example  -forecast Chicago IL
+     Example  ?forecast Chicago IL
 
-168  -rain <city>    [Preview]
+168  ?rain <city>    [Preview]
      Show the highest rain probability over six hours.
-     Example  -rain Seattle WA
+     Example  ?rain Seattle WA
 
-169  -sunset <city>    [Preview]
+169  ?sunset <city>    [Preview]
      Get local sunrise and sunset times.
-     Example  -sunset Boston MA
+     Example  ?sunset Boston MA
 
 
 TIME
 ====
 
-170  -time <zone>    [Preview]
-     Alias    -localtime
+170  ?time <zone>    [Preview]
+     Alias    ?localtime
      Show local time in a named time zone.
-     Example  -time Asia/Tokyo
+     Example  ?time Asia/Tokyo
 
-171  -timeconvert <date> <time> <from> <to>    [Preview]
-     Alias    -tzconvert
+171  ?timeconvert <date> <time> <from> <to>    [Preview]
+     Alias    ?tzconvert
      Convert a date and time between zones.
-     Example  -timeconvert 2026-12-24 20:00 America/New_York Europe/London
+     Example  ?timeconvert 2026-12-24 20:00 America/New_York Europe/London
 
-172  -until <date> [zone]    [Preview]
+172  ?until <date> [zone]    [Preview]
      Count down to midnight on a date, defaulting to UTC.
-     Example  -until 2027-01-01 UTC
+     Example  ?until 2027-01-01 UTC
 
-173  -weekday <date>    [Preview]
+173  ?weekday <date>    [Preview]
      Find the day of the week for a calendar date.
-     Example  -weekday 2026-12-24
+     Example  ?weekday 2026-12-24
 
 
 TV
 ==
 
-174  -show <title>    [Preview]
-     Alias    -tv
+174  ?show <title>    [Preview]
+     Alias    ?tv
      Find a TV series and its premiere year.
-     Example  -show Under the Dome
+     Example  ?show Under the Dome
 
-175  -episode <series> <SxxExx>    [Preview]
+175  ?episode <series> <SxxExx>    [Preview]
      Look up an episode title without spoilers.
-     Example  -episode Under the Dome S01E01
+     Example  ?episode Under the Dome S01E01
 
-176  -nextair <series>    [Preview]
+176  ?nextair <series>    [Preview]
      Show the next scheduled episode.
-     Example  -nextair Under the Dome
+     Example  ?nextair Under the Dome
 
 
 MOVIES
 ======
 
-177  -movie <title> [year]    [Preview]
+177  ?movie <title> [year]    [Preview]
      Find a film and its runtime.
-     Example  -movie Inception 2010
+     Example  ?movie Inception 2010
 
-178  -cast <film> [year]    [Preview]
+178  ?cast <film> [year]    [Preview]
      List up to three leading cast members.
-     Example  -cast Inception 2010
+     Example  ?cast Inception 2010
 
-179  -director <film> [year]    [Preview]
+179  ?director <film> [year]    [Preview]
      Find credited film directors.
-     Example  -director Inception 2010
+     Example  ?director Inception 2010
 
 
 ANIME
 =====
 
-180  -anime <title>    [Preview]
+180  ?anime <title>    [Preview]
      Look up anime format, year and episode count.
-     Example  -anime Cowboy Bebop
+     Example  ?anime Cowboy Bebop
 
-181  -manga <title>    [Preview]
+181  ?manga <title>    [Preview]
      Look up manga publication status and volume count.
-     Example  -manga Death Note
+     Example  ?manga Death Note
 
-182  -airing <anime>    [Preview]
+182  ?airing <anime>    [Preview]
      Check the next listed anime episode date.
-     Example  -airing Cowboy Bebop
+     Example  ?airing Cowboy Bebop
 
-183  -studio <anime>    [Preview]
+183  ?studio <anime>    [Preview]
      Find the main animation studio.
-     Example  -studio Cowboy Bebop
+     Example  ?studio Cowboy Bebop
 
 
 GAMING
 ======
 
-184  -gameinfo <title>    [Preview]
+184  ?gameinfo <title>    [Preview]
      Find a video game and its genre.
-     Example  -gameinfo Portal
+     Example  ?gameinfo Portal
 
-185  -platforms <title>    [Preview]
+185  ?platforms <title>    [Preview]
      List supported game platforms.
-     Example  -platforms Portal
+     Example  ?platforms Portal
 
-186  -release <title> [platform]    [Preview]
+186  ?release <title> [platform]    [Preview]
      Look up a game release date.
-     Example  -release Portal PC
+     Example  ?release Portal PC
 
-187  -developer <title>    [Preview]
+187  ?developer <title>    [Preview]
      Find the credited game developer.
-     Example  -developer Portal
+     Example  ?developer Portal
 
-188  -steamplayers <appid>    [Preview]
+188  ?steamplayers <appid>    [Preview]
      Show a Steam game’s current concurrent player count.
-     Example  -steamplayers 730
+     Example  ?steamplayers 730
 
-189  -pokemon <name-or-number>    [Preview]
-     Alias    -dex
+189  ?pokemon <name-or-number>    [Preview]
+     Alias    ?dex
      Find a Pokémon and its types.
-     Example  -pokemon pikachu
+     Example  ?pokemon pikachu
 
-190  -ability <pokemon>    [Planned]
+190  ?ability <pokemon>    [Planned]
      List standard and hidden abilities.
-     Example  -ability pikachu
+     Example  ?ability pikachu
 
-191  -move <name>    [Planned]
+191  ?move <name>    [Planned]
      Look up a Pokémon move’s type and base power.
-     Example  -move thunderbolt
+     Example  ?move thunderbolt
 
 
 LANGUAGE
 ========
 
-192  -define <word>    [Preview]
-     Alias    -dict
+192  ?define <word>    [Preview]
+     Alias    ?dict
      Give a short English definition.
-     Example  -define orbit
+     Example  ?define orbit
 
-193  -synonyms <word>    [Preview]
-     Alias    -syn
+193  ?synonyms <word>    [Preview]
+     Alias    ?syn
      Return up to three listed synonyms.
-     Example  -synonyms quick
+     Example  ?synonyms quick
 
-194  -antonyms <word>    [Preview]
-     Alias    -ant
+194  ?antonyms <word>    [Preview]
+     Alias    ?ant
      Return listed opposite words.
-     Example  -antonyms hot
+     Example  ?antonyms hot
 
-195  -translate <language> <text>    [Preview]
-     Alias    -tr
+195  ?translate <language> <text>    [Preview]
+     Alias    ?tr
      Translate short public text into a target language.
-     Example  -translate es good morning
+     Example  ?translate es good morning
 
 
 BOOKS
 =====
 
-196  -book <title>    [Planned]
+196  ?book <title>    [Planned]
      Find a book’s author and first publication year.
-     Example  -book Kindred
+     Example  ?book Kindred
 
-197  -isbn <isbn>    [Planned]
+197  ?isbn <isbn>    [Planned]
      Look up a specific edition by ISBN.
-     Example  -isbn 9780140328721
+     Example  ?isbn 9780140328721
 
-198  -author <name>    [Planned]
+198  ?author <name>    [Planned]
      Find an author and a representative work.
-     Example  -author Octavia Butler
+     Example  ?author Octavia Butler
 
 
 UTILITIES
 =========
 
-199  -convert <value> <from> <to>    [Preview]
+199  ?convert <value> <from> <to>    [Preview]
      Convert compatible units.
-     Example  -convert 10 km mi
+     Example  ?convert 10 km mi
 
-200  -calculate <expression>    [Preview]
-     Alias    -calc
+200  ?calculate <expression>    [Preview]
+     Alias    ?calc
      Evaluate a bounded arithmetic expression.
-     Example  -calculate (8+4)*3
+     Example  ?calculate (8+4)*3
 
 
 YRG
 ===
 
-201  -lore [topic]    [Preview]
+201  ?lore [topic]    [Preview]
      Explain a sourced community reference.
-     Example  -lore chairbounce
+     Example  ?lore chairbounce
 
-202  -dictionary <term>    [Preview]
-     Alias    -yrgdict
+202  ?dictionary <term>    [Preview]
+     Alias    ?yrgdict
      Explain YRG usage.
-     Example  -dictionary grunts
+     Example  ?dictionary grunts
 
-203  -pit [dog]    [Preview]
+203  ?pit [dog]    [Preview]
      Share a verified dog story.
-     Example  -pit Creed
+     Example  ?pit Creed
 
-204  -iceberg [topic]    [Preview]
+204  ?iceberg [topic]    [Preview]
      Explore a sourced iceberg clue or level.
-     Example  -iceberg Rose
+     Example  ?iceberg Rose
 
-205  -vaulted [phrase]    [Preview]
+205  ?vaulted [phrase]    [Preview]
      Explain a public running bit.
-     Example  -vaulted on my soul
+     Example  ?vaulted on my soul
 
-206  -quote [topic]    [Planned]
-     Alias    -ragequote
+206  ?quote [topic]    [Planned]
+     Alias    ?ragequote
      Find a sourced quote and timestamp.
-     Example  -quote dogs
+     Example  ?quote dogs
 
-207  -throwback [year]    [Preview]
+207  ?throwback [year]    [Preview]
      Return a dated archive pick.
-     Example  -throwback 2018
+     Example  ?throwback 2018
 
-208  -thisday [MM-DD]    [Preview]
+208  ?thisday [MM-DD]    [Preview]
      Find uploads published on a calendar date.
-     Example  -thisday 01-03
+     Example  ?thisday 01-03
 
-209  -era <year>    [Preview]
+209  ?era <year>    [Preview]
      Summarize an archive year.
-     Example  -era 2021
+     Example  ?era 2021
 
-210  -collabs <name>    [Preview]
+210  ?collabs <name>    [Preview]
      Find public appearances.
-     Example  -collabs Duke
+     Example  ?collabs Duke
 
-211  -source <key>    [Preview]
+211  ?source <key>    [Preview]
      Return evidence for a card.
-     Example  -source yrg
+     Example  ?source yrg
 
-212  -timeline <topic>    [Preview]
+212  ?timeline <topic>    [Preview]
      Order related dated references.
-     Example  -timeline gta rp
+     Example  ?timeline gta rp
 
-213  -loresearch <words>    [Preview]
+213  ?loresearch <words>    [Preview]
      Find matching knowledge keys.
-     Example  -loresearch dog
+     Example  ?loresearch dog
 
-214  -correction <key>    [Planned]
+214  ?correction <key>    [Planned]
      Open a private source correction form.
-     Example  -correction creed
+     Example  ?correction creed
 
 
 GAMES
 =====
 
-215  -trivia [topic]    [Preview]
+215  ?trivia [topic]    [Preview]
      Start a general quiz.
-     Example  -trivia science
+     Example  ?trivia science
      Access   Anyone | Offline only
 
-216  -yrgtrivia [era]    [Preview]
-     Alias    -ogcheck
+216  ?yrgtrivia [era]    [Preview]
+     Alias    ?ogcheck
      Start sourced YRG trivia.
-     Example  -yrgtrivia 2017
+     Example  ?yrgtrivia 2017
      Access   Anyone | Offline only
 
-217  -a <guess>    [Preview]
-     Alias    -answer
+217  ?a <guess>    [Preview]
+     Alias    ?answer
      Submit one quiz answer.
-     Example  -a Hammer Time
+     Example  ?a Hammer Time
      Access   Anyone | Offline only
 
-218  -hint    [Preview]
+218  ?hint    [Preview]
      Reveal the next clue.
      Access   Anyone | Offline only
 
-219  -skip    [Preview]
+219  ?skip    [Preview]
      Vote to skip a question.
      Access   Anyone | Offline only
 
-220  -score    [Preview]
+220  ?score    [Preview]
      Show current round scores.
      Access   Anyone | Offline only
 
-221  -wordgame [length]    [Preview]
-     Alias    -wordle
+221  ?wordgame [length]    [Preview]
+     Alias    ?wordle
      Start a shared word puzzle.
-     Example  -wordgame 5
+     Example  ?wordgame 5
      Access   Anyone | Offline only
 
-222  -guess <word>    [Preview]
+222  ?guess <word>    [Preview]
      Submit a puzzle word.
-     Example  -guess crane
+     Example  ?guess crane
      Access   Anyone | Offline only
 
-223  -hangman    [Preview]
+223  ?hangman    [Preview]
      Start a letter puzzle.
      Access   Anyone | Offline only
 
-224  -letter <letter>    [Preview]
+224  ?letter <letter>    [Preview]
      Reveal all occurrences of a letter.
-     Example  -letter e
+     Example  ?letter e
      Access   Anyone | Offline only
 
-225  -unscramble    [Preview]
+225  ?unscramble    [Preview]
      Start an anagram.
      Access   Anyone | Offline only
 
-226  -emotequiz    [Planned]
+226  ?emotequiz    [Planned]
      Guess a provider emote from clues.
      Access   Anyone | Offline only
 
-227  -whoquoted    [Access review]
+227  ?whoquoted    [Access review]
      Guess the documented speaker.
      Access   Anyone | Offline only
 
-228  -geography    [Preview]
+228  ?geography    [Preview]
      Start a geography challenge.
      Access   Anyone | Offline only
 
-229  -riddle    [Preview]
+229  ?riddle    [Preview]
      Start a riddle round.
      Access   Anyone | Offline only
 
-230  -daily    [Preview]
+230  ?daily    [Preview]
      Open today’s challenge.
      Access   Anyone | Offline only
 
-231  -chain    [Preview]
+231  ?chain    [Preview]
      Start word association.
      Access   Anyone | Offline only
 
-232  -associate <word>    [Preview]
+232  ?associate <word>    [Preview]
      Continue the active chain.
-     Example  -associate river
+     Example  ?associate river
      Access   Anyone | Offline only
 
-233  -tictactoe    [Preview]
-     Alias    -ttt
+233  ?tictactoe    [Preview]
+     Alias    ?ttt
      Open a two-player grid.
      Access   Anyone | Offline only
 
-234  -connect4    [Preview]
+234  ?connect4    [Preview]
      Open a four-in-a-row board.
      Access   Anyone | Offline only
 
-235  -play    [Preview]
+235  ?play    [Preview]
      Join an open lobby.
      Access   Anyone | Offline only
 
-236  -place <square>    [Preview]
+236  ?place <square>    [Preview]
      Place a mark on the grid.
-     Example  -place B2
+     Example  ?place B2
      Access   Anyone | Offline only
 
-237  -drop <column>    [Preview]
+237  ?drop <column>    [Preview]
      Drop a disc into a column.
-     Example  -drop 3
+     Example  ?drop 3
      Access   Anyone | Offline only
 
-238  -gameboard    [Preview]
+238  ?gameboard    [Preview]
      Show current board and turn.
      Access   Anyone | Offline only
 
-239  -leavegame    [Preview]
+239  ?leavegame    [Preview]
      Leave the current match.
      Access   Anyone | Offline only
 
-240  -rps <move>    [Preview]
+240  ?rps <move>    [Preview]
      Play rock paper scissors against the bot.
-     Example  -rps rock
+     Example  ?rps rock
      Access   Anyone | Offline only
 
-241  -choose <choices separated by commas>    [Preview]
-     Alias    -pick
+241  ?choose <choices separated by commas>    [Preview]
+     Alias    ?pick
      Select one supplied option.
-     Example  -choose pizza,tacos
+     Example  ?choose pizza,tacos
      Access   Anyone | Offline only
 
-242  -wouldyourather    [Preview]
-     Alias    -wyr
+242  ?wouldyourather    [Preview]
+     Alias    ?wyr
      Open a two-choice prompt.
      Access   Anyone | Offline only
 
@@ -1255,63 +1255,63 @@ GAMES
 AI
 ==
 
-243  -gpt <question>    [Preview]
+243  ?gpt <question>    [Preview]
      Ask about YRG, chat terms or arithmetic.
-     Example  -gpt What is a VOD?
+     Example  ?gpt What is a VOD?
      Access   Opt-in
 
-244  -ask <YRG question>    [Preview]
+244  ?ask <YRG question>    [Preview]
      Answer from approved cards.
-     Example  -ask Who was Creed?
+     Example  ?ask Who was Creed?
      Access   Opt-in
 
-245  -explain <phrase>    [Preview]
+245  ?explain <phrase>    [Preview]
      Explain supplied wording.
-     Example  -explain offline chat
+     Example  ?explain offline chat
      Access   Opt-in
 
-246  -rewrite <text>    [Preview]
+246  ?rewrite <text>    [Preview]
      Rephrase the supplied text.
-     Example  -rewrite back in ten
+     Example  ?rewrite back in ten
      Access   Opt-in
 
-247  -factcheck <claim>    [Preview]
+247  ?factcheck <claim>    [Preview]
      Compare a claim with reviewed sources.
-     Example  -factcheck YRG means YourRAGE Gang
+     Example  ?factcheck YRG means YourRAGE Gang
      Access   Opt-in
 
-248  -catchup [minutes]    [Preview]
+248  ?catchup [minutes]    [Preview]
      Recap approved public event notes.
-     Example  -catchup 15
+     Example  ?catchup 15
      Access   Opt-in
 
-249  -summarize <text>    [Preview]
+249  ?summarize <text>    [Preview]
      Condense the requester’s supplied text.
-     Example  -summarize We start at six and end at eight
+     Example  ?summarize We start at six and end at eight
      Access   Opt-in
 
 
 TOOLS
 =====
 
-250  -upload    [Planned]
-     Alias    -img
+250  ?upload    [Planned]
+     Alias    ?img
      Open the image uploader.
 
-251  -paste    [Planned]
+251  ?paste    [Planned]
      Open the text tool.
 
-252  -studioemote    [Planned]
+252  ?studioemote    [Planned]
      Open the emote editor.
 
-253  -chatterino    [Planned]
+253  ?chatterino    [Planned]
      Show image uploader setup.
 
-254  -sharex    [Planned]
+254  ?sharex    [Planned]
      Show ShareX setup.
 
-255  -botstatus    [Preview]
+255  ?botstatus    [Preview]
      Check service availability.
 
-256  -changelog    [Preview]
+256  ?changelog    [Preview]
      Show release notes.

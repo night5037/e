@@ -31,10 +31,10 @@ func TestWorkerSurvivesHandlerAndSenderPanics(t *testing.T) {
 		go func() { done <- w.Run(t.Context(), in, send) }()
 		synctest.Wait()
 		time.Sleep(paceWindow)
-		in <- input("-help")
-		in <- input("-commands")
-		in <- input("-ping")
-		in <- input("-status")
+		in <- input("?help")
+		in <- input("?commands")
+		in <- input("?ping")
+		in <- input("?status")
 		synctest.Wait()
 		if len(attempts) != 1 || w.Failed.Load() != 1 || w.Sent.Load() != 0 {
 			t.Fatal("panic changed attempt accounting or bypassed pacing")
@@ -69,7 +69,7 @@ func TestDeliveryPolicyPanicSuppressesOnlyThatReply(t *testing.T) {
 	p := newPacer(time.Now().Add(-time.Minute))
 	sends := 0
 	send := func(context.Context, Reply) (Receipt, error) { sends++; return Receipt{Sent: true}, nil }
-	for i, line := range []string{"-ping", "-help"} {
+	for i, line := range []string{"?ping", "?help"} {
 		item, ok := w.prepare(t.Context(), input(line))
 		if !ok {
 			t.Fatal("preparation failed")

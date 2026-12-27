@@ -32,7 +32,7 @@ func TestMonitor(t *testing.T) {
 	request("GET", "other.test", "/ready", 403)
 	request("POST", probe, "/quit", 403)
 	now := time.Now()
-	a.channel.Try(t.Context(), "you", "-remind 5s private-note", true, true, now)
+	a.channel.Try(t.Context(), "you", "?remind 5s private-note", true, true, now)
 	a.settings.Paused = true
 	request("GET", probe, "/ready", 200)
 	if m := a.monitor(now); m.Twitch != "Disabled" || !m.Paused || m.Queue.Scheduled != 1 {

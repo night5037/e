@@ -102,7 +102,7 @@ func (p *ChatPeople) clearCookies(u string, forget ...bool) error {
 		return nil
 	}
 	// Toggling participation cannot mint extra daily gifts. A complete
-	// erasure (-forgetme) also removes the stored renewal date.
+	// erasure (?forgetme) also removes the stored renewal date.
 	if len(forget) == 0 && old.Next.After(time.Now()) {
 		p.cookies[u] = cookieWallet{Next: old.Next}
 	} else {
@@ -133,7 +133,7 @@ func (p *ChatPeople) fortune(u, v, name string, gift bool, now time.Time) string
 		return fmt.Sprintf("%s • %d available • %d opened • %d gifted • %d received", v, n, peer.Opened, peer.Sent, peer.Received)
 	}
 	if gift && u == v {
-		return "Try -giftcookie @user to give your daily cookie to someone else."
+		return "Try ?giftcookie @user to give your daily cookie to someone else."
 	}
 	if gift && len(social.Gifts) >= 10000 {
 		return "Cookie gift table full."
@@ -159,7 +159,7 @@ func (p *ChatPeople) fortune(u, v, name string, gift bool, now time.Time) string
 		peer.Bonus++
 		peer.Received++
 		p.cookies[v] = peer
-		result = fmt.Sprintf("Gifted one cookie to %s • Open with -cookie • Your next daily cookie is ready in 24h.", v)
+		result = fmt.Sprintf("Gifted one cookie to %s • Open with ?cookie • Your next daily cookie is ready in 24h.", v)
 	} else {
 		if now.Before(w.Next) {
 			w.Bonus--

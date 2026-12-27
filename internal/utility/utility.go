@@ -13,12 +13,12 @@ func Lookup(name string, args []string) string {
 		if len(args) == 1 {
 			return calculate(args[0])
 		}
-		return "Use -calculate (8+4)*3."
+		return "Use ?calculate (8+4)*3."
 	case "convert":
 		if len(args) == 3 {
 			return convert(args[0], args[1], args[2])
 		}
-		return "Use -convert 10 km mi."
+		return "Use ?convert 10 km mi."
 	}
 	return ""
 }

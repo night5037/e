@@ -16,7 +16,7 @@ func (c *Chat) guide(ctx context.Context, in command.Input) string {
 	if !allowed(s.Name) || s.Access == "Owner" {
 		return in.Text
 	}
-	help := "-help " + s.Name
+	help := "?help " + s.Name
 	if err == command.ErrUsage && len(strings.Fields(in.Text)) == 1 {
 		return help
 	}
@@ -32,9 +32,9 @@ func (c *Chat) guide(ctx context.Context, in command.Input) string {
 func guidance(s command.Spec) string {
 	if !allowed(s.Name) {
 		if s.Stage == "Preview" {
-			return "-" + s.Name + " is desktop only."
+			return "?" + s.Name + " is desktop only."
 		}
-		return "-" + s.Name + " is not available yet."
+		return "?" + s.Name + " is not available yet."
 	}
 	s = command.LiveSpec(s)
 	// Keep storage and the router on their existing command IDs.
@@ -46,13 +46,13 @@ func guidance(s command.Spec) string {
 	}
 	text := s.Describe()
 	if s.Access == "Opt-in" {
-		text += " • Enabled by default. Restore with -optin " + s.Name
+		text += " • Enabled by default. Restore with ?optin " + s.Name
 	}
 	if s.Name == "cookie" {
 		return text + " • One daily cookie every 24 hours, plus gifts."
 	}
 	if s.Name == "optin" {
-		text += " • Use all or a command name, e.g. -optin linecount. Use incoming for reminders."
+		text += " • Use all or a command name, e.g. ?optin linecount. Use incoming for reminders."
 	}
 	if s.Mode != "Both" {
 		text += " • " + string(s.Mode) + " only"

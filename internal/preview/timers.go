@@ -59,7 +59,7 @@ func (t *timerState) command(user, name string, args []string, now time.Time) st
 	}
 	switch name {
 	case "remind":
-		const usage = "Usage: -remind <duration> <note>"
+		const usage = "Usage: ?remind <duration> <note>"
 		if len(args) != 2 {
 			return usage
 		}
@@ -75,11 +75,11 @@ func (t *timerState) command(user, name string, args []string, now time.Time) st
 		return t.list(user, args, personal{}, now)
 	case "unset":
 		if len(args) != 1 {
-			return "Usage: -unset <id>"
+			return "Usage: ?unset <id>"
 		}
 		id, err := strconv.ParseInt(args[0], 10, 64)
 		if err != nil || id < 1 || strings.HasPrefix(args[0], "+") {
-			return "Usage: -unset <id>"
+			return "Usage: ?unset <id>"
 		}
 		for i, r := range t.Pending {
 			if r.User == user && r.ID == id {
@@ -121,7 +121,7 @@ func (t *timerState) add(r localReminder) string {
 		}
 	}
 	if count >= remindersPerUser {
-		return "Reminder limit reached. Cancel a pending reminder with -unset <id>."
+		return "Reminder limit reached. Cancel a pending reminder with ?unset <id>."
 	}
 	t.Last++
 	r.ID = t.Last
@@ -189,12 +189,12 @@ func (t *timerState) list(user string, args []string, p personal, now time.Time)
 	}
 	page := 1
 	if len(args) > 1 {
-		return "Usage: -reminders [page]"
+		return "Usage: ?reminders [page]"
 	}
 	if len(args) == 1 {
 		n, err := strconv.Atoi(args[0])
 		if err != nil || n < 1 || strings.HasPrefix(args[0], "+") {
-			return "Usage: -reminders [page]"
+			return "Usage: ?reminders [page]"
 		}
 		page = n
 	}

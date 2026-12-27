@@ -115,7 +115,7 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 		return prefix + s.games()
 	case "lastplayed":
 		if len(args) != 1 || strings.TrimSpace(args[0]) == "" {
-			return "Use -lastplayed <category>."
+			return "Use ?lastplayed <category>."
 		}
 		return prefix + s.lastPlayed(strings.TrimSpace(args[0]))
 	case "downtime":

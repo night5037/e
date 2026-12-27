@@ -36,7 +36,7 @@ func TestChatMusic(t *testing.T) {
 	if got := call("unlinklastfm"); !strings.Contains(got, "cleared") {
 		t.Fatal(got)
 	}
-	if got := call("song"); !strings.Contains(got, "-linkfm") {
+	if got := call("song"); !strings.Contains(got, "?linkfm") {
 		t.Fatal(got)
 	}
 }

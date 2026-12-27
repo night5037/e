@@ -42,18 +42,18 @@ func TestPuzzles(t *testing.T) {
 		t.Fatal("anagram")
 	}
 	run("you", "guess", s.clue.word, "solved")
-	run("you", "hangman", "", "-letter")
+	run("you", "hangman", "", "?letter")
 	s.clue.word = "level"
 	run("guest", "letter", "L", "l___l")
 	run("you", "letter", "e", "le_el")
 	run("guest", "letter", "v", "solved")
-	run("you", "hangman", "", "-letter")
+	run("you", "hangman", "", "?letter")
 	s.clue.word = "level"
 	for _, l := range []string{"a", "b", "c", "d", "f"} {
 		run("guest", "letter", l, "misses")
 	}
 	run("you", "letter", "g", "Round over")
-	run("you", "chain", "", "-associate")
+	run("you", "chain", "", "?associate")
 	run("guest", "associate", "river", "1/12")
 	run("guest", "associate", "water", "other profile")
 	run("you", "associate", "RIVER", "Already")
@@ -70,7 +70,7 @@ func TestBoards(t *testing.T) {
 			t.Fatal(cmd, got, want)
 		}
 	}
-	check("you", "tictactoe", "", "-play")
+	check("you", "tictactoe", "", "?play")
 	check("guest", "leavegame", "", "participant")
 	check("you", "play", "", "Already")
 	check("guest", "play", "", "you (X)")
@@ -83,8 +83,8 @@ func TestBoards(t *testing.T) {
 	check("guest", "place", "C1", "you (X)")
 	check("you", "place", "C3", "you wins")
 	check("you", "gameboard", "", "No active")
-	check("you", "connect4", "", "-play")
-	check("guest", "play", "", "-drop")
+	check("you", "connect4", "", "?play")
+	check("guest", "play", "", "?drop")
 	check("you", "drop", "8", "column")
 	for i := 0; i < 3; i++ {
 		check("you", "drop", "1", "guest (O)")
@@ -96,7 +96,7 @@ func TestBoards(t *testing.T) {
 		check("guest", "drop", "7", "you (X)")
 	}
 	check("you", "drop", "4", "you wins")
-	check("guest", "connect4", "", "-play")
+	check("guest", "connect4", "", "?play")
 	check("you", "play", "", "guest (X)")
 	check("you", "leavegame", "", "ended")
 }

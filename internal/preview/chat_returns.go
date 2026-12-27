@@ -87,7 +87,7 @@ func (p *ChatPeople) setAway(u, kind, note, parent string, now time.Time) string
 	case "brb":
 		out = a.BRB(u, note, now)
 	case "afk", "gn":
-		// Keep the original start across an accidental return and -rafk.
+		// Keep the original start across an accidental return and ?rafk.
 		label := "AFK"
 		out = p.labels[u] + " is now afk"
 		if kind == "gn" {

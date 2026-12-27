@@ -36,7 +36,7 @@ func (p *ChatPeople) timer(u, v string, r command.Request, args []string, now ti
 		return d.settings(u, n, args[0])
 	}
 	if !d.Prefs.allowed(u, u, "reminders") {
-		return "Use -optin reminders first."
+		return "Use ?optin reminders first."
 	}
 	if n == "reminders" {
 		return t.list(u, args, d.People[u], now)
@@ -91,7 +91,7 @@ func (p *ChatPeople) timer(u, v string, r command.Request, args []string, now ti
 	}
 	if t.Last != before {
 		p.parents[t.Last] = parentNote{parent: r.ID, command: n}
-		out += fmt.Sprintf(" Cancel with -unset %d • Public until restart.", t.Last)
+		out += fmt.Sprintf(" Cancel with ?unset %d • Public until restart.", t.Last)
 	}
 	return out
 }

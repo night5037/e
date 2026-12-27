@@ -72,7 +72,7 @@ var arithmetic = regexp.MustCompile("^[0-9 +*/().-]+$")
 func (s *Session) assist(user, name, q string, now time.Time) string {
 	m := s.minds[user]
 	if m == nil {
-		return "Use -optin ai for local answers. No messages go to an AI provider."
+		return "Use ?optin ai for local answers. No messages go to an AI provider."
 	}
 	if !s.reserve(user, now) {
 		return "Assistant limit reached. Try again in a minute."
@@ -88,7 +88,7 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		if q != "" {
 			n, err := strconv.Atoi(q)
 			if err != nil || n < 1 || n > 1440 {
-				return "Use -catchup with 1–1440 minutes."
+				return "Use ?catchup with 1–1440 minutes."
 			}
 			minutes = n
 		}
@@ -105,22 +105,22 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 			if len(keys) == 0 {
 				return "No recent archive topics for this profile."
 			}
-			return "Your recent topics • " + strings.Join(keys, " → ") + " • -source <key>"
+			return "Your recent topics • " + strings.Join(keys, " → ") + " • ?source <key>"
 		}
 		if result := phrasing.Summary(q); result != "" {
 			return result
 		}
-		return "Supply two short public sentences or use -summarize recent."
+		return "Supply two short public sentences or use ?summarize recent."
 	case "rewrite":
 		if v := phrasing.Rewrite(q); v != "" {
 			return v
 		}
-		return "No simpler wording found. Try -rewrite In order to join, utilize the link."
+		return "No simpler wording found. Try ?rewrite In order to join, utilize the link."
 	case "gpt", "explain", "ask":
 		lower := strings.ToLower(strings.TrimSpace(strings.TrimRight(q, "!?.")))
 		for _, intro := range []string{"how do i use ", "how to use ", "what does the command ", "help with ", "how does ", "how do i "} {
 			if strings.HasPrefix(lower, intro) {
-				key := strings.TrimPrefix(strings.TrimSuffix(strings.TrimSuffix(strings.TrimPrefix(lower, intro), " work"), " do"), "-")
+				key := strings.TrimPrefix(strings.TrimSuffix(strings.TrimSuffix(strings.TrimPrefix(lower, intro), " work"), " do"), "?")
 				switch key {
 				case "set a reminder", "reminder":
 					key = "remind"
@@ -146,7 +146,7 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		case "vod":
 			return "VOD means video on demand. It’s a recording you can watch after a stream."
 		case "afk":
-			return "AFK means away from keyboard. Try -afk lunch."
+			return "AFK means away from keyboard. Try ?afk lunch."
 		case "emote":
 			return "An emote is a chat image triggered by its exact name. Capitalization matters."
 		case "lurk", "lurking":

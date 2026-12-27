@@ -101,22 +101,22 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 	case "ping":
 		return "Pong!", nil
 	case "botstatus":
-		return "RageGPT is connected to Twitch chat. Try -commands.", nil
+		return "RageGPT is connected to Twitch chat. Try ?commands.", nil
 	case "commands":
 		if len(r.Args) == 0 {
 			return "All RageGPT commands → " + preview.CommandDirectory, nil
 		}
 
-		if s, ok := command.LiveLookup(strings.TrimPrefix(r.Args[0], "-")); ok {
+		if s, ok := command.LiveLookup(strings.TrimPrefix(r.Args[0], "?")); ok {
 			return guidance(s), nil
 		}
 		names := strings.Fields(Names)
 		page, _ := strconv.Atoi(r.Args[0])
 		pages := (len(names) + 19) / 20
 		if page < 1 || page > pages {
-			return fmt.Sprintf("Try -commands 1 to %d or -help ping.", pages), nil
+			return fmt.Sprintf("Try ?commands 1 to %d or ?help ping.", pages), nil
 		}
-		return fmt.Sprintf("Twitch %d/%d • -%s • -commands %d", page, pages, strings.Join(names[(page-1)*20:min(page*20, len(names))], " -"), page%pages+1), nil
+		return fmt.Sprintf("Twitch %d/%d • -%s • ?commands %d", page, pages, strings.Join(names[(page-1)*20:min(page*20, len(names))], " -"), page%pages+1), nil
 	case "calculate", "convert":
 		return utility.Lookup(name, r.Args), nil
 	}

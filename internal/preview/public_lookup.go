@@ -42,7 +42,7 @@ func NewPublicLookup(defaultLogin ...string) command.Handler {
 				terms = terms[:len(terms)-1]
 			}
 			if len(terms) == 0 || login == "" {
-				return "Use -lastplayed <category> [@channel].", nil
+				return "Use ?lastplayed <category> [@channel].", nil
 			}
 			args = []string{strings.Join(terms, " "), login}
 		case "downtime", "laststream", "vod", "streamhistory", "gamesplayed":
@@ -52,7 +52,7 @@ func NewPublicLookup(defaultLogin ...string) command.Handler {
 		}
 		out := s.publicLookup(ctx, r.Command.Name, args)
 		if out == "" || strings.Contains(strings.ToLower(out), "dashboard") {
-			return "No fresh data for -" + r.Command.Name + ". Check -help " + r.Command.Name + " or try again later.", nil
+			return "No fresh data for -" + r.Command.Name + ". Check ?help " + r.Command.Name + " or try again later.", nil
 		}
 		return out, nil
 	}
@@ -90,7 +90,7 @@ func (s *Session) publicLookup(ctx context.Context, name string, args []string) 
 		var err error
 		key, args, err = nba.Query(args, time.Now())
 		if err != nil {
-			return "Try -nba Knicks, -nba tomorrow or -nba NY 12-25-2026."
+			return "Try ?nba Knicks, ?nba tomorrow or ?nba NY 12-25-2026."
 		}
 		src, lookup = "nba", s.basketball.Lookup
 	case "downtime", "laststream", "vod", "streamhistory", "gamesplayed", "lastplayed":

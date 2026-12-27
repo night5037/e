@@ -83,12 +83,12 @@ func TestChatProviders(t *testing.T) {
 		t.Fatal(e)
 	}
 	for _, tc := range []struct{ line, want string }{
-		{"-weather new york", "44.5°F"}, {"-wx NYC", "New York City"},
-		{"-anime jjk", "Jujutsu Kaisen"}, {"-movie TDK", "152 min"}, {"-cast TDK", "Christian Bale"}, {"-director TDK", "Christopher Nolan"},
-		{"-nba Knicks", "NY 101–96 MIA"}, {"-nba NYK 12-25-2026", "12-25-2026"}, {"-nba New York Knicks tomorrow", time.Now().In(eastern).AddDate(0, 0, 1).Format("01-02-2006")},
-		{"-nba", time.Now().In(eastern).Format("01-02-2006")},
-		{"-laststream", "recording for ragegpt"}, {"-laststream @yourragegaming", "recording for yourragegaming"}, {"-lastplayed Minecraft @guest", "Lurkology • guest"},
-		{"-steamplayers CS2", "12345 concurrent players"}, {"-steamplayers Counter Strike 2", "12345 concurrent players"}, {"-pokemon Mr. Mime", "psychic"},
+		{"?weather new york", "44.5°F"}, {"?wx NYC", "New York City"},
+		{"?anime jjk", "Jujutsu Kaisen"}, {"?movie TDK", "152 min"}, {"?cast TDK", "Christian Bale"}, {"?director TDK", "Christopher Nolan"},
+		{"?nba Knicks", "NY 101–96 MIA"}, {"?nba NYK 12-25-2026", "12-25-2026"}, {"?nba New York Knicks tomorrow", time.Now().In(eastern).AddDate(0, 0, 1).Format("01-02-2006")},
+		{"?nba", time.Now().In(eastern).Format("01-02-2006")},
+		{"?laststream", "recording for ragegpt"}, {"?laststream @yourragegaming", "recording for yourragegaming"}, {"?lastplayed Minecraft @guest", "Lurkology • guest"},
+		{"?steamplayers CS2", "12345 concurrent players"}, {"?steamplayers Counter Strike 2", "12345 concurrent players"}, {"?pokemon Mr. Mime", "psychic"},
 	} {
 		t.Run(tc.line, func(t *testing.T) {
 			req, err := command.LiveParse(command.Input{Text: tc.line, UserID: "42"})

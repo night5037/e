@@ -279,7 +279,7 @@ func (m media) describe(name string, now time.Time) entry {
 // Lookup never requests remote data or returns images or streaming links.
 func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	if len(args) != 1 || !valid(args[0]) {
-		return "Check -help " + name + "."
+		return "Check ?help " + name + "."
 	}
 	kind := "ANIME"
 	switch name {

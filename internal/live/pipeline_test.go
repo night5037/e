@@ -35,7 +35,7 @@ func TestFullPipelineLocal(t *testing.T) {
 			return
 		case <-time.After(32 * time.Second):
 		}
-		msg := fmt.Sprintf(`{"metadata":{"message_id":"frame","message_type":"notification","message_timestamp":"%s","subscription_type":"channel.chat.message","subscription_version":"1"},"payload":{"subscription":{"id":"sub","type":"channel.chat.message","version":"1","status":"enabled","condition":{"broadcaster_user_id":"1621990854","user_id":"1621990854"}},"event":{"message_id":"parent","chatter_user_id":"44","broadcaster_user_id":"1621990854","message":{"text":"-ping"}}}}`, time.Now().UTC().Format(time.RFC3339Nano))
+		msg := fmt.Sprintf(`{"metadata":{"message_id":"frame","message_type":"notification","message_timestamp":"%s","subscription_type":"channel.chat.message","subscription_version":"1"},"payload":{"subscription":{"id":"sub","type":"channel.chat.message","version":"1","status":"enabled","condition":{"broadcaster_user_id":"1621990854","user_id":"1621990854"}},"event":{"message_id":"parent","chatter_user_id":"44","broadcaster_user_id":"1621990854","message":{"text":"?ping"}}}}`, time.Now().UTC().Format(time.RFC3339Nano))
 		for range 2 {
 			if err := conn.Write(ctx, websocket.MessageText, []byte(msg)); err != nil {
 				t.Error(err)

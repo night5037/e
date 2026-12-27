@@ -139,7 +139,7 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 		if !matched {
 			return Message{}, false
 		}
-		text = "-a " + text
+		text = "?a " + text
 	}
 	cmd := text[len(preview.Prefix):]
 	if len(cmd) == 0 || !(cmd[0] >= 'a' && cmd[0] <= 'z' || cmd[0] >= 'A' && cmd[0] <= 'Z' || cmd[0] >= '0' && cmd[0] <= '9') {

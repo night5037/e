@@ -17,8 +17,8 @@ func TestSocialConsentAndErase(t *testing.T) {
 		}
 	}
 	s.preference("you", "optin", []string{"all"}, now)
-	check("you", "profile", "", "-optin profile")
-	check("you", "cookie", "@guest", "-optin cookies")
+	check("you", "profile", "", "?optin profile")
+	check("you", "cookie", "@guest", "?optin cookies")
 	for _, user := range []string{"you", "guest"} {
 		s.preference(user, "optin", []string{"profile"}, now)
 		s.preference(user, "optin", []string{"cookies"}, now)
@@ -119,17 +119,17 @@ func TestCardPrivateDefaultAndExplicitSharing(t *testing.T) {
 		}
 	}
 	for _, u := range []string{"you", "guest"} {
-		check(u, "-optin profile", "Private")
+		check(u, "?optin profile", "Private")
 	}
-	check("you", "-bio crew", "updated")
-	check("guest", "-profile @you", "No shared")
-	check("you", "-optin sharing", "shared")
-	check("guest", "-profile @you", "crew")
-	check("you", "-optout sharing", "private")
-	check("you", "-profile", "crew")
-	check("guest", "-profile @you", "No shared")
-	check("you", "-optout profile", "removed")
-	check("you", "-optin profile", "Private")
+	check("you", "?bio crew", "updated")
+	check("guest", "?profile @you", "No shared")
+	check("you", "?optin sharing", "shared")
+	check("guest", "?profile @you", "crew")
+	check("you", "?optout sharing", "private")
+	check("you", "?profile", "crew")
+	check("guest", "?profile @you", "No shared")
+	check("you", "?optout profile", "removed")
+	check("you", "?optin profile", "Private")
 	if s.data.Social.Profiles["you"].Bio != "" {
 		t.Fatal("bio retained")
 	}

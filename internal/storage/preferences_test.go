@@ -25,7 +25,7 @@ func TestPreferenceInputs(t *testing.T) {
 		check(err)
 	}
 	check(s.SetBlock(ctx, "2", "2", "all", true))
-	for _, bad := range []string{"", "Cookie", "-cookie", "two words", "cookie\n", "@", strings.Repeat("a", 65), "all"} {
+	for _, bad := range []string{"", "Cookie", "?cookie", "two words", "cookie\n", "@", strings.Repeat("a", 65), "all"} {
 		check(s.SetConsent(ctx, "1", bad, true))
 		if bad != "all" {
 			check(s.SetBlock(ctx, "2", "1", bad, true))

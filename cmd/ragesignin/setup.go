@@ -25,14 +25,14 @@ input{background:#0c0c10;border:1px solid #52525b;color:white}button{background:
 </style>
 <main><b>RAGEGPT / YRG</b>
 {{if .Finished}}{{if .Error}}<h1>Sign-in incomplete</h1><p>{{.Error}}</p><p>Reopen the sign-in app to try again.</p>
-{{else if .Refreshed}}<h1>Channel snapshot saved</h1><p>Try -streaminfo, -title or -chatmode in the dashboard. Chat remains disconnected.</p>{{else}}<h1>RageGPT verified</h1><p>Login saved for this Windows account. Target channel <strong>yourragegaming</strong> verified.</p>
+{{else if .Refreshed}}<h1>Channel snapshot saved</h1><p>Try ?streaminfo, ?title or ?chatmode in the dashboard. Chat remains disconnected.</p>{{else}}<h1>RageGPT verified</h1><p>Login saved for this Windows account. Target channel <strong>yourragegaming</strong> verified.</p>
 <p>Close this tab, reopen RageGPT-SignIn.exe and choose Open live chat controls.</p>{{end}}
 {{else}}<h1>Connect RageGPT</h1>
 <p>Use Twitch account <strong>RageGPT</strong> (1621990854). Twitch will open in a separate tab. Return here to see the result.</p>
 <form method="post" action="/login" autocomplete="off"><label>Public Client ID<input name="client" required pattern="[A-Za-z0-9]{30}" maxlength="30" placeholder="From the Twitch Developer Console"></label>
 <button>Continue to Twitch →</button>
 <button name="refresh" value="yes">Refresh channel data</button>
-<p>Already signed in? Enter the same public client ID and refresh to save a 15-minute snapshot of public YourRAGE data for the dashboard. This also tries to refresh channel emotes. Check -twitchemotes for availability.</p></form>
+<p>Already signed in? Enter the same public client ID and refresh to save a 15-minute snapshot of public YourRAGE data for the dashboard. This also tries to refresh channel emotes. Check ?twitchemotes for availability.</p></form>
 <p><a style="color:#ff8090" href="/chat">Open live chat controls →</a> · Requires a saved login.</p>
 <small>Never enter a client secret or token. Signing in alone does not post to chat.</small>{{end}}</main></html>`))
 

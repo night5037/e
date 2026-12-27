@@ -245,7 +245,7 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	if name != "nba" {
 		return ""
 	}
-	const usage = "Use -nba [team] [MM-DD-YYYY]."
+	const usage = "Use ?nba [team] [MM-DD-YYYY]."
 	key, parts, err := Query(args, now)
 	if err != nil {
 		return usage
@@ -273,7 +273,7 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 		if len(data.games) == 0 {
 			return prefix + "No games listed."
 		}
-		return prefix + "No matching game listed for this day. Try -nba or -nba Knicks tomorrow."
+		return prefix + "No matching game listed for this day. Try ?nba or ?nba Knicks tomorrow."
 	}
 	if len(lines) > 6 {
 		lines = append(lines[:6], fmt.Sprintf("+%d more, filter by team", len(lines)-6))

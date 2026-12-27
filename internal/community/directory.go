@@ -24,17 +24,17 @@ func directory(m *http.ServeMux) {
 				c = command.LiveSpec(c)
 				switch c.Name {
 				case "linklastfm":
-					example = "-linkfm username"
+					example = "?linkfm username"
 				case "cookie":
-					example = "-cookie"
+					example = "?cookie"
 				case "quiet":
-					example = "-mute 10m"
+					example = "?mute 10m"
 				case "remind":
-					example = "-reminder 30m stretch"
+					example = "?reminder 30m stretch"
 				case "nba":
-					example = "-nba Knicks"
+					example = "?nba Knicks"
 				case "offlinerscore":
-					example = "-os"
+					example = "?os"
 				}
 				example = command.DisplayDates(example)
 			}

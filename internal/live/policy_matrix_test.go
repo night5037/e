@@ -62,7 +62,7 @@ func TestPolicyMatrixLocal(t *testing.T) {
 		}
 		c.auth.Store(auth)
 		for _, group := range []string{"profile", "sharing", "stats", "leaderboard", "cookies", "incoming"} {
-			req, e := command.Parse(command.Input{UserID: "43", Login: "guest", Text: "-optin " + group})
+			req, e := command.Parse(command.Input{UserID: "43", Login: "guest", Text: "?optin " + group})
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -113,11 +113,11 @@ func TestPolicyMatrixLocal(t *testing.T) {
 			line := ex[s.Number-1]
 
 			if s.Name == "linklastfm" {
-				line = "-linkfm example"
+				line = "?linkfm example"
 			}
 			if s.Access == "Opt-in" {
 				for _, group := range []string{"profile", "sharing", "cookies", "stats", "leaderboard", "ai"} {
-					post("-optin " + group)
+					post("?optin " + group)
 				}
 			}
 			if !post(line) {
@@ -125,7 +125,7 @@ func TestPolicyMatrixLocal(t *testing.T) {
 			} else {
 				n++
 				if s.Name == "forgetme" || s.Name == "optout" {
-					if !post("-optin all") {
+					if !post("?optin all") {
 						t.Fatal("could not re-enable commands")
 					}
 				}

@@ -58,7 +58,7 @@ func (p *ChatPeople) choose(u, n, key string, now time.Time) (string, bool) {
 		d.Social.preference(u, n, []string{"all"}, now)
 		d.Activity.preference(u, n, []string{"all"})
 		d.Prefs.command(u, n, []string{"all"})
-		return "All commands disabled. Use -optin all or -optin <command>.", true
+		return "All commands disabled. Use ?optin all or ?optin <command>.", true
 	}
 	switch key {
 	case "os":
@@ -108,7 +108,7 @@ func (p *ChatPeople) choose(u, n, key string, now time.Time) (string, bool) {
 		p.clearAway(u, now)
 	}
 	if off {
-		return "-" + s.Name + " disabled.", true
+		return "?" + s.Name + " disabled.", true
 	}
-	return "-" + s.Name + " enabled.", true
+	return "?" + s.Name + " enabled.", true
 }

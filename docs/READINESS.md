@@ -39,7 +39,7 @@ python3 scripts/soak.py /tmp/ragegpt-preview --seconds 300
 
 ## Outstanding before a public release
 
-- The operator confirmed Twitch replies on Windows. Verify the new dash prefix, reconnect and stop on Railway after authorization.
+- The operator confirmed Twitch replies on Windows. Verify the new question mark prefix, reconnect and stop on Railway after authorization.
 - The Windows helper requires an open control tab. Railway runs a separate sender after authorization. A five-minute run cannot establish 24/7 availability.
 - 219 commands have preview handlers. The remaining 37 directory entries are planned or under access review. Simulator profiles cannot safely represent real Twitch viewers.
 - Website sign-in requires a registered callback and a live account check. The public domain targets only the community listener. Member data and pictures are temporary. Same-volume backups cannot recover a lost volume.

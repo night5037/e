@@ -19,15 +19,15 @@ func TestOfflineRounds(t *testing.T) {
 			t.Fatal(who, cmd, r, d, want)
 		}
 	}
-	check("you", "-daily", "Daily")
-	check("guest", "-daily", "In progress")
-	check("you", "-ttt", "lobby")
-	check("guest", "-play", "you")
-	check("you", "-place B2", "guest")
-	check("guest", "-gameboard", "X")
+	check("you", "?daily", "Daily")
+	check("guest", "?daily", "In progress")
+	check("you", "?ttt", "lobby")
+	check("guest", "?play", "you")
+	check("you", "?place B2", "guest")
+	check("guest", "?gameboard", "X")
 	if e := s.Configure("mode", "", "", "Live"); e != nil {
 		t.Fatal(e)
 	}
-	check("you", "-daily", "Unavailable")
-	check("guest", "-drop 2", "Unavailable")
+	check("you", "?daily", "Unavailable")
+	check("guest", "?drop 2", "Unavailable")
 }

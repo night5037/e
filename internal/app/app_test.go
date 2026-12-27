@@ -41,18 +41,18 @@ func TestSwitches(t *testing.T) {
 	check("/quit", "", 403, func(r *http.Request) { r.Header.Set("Origin", "https://example.org") })
 	check("/try", strings.Repeat("x", 2049), 413)
 	check("/settings/help/off", "", 204)
-	check("/try", "-help remind", 204)
-	check("/try", "-COMMANDS", 204)
-	check("/try", "-ping", 200)
+	check("/try", "?help remind", 204)
+	check("/try", "?COMMANDS", 204)
+	check("/try", "?ping", 200)
 	check("/settings/paused/on", "", 204)
-	check("/try", "-ping", 204)
+	check("/try", "?ping", 204)
 	cfg, err := config.Load(path)
 	if err != nil || cfg.Help || !cfg.Paused {
 		t.Fatalf("reload %v: %v", cfg, err)
 	}
 	a.path = filepath.Join(path, "invalid")
 	check("/settings/paused/off", "", 500)
-	check("/try", "-ping", 204)
+	check("/try", "?ping", 204)
 }
 
 func TestLifecycle(t *testing.T) {
@@ -166,7 +166,7 @@ func TestRecoveryProtectsOriginalAndReport(t *testing.T) {
 		if _, err := request("POST", "settings/paused/off", ""); err != nil {
 			return err
 		}
-		if _, err := request("POST", "try", "-remind 5m "+marker); err != nil {
+		if _, err := request("POST", "try", "?remind 5m "+marker); err != nil {
 			return err
 		}
 		report, err := request("GET", "diagnostics", "")
@@ -213,8 +213,8 @@ func TestOwnerControls(t *testing.T) {
 				return w.Header()
 			}
 			post("/emergency", "", "https://example.org", 403)
-			post("/try", "-ping", origin, 200)
-			post("/try", "-book Example", origin, 204)
+			post("/try", "?ping", origin, 200)
+			post("/try", "?book Example", origin, 204)
 			if s := a.snapshot(); s.Tests != 2 || s.Replies != 1 {
 				t.Fatal("session totals")
 			}
@@ -222,7 +222,7 @@ func TestOwnerControls(t *testing.T) {
 				t.Fatalf("stop result %q", got)
 			}
 			post("/settings/paused/off", "", origin, 503)
-			post("/try", "-ping", origin, 503)
+			post("/try", "?ping", origin, 503)
 			if mode == "saved" {
 				cfg, err := config.Load(path)
 				if err != nil || !cfg.Paused || !cfg.Ping {

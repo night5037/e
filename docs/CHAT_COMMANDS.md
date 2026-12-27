@@ -1,38 +1,38 @@
 # RageGPT in Twitch chat
 
-Use `-commands` for the public directory or `-help os` for one command. The original 256-command plan includes ideas outside Twitch. The current Twitch router registers 209 commands before aliases, including features that need API keys. The desktop simulator has a separate catalog. The Twitch directory omits retired polls and community commands.
+Use `?commands` for the public directory or `?help os` for one command. The original 256-command plan includes ideas outside Twitch. The current Twitch router registers 209 commands before aliases, including features that need API keys. The desktop simulator has a separate catalog. The Twitch directory omits retired polls and community commands.
 
 ## Try these in a test channel
 
 | Message | Expected behavior |
 | --- | --- |
-| `-weather New York`, `-weather Miami FL` | Match the whole location, including common US state abbreviations. |
-| `-nba`, `-nba Knicks`, `-nba NY 12-25-2026` | Use today's schedule unless a date is given. A team may have no game. |
-| `-streaminfo`, `-title @ragegpt`, `-laststream` | Use the current channel unless another login is supplied. History depends on provider coverage. |
-| `-anime jjk`, `-steamplayers CS2` | Resolve known abbreviations before searching. |
-| `-gn`, then a regular message | Start sleeping, then report elapsed time with Awoken. |
-| `-afk lunch`, then a message, then `-rafk` | Announce the return automatically, then resume the timer. |
-| `-reminder check replay` | Remind yourself when you next chat. |
-| `-reminder @alex check replay` | Wait until alex chats. The @ distinguishes the recipient from the first word of the note. |
-| `-reminder @alex 5m check replay` | Send after five minutes. Omit @alex to remind yourself. |
-| `-unset 3` | Cancel your pending reminder using the ID from the confirmation. |
-| `-cookie`, `-giftcookie @alex` | Open a fortune or give away your daily cookie. Either starts a 24-hour wait. Gifts stack. Repeat -cookie to see the remaining time once empty. |
-| `-os`, `-linecount` | Show observed activity. The offline share uses only messages with known stream status. |
-| `-mute`, `-resume` | Pause and resume notifications. |
+| `?weather New York`, `?weather Miami FL` | Match the whole location, including common US state abbreviations. |
+| `?nba`, `?nba Knicks`, `?nba NY 12-25-2026` | Use today's schedule unless a date is given. A team may have no game. |
+| `?streaminfo`, `?title @ragegpt`, `?laststream` | Use the current channel unless another login is supplied. History depends on provider coverage. |
+| `?anime jjk`, `?steamplayers CS2` | Resolve known abbreviations before searching. |
+| `?gn`, then a regular message | Start sleeping, then report elapsed time with Awoken. |
+| `?afk lunch`, then a message, then `?rafk` | Announce the return automatically, then resume the timer. |
+| `?remindme check replay` | Remind yourself when you next chat. |
+| `?reminder @alex check replay` | Wait until alex chats. The @ is optional. Use ?remindme for personal notes. |
+| `?reminder @alex 5m check replay` | Send after five minutes. Use `?remindme 5m check replay` for yourself. |
+| `?unset 3` | Cancel your pending reminder using the ID from the confirmation. |
+| `?cookie`, `?giftcookie @alex` | Open a fortune or give away your daily cookie. Either starts a 24-hour wait. Gifts stack. Repeat ?cookie to see the remaining time once empty. |
+| `?os`, `?linecount` | Show observed activity. The offline share uses only messages with known stream status. |
+| `?mute`, `?resume` | Pause and resume notifications. |
 
-Most commands have a three-second cooldown per viewer. Provider limits and Twitch send pacing still apply. Dates in chat use MM-DD-YYYY. Profiles are public by default. Use `-optout profile` to hide yours, `-optout all` to disable participation or `-optin all` to restore it. Use a command name without its prefix for individual choices.
+Most commands have a three-second cooldown per viewer. Provider limits and Twitch send pacing still apply. Dates in chat use MM-DD-YYYY. Profiles are public by default. Use `?optout profile` to hide yours, `?optout all` to disable participation or `?optin all` to restore it. Use a command name without its prefix for individual choices.
 
 ## YRG and games
 
-Try `-yrgtrivia` without a year for broader questions. Type an answer directly during a round. Longer answers allow up to two edits. Short answers use stricter matching to avoid awarding points for unrelated chat. Check that a correct answer closes the round and that another viewer cannot score it again. Try a second daily round for a bonus. Board links need the public website running.
+Try `?yrgtrivia` without a year for broader questions. Type an answer directly during a round. Longer answers allow up to two edits. Short answers use stricter matching to avoid awarding points for unrelated chat. Check that a correct answer closes the round and that another viewer cannot score it again. Try a second daily round for a bonus. Board links need the public website running.
 
-When checking lore, compare the answer with the linked source. Check both broad searches and narrow terms. A topic with only one documented event may repeat. Keep exact anniversaries distinct from nearby dates. The local `-gpt` helper covers command help, archive searches, chat terms and calculations. It has no general-purpose AI service attached.
+When checking lore, compare the answer with the linked source. Check both broad searches and narrow terms. A topic with only one documented event may repeat. Keep exact anniversaries distinct from nearby dates. The local `?gpt` helper covers command help, archive searches, chat terms and calculations. It has no general-purpose AI service attached.
 
 ## Operator setup and limits
 
 Set credentials privately on the bot service before startup. Never paste keys into chat.
 
-- [Last.fm](https://www.last.fm/api/account/create) supplies `RAGEGPT_LASTFM_KEY`. Use `-linklastfm username`, wait for confirmation and try `-song`. This selects a public profile for this session and does not verify ownership. Use `-unlinklastfm` to remove it. Desktop authorization is separate.
+- [Last.fm](https://www.last.fm/api/account/create) supplies `RAGEGPT_LASTFM_KEY`. Use `?linklastfm username`, wait for confirmation and try `?song`. This selects a public profile for this session and does not verify ownership. Use `?unlinklastfm` to remove it. Desktop authorization is separate.
 - [OMDb](https://www.omdbapi.com/apikey.aspx) supplies `RAGEGPT_OMDB_API_KEY` for movie, cast and director requests.
 
 With persistent storage enabled, the bot checkpoints cookie balances, privacy choices and activity counters. A sudden shutdown can lose recent updates. Activity covers up to 366 recorded days. Prior chat history is not imported. Reminders, away timers and public music links reset when the sender restarts.

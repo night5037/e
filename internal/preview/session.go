@@ -200,14 +200,14 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Unavailable in this preview."
 	}
 	if name == "ping" && !ping || name == "commands" && !commands {
-		return "", "-" + name + " is switched off."
+		return "", "?" + name + " is switched off."
 	}
 	allowed := func(feature string) bool { return s.data.Prefs.allowed(user, user, feature) }
 	if spec.Category == api.CategoryStatus && name != "resume" && name != "quiet" && name != "back" && !allowed("afk") {
-		return "", "Use -optin afk to enable away statuses."
+		return "", "Use ?optin afk to enable away statuses."
 	}
 	if spec.Category == api.CategoryReminders && !allowed("reminders") {
-		return "", "Use -optin reminders to enable timers."
+		return "", "Use ?optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
 		ServiceInfo: func() string {
@@ -320,7 +320,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 				if s.minds[user] == nil {
 					s.minds[user] = new(mind)
 				}
-				return "Assistant on for this session. Only reviewed topic keys are remembered. Use -optout ai to clear.", ""
+				return "Assistant on for this session. Only reviewed topic keys are remembered. Use ?optout ai to clear.", ""
 			}
 			if (name == "block" || name == "unblock") && !validUser(strings.ToLower(strings.TrimPrefix(r.Args[0], "@"))) {
 				return "", "Choose @you or @guest in this test channel."
@@ -343,7 +343,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 				if (name == "optin" || name == "optout") && strings.EqualFold(r.Args[0], "incoming") {
 					if name == "optin" {
 						if !d.Prefs.allowed(user, user, "reminders") {
-							return "Use -optin reminders first."
+							return "Use ?optin reminders first."
 						}
 						if d.Timers.Incoming == nil {
 							d.Timers.Incoming = make(map[string]bool)

@@ -34,7 +34,7 @@ async function directory(){
  }
  let page=0;
  function render(){
- const q=query.value.trim().toLowerCase().replace(/^-/,'');
+ const q=query.value.trim().toLowerCase().replace(/^\?/,'');
  const available=commands.filter(c=>scope.value==='all'||(scope.value==='live')===c.live);
  el('total').textContent=available.length;
  const rows=available.filter(c=>(!category.value||c.category===category.value)&&[c.command,...(c.aliases||[]),c.purpose,c.category].join(' ').toLowerCase().includes(q));
@@ -43,12 +43,12 @@ async function directory(){
  el('results').replaceChildren();
  for(const c of rows.slice(start,start+size)){
  const card=node('article'), key=node('div','','key');
- key.append(node('h3','-'+(c.command==='quiet'?'mute':c.command)),node('span',c.category));
+ key.append(node('h3','?'+(c.command==='quiet'?'mute':c.command)),node('span',c.category));
  card.append(key,node('p',c.purpose));
- if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'-'+(c.command==='quiet'&&a==='mute'?'quiet':a)).join(' · ')));
+ if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'?'+(c.command==='quiet'&&a==='mute'?'quiet':a)).join(' · ')));
  if(c.live&&c.access==='Opt-in'){
  const feature=({AI:'ai',Profiles:'profile',Achievements:'profile',Cookies:'cookies',Stats:'stats',Reminders:'incoming'})[c.category];
- if(feature)card.append(node('small','Enabled by default · -optout '+c.command));
+ if(feature)card.append(node('small','Enabled by default · ?optout '+c.command));
  }
  card.append(node('small',(c.live?'Twitch + desktop':'Desktop')+' · '+c.mode+' · '+(c.live&&c.access==='Opt-in'?'Enabled by default':c.access)),copyButton(c.example));el('results').append(card);
  }
@@ -117,7 +117,7 @@ async function archive(){
   for(const c of found.slice(0,all?found.length:3)){
    const card=node('article'),a=node('a','View source ↗︎');
    a.href=c.URL;a.rel='noreferrer';
-   card.append(node('h3',c.Key),node('small',c.Date||'Undated'),node('p',c.Text),a,copyButton('-source '+c.Key));
+   card.append(node('h3',c.Key),node('small',c.Date||'Undated'),node('p',c.Text),a,copyButton('?source '+c.Key));
    el('lore').append(card);
   }
   el('loreMore').hidden=all||found.length<=3;

@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as root:
         while time.monotonic() - began < args.seconds:
             tick = time.monotonic()
             call("ready")
-            require(call("try", "-ping") == "Pong! Local preview only.", "missing ping")
+            require(call("try", "?ping") == "Pong! Local preview only.", "missing ping")
             count += 1
             state = json.loads(call("state"))
             require(state["Tests"] == state["Replies"] == count, "lost or duplicate reply")
@@ -80,14 +80,14 @@ with tempfile.TemporaryDirectory() as root:
               f"p95 {ordered[(95*len(ordered)-1)//100]*1000:.2f} ms")
         if rss:
             print(f"Resident memory (KiB) first {rss[0]}, last {rss[-1]}, peak {max(rss)}")
-        require("#1" in call("try", "-remind 1s recovery-sample"), "timer creation")
+        require("#1" in call("try", "?remind 1s recovery-sample"), "timer creation")
         call("settings/paused/on", "")
         proc.kill()
         proc.wait(timeout=5)
         time.sleep(1.1)
         start()
         require(json.loads(call("state"))["Settings"]["paused"], "pause lost")
-        require(not call("notices", "") and not call("try", "-ping"), "pause bypass")
+        require(not call("notices", "") and not call("try", "?ping"), "pause bypass")
         call("settings/paused/off", "")
         batch = json.loads(call("notices", ""))
         require(batch["Messages"] == ["Reminder #1 • recovery-sample"], "unexpected reminder")

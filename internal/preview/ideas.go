@@ -43,7 +43,7 @@ func (s *ideaState) command(user, name string, args []string, now time.Time) str
 			return "Use plain text without mentions or links."
 		}
 		text := strings.Join(strings.Fields(args[0]), " ")
-		if text == "" || utf8.RuneCountInString(text) > 160 || strings.HasPrefix(text, "-") {
+		if text == "" || utf8.RuneCountInString(text) > 160 || strings.HasPrefix(text, "?") {
 			return "Use 1–160 plain characters for your idea."
 		}
 		if len(s.Items) >= 50 || s.Last == math.MaxInt64 {
@@ -63,7 +63,7 @@ func (s *ideaState) command(user, name string, args []string, now time.Time) str
 		}
 		s.Last++
 		s.Items = append(s.Items, featureIdea{ID: s.Last, Author: user, Text: text, Submitted: now.UTC()})
-		return fmt.Sprintf("Suggestion #%d pending review. Use -withdraw %d before approval.", s.Last, s.Last)
+		return fmt.Sprintf("Suggestion #%d pending review. Use ?withdraw %d before approval.", s.Last, s.Last)
 	case "withdraw":
 		if len(args) == 1 {
 			idx := s.index(args[0])
@@ -161,7 +161,7 @@ func (s *ideaState) list(user string) string {
 		lines = append(lines, fmt.Sprintf("#%d • %s • %s", i.ID, status, i.Text))
 	}
 	if len(lines) == 0 {
-		return "No suggestions yet. Try -suggest Add a monthly meetup."
+		return "No suggestions yet. Try ?suggest Add a monthly meetup."
 	}
 	return strings.Join(lines, "\n")
 }

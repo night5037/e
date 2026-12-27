@@ -14,7 +14,7 @@ or start a trivia round. When a stream starts, the bot should quiet down.
 Bot account        RageGPT
 Channel login      yourragegaming
 Broadcaster ID     36926489
-Command prefix     -
+Command prefix     ?
 Live commands      195 plus 32 aliases in v0.0.24. See STEP_BY_STEP.txt B2 and B3.
 Chat role          Regular chatter
 Hosting goal       24/7, independent of the owner's desktop
@@ -38,24 +38,24 @@ streamer. No endorsement or access to their private systems is assumed.
 
 The first user-facing release should support twelve canonical commands.
 
-  -commands  -ping                    Help and connection health
-  -afk       -gn         -rafk         Away status and recovery
-  -remind    -reminders  -unset        Personal timers and cancellation
-  -block     -unblock    -optout       Personal contact preferences
-  -optin                              Restore a selected interaction
+  ?commands  ?ping                    Help and connection health
+  ?afk       ?gn         ?rafk         Away status and recovery
+  ?remind    ?reminders  ?unset        Personal timers and cancellation
+  ?block     ?unblock    ?optout       Personal contact preferences
+  ?optin                              Restore a selected interaction
 
 Examples
 
-  -afk dinner            Clear on return. Allow recovery after a mistake.
-  -remind 20m stretch    Return an ID and due time without echoing the note.
-  -unset 42              Cancel a pending reminder owned by the requester.
-  -block @name all       Prevent targeted interactions through this bot.
+  ?afk dinner            Clear on return. Allow recovery after a mistake.
+  ?remind 20m stretch    Return an ID and due time without echoing the note.
+  ?unset 42              Cancel a pending reminder owned by the requester.
+  ?block @name all       Prevent targeted interactions through this bot.
 
-Use -help as a shortcut for -commands. Share cooldowns across aliases.
-Keep -mc for moderator checks, -linecount for counts, -gifters for cookie
-rankings, -subgifters for Twitch gifts, -compare for music compatibility
-and -comparechannels for channel comparisons. Keep -set read-only and
--unset scoped to personal timers. Leave -rem unassigned.
+Use ?help as a shortcut for ?commands. Share cooldowns across aliases.
+Keep ?mc for moderator checks, ?linecount for counts, ?gifters for cookie
+rankings, ?subgifters for Twitch gifts, ?compare for music compatibility
+and ?comparechannels for channel comparisons. Keep ?set read-only and
+?unset scoped to personal timers. Leave -rem unassigned.
 
 Chat is public. Never solicit secrets in chat. Keep private notes on the
 authenticated dashboard. Check consent when scheduling and delivering.

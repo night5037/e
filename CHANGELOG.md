@@ -2,17 +2,17 @@
 
 ## 0.0.24 · YRG archive and Twitch accounts
 
-The archive now contains 287 entries. Try -lore chairbounce, -iceberg knees, -pit Creed, -vaulted on my soul and -throwback 2019. The calendar marks nearby uploads when a day lacks two exact matches. The Twitch router has 195 commands plus 32 aliases. The desktop preview has 219 commands.
+The archive now contains 287 entries. Try ?lore chairbounce, ?iceberg knees, ?pit Creed, ?vaulted on my soul and ?throwback 2019. The calendar marks nearby uploads when a day lacks two exact matches. The Twitch router has 195 commands plus 32 aliases. The desktop preview has 219 commands.
 
 Twitch timers, aliases, opt-ins, profiles and stats are held in memory per channel. Restarting or redeploying clears them. Timers reply publicly to the original message and may fail if it is gone. No delivery guarantee.
 
 ## 0.0.23 · Public lookups and offline games
 
-124 Twitch commands plus 20 aliases. Page through -commands 1, -commands 2 and later pages. External lookups need a reachable provider. Offline games use two seats. Poll creation and closure are broadcaster-only. Games and polls live in memory until restart.
+124 Twitch commands plus 20 aliases. Page through ?commands 1, ?commands 2 and later pages. External lookups need a reachable provider. Offline games use two seats. Poll creation and closure are broadcaster-only. Games and polls live in memory until restart.
 
 ## 0.0.22 · Dash commands and cloud sign-in
 
-Use -ping on Windows and Twitch. Existing saved shortcuts migrate automatically. Ten more commands bring the live list to 25. The community site shows live availability and a separate cloud authorization flow starts one sender for yourragegaming. See section B3 in STEP_BY_STEP.txt.
+Use ?ping on Windows and Twitch. Existing saved shortcuts migrate automatically. Ten more commands bring the live list to 25. The community site shows live availability and a separate cloud authorization flow starts one sender for yourragegaming. See section B3 in STEP_BY_STEP.txt.
 
 ## 0.0.21 · Production readiness checks
 
@@ -25,7 +25,7 @@ Open live chat controls in RageGPT-SignIn.exe after signing in. Test 15 live com
 ## 0.0.19 · Community website
 
 - Search 214 preview commands, filter the YRG archive and copy exact emote spellings.
-- Check -botstatus and -changelog. Toggle local assistant consent separately for each simulator profile.
+- Check ?botstatus and ?changelog. Toggle local assistant consent separately for each simulator profile.
 - The public website has its own listener. Member features require a configured Twitch callback. Temporary content is cleared by a restart.
 - Chat posting stays disabled. No website login grants access to the desktop or channel controls.
 

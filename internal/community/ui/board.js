@@ -15,7 +15,7 @@ function render(){
   board.className='grid';
   for(const num of '1234567')cell(num,'');
   for(const token of state.slice(1))cell(token==='0'?'':token,'disc '+token);
-  statusLine.textContent='P1 plays X. P2 plays O. Type -drop and the column number in chat.';
+  statusLine.textContent='P1 plays X. P2 plays O. Type ?drop and the column number in chat.';
   return;
  }
  const puzzle=/^h([0-6])([a-z]{0,26})-([a-z_]{5})$/.exec(state);

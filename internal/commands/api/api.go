@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Prefix = "-"
+const Prefix = "?"
 
 type Category string
 type Permission string

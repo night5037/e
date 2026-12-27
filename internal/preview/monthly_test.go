@@ -45,7 +45,7 @@ func TestMonthlyVisibilityAndCoverage(t *testing.T) {
 		}
 	}
 	delete(a.Days, "you")
-	if got := a.monthly("you", "2026-03", now); !strings.Contains(got, "-optin stats") {
+	if got := a.monthly("you", "2026-03", now); !strings.Contains(got, "?optin stats") {
 		t.Fatal(got)
 	}
 }

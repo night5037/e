@@ -98,7 +98,7 @@ func overlap(a, b []entry) string {
 func (c *Client) listen(user, name string, args []string, now time.Time, blocked bool) string {
 	p := c.users[user]
 	if p == nil || p.name == "" {
-		return "Use -linkfm first."
+		return "Use ?linkfm first."
 	}
 	target := user
 	if n := len(args); n > 0 && strings.HasPrefix(args[n-1], "@") {

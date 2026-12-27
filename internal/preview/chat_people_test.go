@@ -10,7 +10,7 @@ import (
 func TestTwitchIdentityIsolation(t *testing.T) {
 	p := NewChatPeople(func(n string) bool { return true })
 	run := func(id, line, target string) string {
-		r, e := command.Parse(command.Input{UserID: id, Login: "user" + id, Text: "-" + line})
+		r, e := command.Parse(command.Input{UserID: id, Login: "user" + id, Text: "?" + line})
 		if e != nil {
 			t.Fatal(line, e)
 		}
@@ -43,7 +43,7 @@ func TestTwitchIdentityIsolation(t *testing.T) {
 		t.Fatal("blocked profile visible")
 	}
 	run("42", "alias pong ping", "42")
-	if p.Expand("42", "-pong") != "-ping" || p.Expand("43", "-pong") != "-pong" {
+	if p.Expand("42", "?pong") != "?ping" || p.Expand("43", "?pong") != "?pong" {
 		t.Fatal("cross account shortcut")
 	}
 	run("42", "optin stats", "42")
@@ -57,14 +57,14 @@ func TestTwitchIdentityIsolation(t *testing.T) {
 		t.Fatal("restore")
 	}
 	run("42", "forgetme", "42")
-	if p.Tracked("42") || p.Expand("42", "-pong") != "-pong" || p.session.data.Social.Cookies["uid_42"] || !p.session.data.Social.Cookies["uid_43"] {
+	if p.Tracked("42") || p.Expand("42", "?pong") != "?pong" || p.session.data.Social.Cookies["uid_42"] || !p.session.data.Social.Cookies["uid_43"] {
 		t.Fatal("forget failed")
 	}
 }
 func TestPacedNotices(t *testing.T) {
 	p := NewChatPeople(func(n string) bool { return true })
 	run := func(id, line, target string) string {
-		r, e := command.Parse(command.Input{ID: "parent", UserID: id, Login: "user" + id, Text: "-" + line})
+		r, e := command.Parse(command.Input{ID: "parent", UserID: id, Login: "user" + id, Text: "?" + line})
 		if e != nil {
 			t.Fatal(line, e)
 		}

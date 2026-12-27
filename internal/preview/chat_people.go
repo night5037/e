@@ -269,7 +269,7 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 				return "Incoming reminders disabled."
 			}
 			if !d.Prefs.allowed(u, u, "reminders") {
-				return "Use -optin reminders first."
+				return "Use ?optin reminders first."
 			}
 			if d.Timers.Incoming == nil {
 				d.Timers.Incoming = map[string]bool{}
@@ -288,7 +288,7 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 			if s.minds[u] == nil {
 				s.minds[u] = new(mind)
 			}
-			return "Local assistant enabled. Try -ask YRG."
+			return "Local assistant enabled. Try ?ask YRG."
 		}
 		if n == "optout" && group == "all" {
 			delete(s.minds, u)
@@ -328,11 +328,11 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 			}
 		}
 		if cookieErr != nil {
-			return "Session cleared. Cookie deletion failed. Retry -forgetme."
+			return "Session cleared. Cookie deletion failed. Retry ?forgetme."
 		}
-		return "Your counters, cookie balance and session data were cleared. Commands stay off until -optin all. Twitch chat history is separate."
+		return "Your counters, cookie balance and session data were cleared. Commands stay off until ?optin all. Twitch chat history is separate."
 	case "mydata":
-		return "Profiles and activity are public by default. Use -optout all to disable features or -forgetme to erase your session and cookie counts. Daily totals, command preferences and blocks can survive restarts."
+		return "Profiles and activity are public by default. Use ?optout all to disable features or ?forgetme to erase your session and cookie counts. Daily totals, command preferences and blocks can survive restarts."
 	case "timezone", "compact", "language", "silent", "unping":
 		return d.settings(u, n, first)
 	case "status":
@@ -343,12 +343,12 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		return out
 	case "quiet":
 		p.pruneReturns(u, now)
-		return strings.ReplaceAll(s.away.Quiet(u, first, now), "-quiet", "-mute")
+		return strings.ReplaceAll(s.away.Quiet(u, first, now), "?quiet", "?mute")
 	case "resume":
 		return s.away.Resume(u, now)
 	case "afk", "gn", "brb", "rafk", "awayuntil":
 		if !d.Prefs.allowed(u, u, "afk") {
-			return "Use -optin afk first."
+			return "Use ?optin afk first."
 		}
 		if n == "awayuntil" {
 			old := s.away.entries[u]
@@ -369,7 +369,7 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		return d.Shortcuts.command(u, n, args)
 	case "profile", "bio", "clearbio", "joindate", "profilecolor", "cookie", "cookies", "cookiestats", "gifters", "cookiejar":
 		if n == "profile" && !d.Social.Profiles[v].Shared {
-			return "Use -optin sharing before showing a public profile."
+			return "Use ?optin sharing before showing a public profile."
 		}
 		if n == "cookie" || n == "cookies" || n == "cookiestats" {
 			return p.fortune(u, v, n, len(args) > 0, now)
@@ -384,5 +384,5 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 	case "gpt", "ask", "explain", "rewrite", "factcheck", "catchup", "summarize":
 		return s.assist(u, n, strings.Join(args, " "), now)
 	}
-	return fmt.Sprintf("Check -help %s.", n)
+	return fmt.Sprintf("Check ?help %s.", n)
 }

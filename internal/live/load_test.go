@@ -45,7 +45,7 @@ func TestBusyChat(t *testing.T) {
 		}()
 		synctest.Wait()
 		time.Sleep(32 * time.Second)
-		lines := []string{"-ping", "-help", "-calc 6*7", "-commands", "-botstatus", "-unknown", "-ask private", "-remind 1m private", "-lore yrg", "-yrgdict gyatt"}
+		lines := []string{"?ping", "?help", "?calc 6*7", "?commands", "?botstatus", "?unknown", "?ask private", "?remind 1m private", "?lore yrg", "?yrgdict gyatt"}
 		for batch := range 100 {
 			for i := range 100 {
 				id := strconv.Itoa(100*batch + i + 1)

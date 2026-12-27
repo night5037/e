@@ -33,16 +33,16 @@ func LiveSpec(s Spec) Spec {
 	case "gn":
 		s.Purpose = "Start a sleep timer. Your next message announces how long you slept."
 	case "afk":
-		s.Purpose = "Start an away timer. Return by chatting, or resume it with -rafk."
+		s.Purpose = "Start an away timer. Return by chatting, or resume it with ?rafk."
 	case "cookie":
 		s.Pattern = "[@user]"
 		s.UserSeconds = 0
 		s.GlobalSeconds = 0
 		s.Mode = "Both"
-		s.Purpose = "Open a daily fortune or use -giftcookie @user to give it away."
+		s.Purpose = "Open a daily fortune or use ?giftcookie @user to give it away."
 	case "remind":
 		s.Aliases = append(s.Aliases, "reminder")
-		s.Purpose = "Use -reminder [@user] [duration] note. Without a duration, deliver on the next chat."
+		s.Purpose = "Use ?reminder alex [duration] note or @alex. For yourself use ?remindme note. No duration means next chat."
 	case "quiet":
 		s.Aliases = append(s.Aliases, "mute")
 	case "offlinerscore":
@@ -59,7 +59,7 @@ func LiveParse(in Input) (Request, error) {
 		return Request{}, ErrUnknown
 	}
 	fields := strings.Fields(raw)
-	if len(fields) == 0 || !strings.HasPrefix(raw, "-") {
+	if len(fields) == 0 || !strings.HasPrefix(raw, "?") {
 		return Request{}, ErrUnknown
 	}
 	trigger := strings.ToLower(fields[0])
@@ -108,13 +108,19 @@ func LiveParse(in Input) (Request, error) {
 			}
 		}
 	}
-	if spec.Name == "cookie" && len(args) == 0 && trigger == "-giftcookie" {
+	if spec.Name == "cookie" && len(args) == 0 && trigger == "?giftcookie" {
 		return fail()
 	}
 	if spec.Name == "cookie" && len(args) > 0 && !strings.HasPrefix(args[0], "@") {
 		args[0] = "@" + args[0]
 	}
 	if spec.Name == "remind" && len(args) > 0 {
+		if trigger != "?remindme" && !strings.HasPrefix(args[0], "@") && !argDuration.MatchString(args[0]) && args[0] != "0s" {
+			if !argLogin.MatchString(args[0]) {
+				return fail()
+			}
+			args[0] = "@" + args[0]
+		}
 		if strings.HasPrefix(args[0], "@") {
 			if len(args) == 1 || len(args) == 2 && validDelay(args[1]) {
 				args = append(args, "Reminder")

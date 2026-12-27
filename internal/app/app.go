@@ -246,7 +246,7 @@ func (a *application) handler(host string) http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		fmt.Fprintf(w, "Loaded %s at %s UTC. Try -peak %s or -chatvolume %s.", period, fetched.UTC().Format("15:04"), period, period)
+		fmt.Fprintf(w, "Loaded %s at %s UTC. Try ?peak %s or ?chatvolume %s.", period, fetched.UTC().Format("15:04"), period, period)
 	})
 	mux.HandleFunc("POST /try", func(w http.ResponseWriter, r *http.Request) {
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2048))

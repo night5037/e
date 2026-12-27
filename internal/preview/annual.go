@@ -10,7 +10,7 @@ import (
 // was explicitly requested. A private profile can still read its own year.
 func (a activityState) annual(user, year string, community bool, now time.Time) string {
 	if !communityUser(user) || a.Days[user] == nil {
-		return "Use -optin stats first."
+		return "Use ?optin stats first."
 	}
 	if year == "" {
 		year = now.UTC().Format("2006")

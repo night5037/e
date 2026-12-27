@@ -97,7 +97,7 @@ func TestDaily(t *testing.T) {
 		if name == "a" {
 			args = []string{q.answer}
 		}
-		if got := s.Command("guest", name, args, now); !strings.Contains(got, "-daily") {
+		if got := s.Command("guest", name, args, now); !strings.Contains(got, "?daily") {
 			t.Fatal(name, got)
 		}
 	}

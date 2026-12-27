@@ -12,7 +12,7 @@ func Quick(name string, args []string) string {
 	switch name {
 	case "rps":
 		if len(args) != 1 {
-			return "Use -rps rock, paper or scissors."
+			return "Use ?rps rock, paper or scissors."
 		}
 		moves := []string{"rock", "paper", "scissors"}
 		for i, m := range moves {

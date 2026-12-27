@@ -37,7 +37,7 @@ func TestCommandMatrix(t *testing.T) {
 			}
 			for _, prefix := range []string{"~", "!", "#", " --"} {
 				bad := in
-				bad.Text = prefix + strings.TrimPrefix(in.Text, "-")
+				bad.Text = prefix + strings.TrimPrefix(in.Text, "?")
 				if _, _, e := router.Resolve(bad); e == nil {
 					t.Fatal("prefix accepted", prefix)
 				}

@@ -4,9 +4,9 @@ Refresh Twitch emote ID `25` in the dashboard, then use the exact capitalization
 
 | Command | Result for the recorded example |
 | --- | --- |
-| `-emote Kappa` | Active Twitch emote via Potat |
-| `-emoteid Kappa` | Twitch ID 25 |
-| `-emotelink Kappa` | [Official Twitch CDN image](https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/3.0) |
+| `?emote Kappa` | Active Twitch emote via Potat |
+| `?emoteid Kappa` | Twitch ID 25 |
+| `?emotelink Kappa` | [Official Twitch CDN image](https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/3.0) |
 
 ## Evidence and scope
 

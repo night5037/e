@@ -23,7 +23,7 @@ func (r *Rotation) Browse(name, q string) string {
 	case "iceberg", "vaulted":
 		hits = Find(strings.TrimSpace(name + " " + q))
 		if len(hits) == 0 {
-			return "Try -iceberg deep cuts, -iceberg knees or -vaulted on my soul."
+			return "Try ?iceberg deep cuts, ?iceberg knees or ?vaulted on my soul."
 		}
 		header = "YRG " + name
 	case "lore", "pit", "dictionary":
@@ -52,7 +52,7 @@ func (r *Rotation) Browse(name, q string) string {
 				q = time.Now().UTC().Format("01-02")
 			}
 			if _, err := time.Parse("01-02", q); err != nil {
-				return "Use -thisday MM-DD."
+				return "Use ?thisday MM-DD."
 			}
 			header = "Uploads on " + q
 		}
@@ -180,7 +180,7 @@ func (r *Rotation) Browse(name, q string) string {
 			segment = " • " + date + c.Key + " " + c.URL
 		}
 		if len([]rune(out+segment)) > 445 {
-			segment = " • -source " + c.Key
+			segment = " • ?source " + c.Key
 		}
 		if len([]rune(out+segment)) <= 445 {
 			out += segment

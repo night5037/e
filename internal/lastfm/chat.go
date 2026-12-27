@@ -22,7 +22,7 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 	}
 	if name == "linklastfm" {
 		if len(args) != 1 || !username.MatchString(args[0]) {
-			return "Use -linkfm username with a public Last.fm name."
+			return "Use ?linkfm username with a public Last.fm name."
 		}
 		var result struct{ User struct{ Name string } }
 		if !c.request(ctx, "user.getInfo", url.Values{"user": {args[0]}}, false, &result) || !username.MatchString(result.User.Name) || !strings.EqualFold(result.User.Name, args[0]) {
@@ -34,7 +34,7 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 			return "Music session full."
 		}
 		c.users[user] = &profile{name: result.User.Name, share: true}
-		return "Linked public Last.fm profile " + result.User.Name + " for this session. Try -song or -unlinkfm."
+		return "Linked public Last.fm profile " + result.User.Name + " for this session. Try ?song or ?unlinkfm."
 	}
 	if target == "" {
 		target = user
@@ -47,12 +47,12 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 	me := c.users[user]
 	c.mu.Unlock()
 	if p == nil {
-		return "No Last.fm profile linked. Use -linkfm username."
+		return "No Last.fm profile linked. Use ?linkfm username."
 	}
 	value := strings.Join(args, " / ")
 	if name == "topartists" || name == "compat" || name == "topcompat" {
 		if name == "compat" && (me == nil || user == target) {
-			return "Link with -linkfm and choose a different participant."
+			return "Link with ?linkfm and choose a different participant."
 		}
 		if period(value) == "" {
 			return "Choose 7d, 30d, 90d or overall."
@@ -120,7 +120,7 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 		}
 		sort.Slice(rows, func(i, j int) bool { return rows[i].value > rows[j].value })
 		if len(rows) == 0 {
-			return "No recent matches. Other listeners can run -topartists for that period."
+			return "No recent matches. Other listeners can run ?topartists for that period."
 		}
 		label := "Recent artist plays"
 		if name == "topcompat" {

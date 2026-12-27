@@ -12,7 +12,7 @@ function message(who, text, cls = '') {
 }
 function reset() {
   el('transcript').replaceChildren();
-  message('RageGPT','Try -afk dinner, switch to @guest and type @you. Use -help remind for timer syntax.','bot');
+  message('RageGPT','Try ?afk dinner, switch to @guest and type @you. Use ?help remind for timer syntax.','bot');
 }
 let showAll = false;
 function unavailable(entry) {
@@ -34,12 +34,12 @@ function library() {
     const ready = entry.stage === 'Preview';
     if (category && category !== entry.category) continue;
     if (!filter && !scope && !category && !showAll && !ready) continue;
-    const name = '-'+entry.command;
-    const aliases = entry.aliases.map(alias=>'-'+alias);
+    const name = '?'+entry.command;
+    const aliases = entry.aliases.map(alias=>'?'+alias);
     const usage = [name,entry.arguments,aliases.length ? '('+aliases.join(', ')+')' : ''].filter(Boolean).join(' ');
     const description = entry.purpose;
     if (filter && ![name,...aliases].some(token => token.toLowerCase().includes(filter))) continue;
-    const key = name === '-commands' ? 'help' : name === '-ping' ? 'ping' : ready ? 'starter' : '';
+    const key = name === '?commands' ? 'help' : name === '?ping' ? 'ping' : ready ? 'starter' : '';
     if (scope && scope !== (key ? 'ready' : 'planned')) continue;
     const row = document.createElement('div'), body = document.createElement('div');
     const label = document.createElement('b'), note = document.createElement('p'), status = document.createElement('span');
@@ -199,7 +199,7 @@ async function post(path, body = '') {
   clearTimeout(pollTimer);
   busy = true; generation++; lock(); error('');
   try {
-    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview','X-RageGPT-User':user,'X-RageGPT-Zone':path==='/try' && /^-(?:awayuntil|remindat|repeatreminder)\s/i.test(body) ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : ''},body});
+    const r = await fetch(path,{method:'POST',signal:AbortSignal.timeout(10000),redirect:'error',headers:{'X-RageGPT':'preview','X-RageGPT-User':user,'X-RageGPT-Zone':path==='/try' && /^\?(?:awayuntil|remindat|repeatreminder)\s/i.test(body) ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : ''},body});
     if (stopping && !emergency) return;
     if (emergency && !r.ok) throw Error();
     if (!r.ok) {
@@ -230,12 +230,12 @@ async function post(path, body = '') {
     if (path === '/try') {
       const answer = await r.text();
       if (stopping) return;
-      if (/^-(?:optout|optin|clearbio|bio|profilecolor|titlebadge)(?:\s|$)/i.test(body)) resetCommunity();
+      if (/^\?(?:optout|optin|clearbio|bio|profilecolor|titlebadge)(?:\s|$)/i.test(body)) resetCommunity();
       const diagnostic = r.headers.get('X-RageGPT-Preview')?.trim();
       message('@'+user,body);
       if (answer) message('RageGPT',answer,'bot');
       if (diagnostic) message('Preview',diagnostic,'note');
-      else if (!answer && !r.headers.has('X-RageGPT-Silent') && body.startsWith('-')) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
+      else if (!answer && !r.headers.has('X-RageGPT-Silent') && body.startsWith('?')) message('Preview','No reply. Check the command name, arguments and enabled switches.','note');
     } else {
       el('saved').textContent = current?.Recovery ? 'Temporary change applied until you quit.' : 'Changes saved on this device.';
     }
@@ -324,7 +324,7 @@ function renderOperator() {
   el('customList').replaceChildren();
   for (const [key,item] of Object.entries(current.Studio.Custom||{})) {
     const row=document.createElement('div'), edit=document.createElement('button'), remove=document.createElement('button');
-    edit.textContent='-'+key+' · '+item.Mode;
+    edit.textContent='?'+key+' · '+item.Mode;
     edit.onclick=()=>{el('customName').value=key;el('customText').value=item.Text;el('customMode').value=item.Mode;};
     remove.textContent='Remove';
     remove.onclick=()=>operator('configure',{Action:'remove',Key:key});
@@ -504,5 +504,5 @@ el('actor').addEventListener('change',assistantHealth);
 el('aiConsent').onclick=()=>{
  if(current?.Settings.paused){error('Resume the preview to change assistant settings.');return}
  const ai=current?.Assistant?.[el('actor').value];
- if(ai)post('/try',ai.Enabled?'-optout ai':'-optin ai');
+ if(ai)post('/try',ai.Enabled?'?optout ai':'?optin ai');
 };

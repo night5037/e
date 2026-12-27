@@ -47,7 +47,7 @@ func timeLookup(name string, args []string, now time.Time) string {
 		return loc.String() + " • " + now.In(loc).Format(stamp)
 	case "timeconvert":
 		if len(args) != 4 {
-			return "Use -timeconvert YYYY-MM-DD HH:MM <from> <to>."
+			return "Use ?timeconvert YYYY-MM-DD HH:MM <from> <to>."
 		}
 		from, to := zone(args[2]), zone(args[3])
 		if from == nil || to == nil {
@@ -60,7 +60,7 @@ func timeLookup(name string, args []string, now time.Time) string {
 		return from.String() + " " + t.Format(stamp) + " → " + to.String() + " " + t.In(to).Format(stamp)
 	case "until":
 		if len(args) < 1 || len(args) > 2 {
-			return "Use -until YYYY-MM-DD [zone]."
+			return "Use ?until YYYY-MM-DD [zone]."
 		}
 		loc := time.UTC
 		if len(args) == 2 {
@@ -86,7 +86,7 @@ func timeLookup(name string, args []string, now time.Time) string {
 				return args[0] + " • " + t.Weekday().String()
 			}
 		}
-		return "Use -weekday YYYY-MM-DD."
+		return "Use ?weekday YYYY-MM-DD."
 	}
 	return ""
 }

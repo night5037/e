@@ -19,19 +19,19 @@ func TestLocalPolls(t *testing.T) {
 			t.Fatal(who, cmd, r, d, want)
 		}
 	}
-	const start = `-poll "Next meetup?" Friday Saturday`
+	const start = `?poll "Next meetup?" Friday Saturday`
 	check("you", start, "Unavailable")
 	s.EnableDesktopPolls()
 	check("guest", start, "Unavailable")
-	check("you", "-poll test A a", "different")
+	check("you", "?poll test A a", "different")
 	check("you", start, "5m")
-	check("you", "-vote 1", "counted")
-	check("guest", "-vote 1", "counted")
-	check("guest", "-vote 2", "updated")
-	check("guest", "-endpoll", "Unavailable")
+	check("you", "?vote 1", "counted")
+	check("guest", "?vote 1", "counted")
+	check("guest", "?vote 2", "updated")
+	check("guest", "?endpoll", "Unavailable")
 	now = now.Add(5 * time.Minute)
-	check("guest", "-vote 1", "No open")
-	check("guest", "-pollresults", "Friday 1 • Saturday 1 • 2 votes")
+	check("guest", "?vote 1", "No open")
+	check("guest", "?pollresults", "Friday 1 • Saturday 1 • 2 votes")
 	check("you", start, "5m")
-	check("you", "-endpoll", "0 votes")
+	check("you", "?endpoll", "0 votes")
 }

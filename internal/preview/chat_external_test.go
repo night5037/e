@@ -9,7 +9,7 @@ import (
 
 func testRealChatQueries(t *testing.T) {
 	handler := NewPublicLookup(Channel)
-	for _, tc := range []struct{ line, contains string }{{"-weather new york", "°F"}, {"-nba knicks", "ESPN snapshot"}, {"-anime jjk", "Jujutsu Kaisen"}, {"-steamplayers CS2", "concurrent players"}} {
+	for _, tc := range []struct{ line, contains string }{{"?weather new york", "°F"}, {"?nba knicks", "ESPN snapshot"}, {"?anime jjk", "Jujutsu Kaisen"}, {"?steamplayers CS2", "concurrent players"}} {
 		t.Run(tc.line, func(t *testing.T) {
 			r, e := command.LiveParse(command.Input{Text: tc.line})
 			if e != nil {
@@ -28,7 +28,7 @@ func TestMovieSetupFeedback(t *testing.T) {
 	t.Setenv("RAGEGPT_OMDB_API_KEY", "")
 	lookup := NewPublicLookup(Channel)
 	for _, name := range []string{"movie", "cast", "director"} {
-		r, err := command.LiveParse(command.Input{Text: "-" + name + " The Matrix"})
+		r, err := command.LiveParse(command.Input{Text: "?" + name + " The Matrix"})
 		if err != nil {
 			t.Fatal(err)
 		}

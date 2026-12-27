@@ -25,7 +25,7 @@ func TestProductionRoutes(t *testing.T) {
 		}
 		for _, trigger := range append([]string{s.Name}, s.Aliases...) {
 			counts["triggers"]++
-			line := "-" + strings.ToUpper(trigger) + strings.TrimPrefix(examples[s.Number-1], "-"+s.Name)
+			line := "?" + strings.ToUpper(trigger) + strings.TrimPrefix(examples[s.Number-1], "?"+s.Name)
 			r, h, err := router.Resolve(command.Input{Text: line, UserID: "42"})
 			if !reflect.DeepEqual(r.Command, s) {
 				t.Fatalf("wrong spec %q", line)

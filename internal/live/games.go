@@ -197,7 +197,7 @@ func (q *liveQuiz) handler() command.Handler {
 			q.scoreUntil = now.Add(5 * time.Minute)
 		}
 		out = labelPlayers(out)
-		out = strings.NewReplacer("-a <answer>", "type your answer", "use -a or -hint", "type your answer or use -hint", "other player", "another viewer").Replace(out)
+		out = strings.NewReplacer("?a <answer>", "type your answer", "use ?a or ?hint", "type your answer or use ?hint", "other player", "another viewer").Replace(out)
 		return out, nil
 	}
 }

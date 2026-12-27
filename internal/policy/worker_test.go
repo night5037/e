@@ -76,40 +76,40 @@ func TestAccessBeforeHandler(t *testing.T) {
 			t.Fatalf("unexpected admission for %s", in.Text)
 		}
 	}
-	x := input("-poll Q A B")
+	x := input("?poll Q A B")
 	x.UserID = "100"
 	attempt(x, false)
 	s.Mode = ""
-	attempt(input("-poll Q A B"), false)
+	attempt(input("?poll Q A B"), false)
 	s.Mode = "Live"
-	attempt(input("-trivia"), false)
+	attempt(input("?trivia"), false)
 	s.Mode = "Offline"
-	attempt(input("-giftcookie @unknown"), false)
+	attempt(input("?giftcookie @unknown"), false)
 	if checks != 0 {
 		t.Fatal("unnecessary preference read")
 	}
-	attempt(input("-giftcookie @Alex"), false)
+	attempt(input("?giftcookie @Alex"), false)
 	allow = true
-	attempt(input("-cookie @Alex"), true)
+	attempt(input("?cookie @Alex"), true)
 	if seen.SubjectID != "99" {
 		t.Fatal("unverified recipient")
 	}
-	attempt(input("-giftcookie @Alex"), false)
-	attempt(input("-poll Q A B"), true)
-	attempt(input("-remindme 20m @Alex"), true)
+	attempt(input("?giftcookie @Alex"), false)
+	attempt(input("?poll Q A B"), true)
+	attempt(input("?remindme 20m @Alex"), true)
 	if seen.SubjectID != "42" || seen.PeerID != "" {
 		t.Fatal("note retargeted self action")
 	}
 	allow = false
-	attempt(input("-block @Alex all"), true)
+	attempt(input("?block @Alex all"), true)
 	if seen.SubjectID != "42" || seen.PeerID != "99" {
 		t.Fatal("block changed wrong account")
 	}
-	attempt(input("-optin cookie"), true)
-	x = input("-ping")
+	attempt(input("?optin cookie"), true)
+	x = input("?ping")
 	x.Received = time.Now().Add(-16 * time.Second)
 	attempt(x, false)
-	x = input("-ping")
+	x = input("?ping")
 	x.UserID = "@owner"
 	attempt(x, false)
 }
@@ -134,7 +134,7 @@ func TestRecheckBeforeDelivery(t *testing.T) {
 			allowed := true
 			var storageErr error
 			w := testWorker(t, &s, func(string, string, string, bool) (bool, error) { return allowed, storageErr }, func(context.Context, command.Request) (string, error) { return "ok", nil })
-			item, ok := w.prepare(t.Context(), input("-cookie @Alex"))
+			item, ok := w.prepare(t.Context(), input("?cookie @Alex"))
 			if !ok {
 				t.Fatal("command not queued")
 			}
@@ -182,15 +182,15 @@ func TestQueueTiming(t *testing.T) {
 		if w.Run(ctx, in, send) == nil {
 			t.Fatal("second sender admitted")
 		}
-		in <- input("-ping")
+		in <- input("?ping")
 		synctest.Wait()
 		if len(attempts) != 0 || w.Dropped.Load() != 1 {
 			t.Fatal("cold start bypass")
 		}
 		time.Sleep(30 * time.Second)
-		in <- input("-ping")
-		in <- input("-help")
-		in <- input("-commands")
+		in <- input("?ping")
+		in <- input("?help")
+		in <- input("?commands")
 		synctest.Wait()
 		if len(attempts) != 1 {
 			t.Fatal("incorrect initial burst")
@@ -206,7 +206,7 @@ func TestQueueTiming(t *testing.T) {
 		if len(attempts) != 2 || w.Sent.Load() != 1 || w.Failed.Load() != 1 {
 			t.Fatal("bad accounting or retry")
 		}
-		in <- input("-trivia")
+		in <- input("?trivia")
 		synctest.Wait()
 		cancel()
 		if err := <-done; !errors.Is(err, context.Canceled) {

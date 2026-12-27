@@ -22,12 +22,12 @@ func TestMilestoneRecords(t *testing.T) {
 	run("milestones", "", "Cookie Giver")
 	run("milestones", "2", "Regular")
 	run("milestones", "99999999999999999999999", "Choose a page")
-	run("achievements", "", "-optin profile")
+	run("achievements", "", "?optin profile")
 	d.Social.preference("you", "optin", []string{"profile"}, now)
 	run("achievements", "", "No achievements")
-	run("progress", "regular", "-optin stats")
-	run("progress", "COOKIE GIVER", "-optin cookies")
-	run("progress", "unlisted", "-milestones")
+	run("progress", "regular", "?optin stats")
+	run("progress", "COOKIE GIVER", "?optin cookies")
+	run("progress", "unlisted", "?milestones")
 	d.Activity.preference("you", "optin", []string{"stats"})
 	days := d.Activity.Days["you"]
 	for _, offset := range []int{-366, -365, -4, -2, -1, 1} {

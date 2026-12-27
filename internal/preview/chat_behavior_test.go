@@ -31,7 +31,7 @@ func testViewer(t *testing.T, p *ChatPeople, user, subject, line string) string 
 
 func TestViewerAway(t *testing.T) {
 	p := NewChatPeople(func(string) bool { return true })
-	for _, tc := range []struct{ cmd, start, end string }{{"-gn", "user42 is going to sleep heSleep zzz", "user42 woke up Awoken ! sleeping for 1h2m3s"}, {"-afk lunch", "user42 is now afk", "user42 is back! afk for 1h2m3s"}} {
+	for _, tc := range []struct{ cmd, start, end string }{{"?gn", "user42 is going to sleep heSleep zzz", "user42 woke up Awoken ! sleeping for 1h2m3s"}, {"?afk lunch", "user42 is now afk", "user42 is back! afk for 1h2m3s"}} {
 		if got := testViewer(t, p, "42", "", tc.cmd); got != tc.start {
 			t.Fatal(got)
 		}
@@ -62,7 +62,7 @@ func TestViewerAway(t *testing.T) {
 func TestViewerReminders(t *testing.T) {
 	p := NewChatPeople(func(string) bool { return true })
 	run := func(user, subject, line string) string { return testViewer(t, p, user, subject, line) }
-	if got := run("42", "", "-reminder watch replay"); !strings.Contains(got, "-unset 1") {
+	if got := run("42", "", "?remindme watch replay"); !strings.Contains(got, "?unset 1") {
 		t.Fatal(got)
 	}
 	now := time.Now()
@@ -73,20 +73,20 @@ func TestViewerReminders(t *testing.T) {
 	if id, got := p.NextDue(now); id != "first" || !strings.Contains(got, "watch replay") {
 		t.Fatal(id, got)
 	}
-	if got := run("42", "43", "-reminder @user43 read chat"); !strings.Contains(got, "-unset 2") {
+	if got := run("42", "43", "?reminder @user43 read chat"); !strings.Contains(got, "?unset 2") {
 		t.Fatal(got)
 	}
-	if got := run("44", "", "-unset #2"); !strings.Contains(got, "No matching") {
+	if got := run("44", "", "?unset #2"); !strings.Contains(got, "No matching") {
 		t.Fatal(got)
 	}
-	if got := run("42", "", "-unset #2"); !strings.Contains(got, "#2 canceled") {
+	if got := run("42", "", "?unset #2"); !strings.Contains(got, "#2 canceled") {
 		t.Fatal(got)
 	}
 	p.Observe("43", true, "", "Offline", time.Now())
 	if _, got := p.NextDue(time.Now()); got != "" {
 		t.Fatal("canceled", got)
 	}
-	if got := run("42", "43", "-reminder @user43 5m check oven"); !strings.Contains(got, "-unset 3") {
+	if got := run("42", "43", "?reminder user43 5m check oven"); !strings.Contains(got, "?unset 3") {
 		t.Fatal(got)
 	}
 	p.Observe("43", true, "", "Offline", time.Now())
@@ -110,21 +110,21 @@ func TestViewerCookies(t *testing.T) {
 	p := open()
 	run := func(user, subject, line string) string { return testViewer(t, p, user, subject, line) }
 	for _, id := range []string{"41", "42"} {
-		if got := run(id, "43", "-giftcookie @user43"); !strings.Contains(got, "Gifted one cookie to user43") {
+		if got := run(id, "43", "?giftcookie @user43"); !strings.Contains(got, "Gifted one cookie to user43") {
 			t.Fatal(got)
 		}
-		if got := run(id, "", "-cookie"); !strings.Contains(got, "cooldown") {
+		if got := run(id, "", "?cookie"); !strings.Contains(got, "cooldown") {
 			t.Fatal(got)
 		}
 	}
 	p = open()
 	for _, count := range []string{"(1 opened)", "(2 opened)", "(3 opened)"} {
-		if got := run("43", "", "-cookie"); !strings.Contains(got, count) {
+		if got := run("43", "", "?cookie"); !strings.Contains(got, count) {
 			t.Fatal(got)
 		}
 	}
 	p = open()
-	if got := run("43", "", "-cookie"); !strings.Contains(got, "remaining") {
+	if got := run("43", "", "?cookie"); !strings.Contains(got, "remaining") {
 		t.Fatal(got)
 	}
 	u := "uid_43"
@@ -149,27 +149,27 @@ func TestChatLedgerRestart(t *testing.T) {
 	p := open()
 	p.Observe("42", true, "", "Offline", time.Now())
 	p.Observe("42", true, "", "Live", time.Now())
-	testViewer(t, p, "42", "", "-optout profile")
+	testViewer(t, p, "42", "", "?optout profile")
 	p = open()
 	if ok, _ := p.Allowed(t.Context(), "43", "42", "profile", true); ok {
 		t.Fatal("profile optout lost")
 	}
-	if got := testViewer(t, p, "42", "", "-os"); !strings.Contains(got, "50.0% offline") || !strings.Contains(got, "1 live") {
+	if got := testViewer(t, p, "42", "", "?os"); !strings.Contains(got, "50.0% offline") || !strings.Contains(got, "1 live") {
 		t.Fatal(got)
 	}
-	testViewer(t, p, "42", "", "-optout all")
+	testViewer(t, p, "42", "", "?optout all")
 	p = open()
 	if ok, _ := p.Allowed(t.Context(), "42", "42", "ping", false); ok {
 		t.Fatal("opt-out lost")
 	}
-	testViewer(t, p, "42", "", "-optin ping")
+	testViewer(t, p, "42", "", "?optin ping")
 	if ok, _ := p.Allowed(t.Context(), "42", "42", "ping", false); !ok {
 		t.Fatal("selective opt-in")
 	}
 	if ok, _ := p.Allowed(t.Context(), "42", "42", "ask", true); ok {
 		t.Fatal("overbroad opt-in")
 	}
-	testViewer(t, p, "42", "", "-optin all")
+	testViewer(t, p, "42", "", "?optin all")
 	if ok, _ := p.Allowed(t.Context(), "42", "42", "ask", true); !ok {
 		t.Fatal("opt-in all")
 	}

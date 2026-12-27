@@ -23,7 +23,7 @@ func Directory() []string { return command.Directory(false) }
 
 func describe(r command.Request, console bool) string {
 	if len(r.Args) == 0 {
-		return "Dashboard commands • Try -help -optin for details • " + CommandDirectory
+		return "Dashboard commands • Try ?help ?optin for details • " + CommandDirectory
 	}
 	s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], Prefix))
 	if !ok {
@@ -82,7 +82,7 @@ func Try(ctx context.Context, line string, ping, commands bool) (reply, diagnost
 		return "", "Usage: " + r.Command.Syntax()
 	case command.ErrPlanned:
 		if r.Command.Stage == api.Preview {
-			return "", "-" + r.Command.Name + " is available in the dashboard."
+			return "", "?" + r.Command.Name + " is available in the dashboard."
 		}
 		noun := "arguments"
 		if len(r.Args) == 1 {
@@ -90,7 +90,7 @@ func Try(ctx context.Context, line string, ping, commands bool) (reply, diagnost
 		}
 		return "", fmt.Sprintf("-%s | %d %s | Planned, no action taken", r.Command.Name, len(r.Args), noun)
 	case command.ErrDisabled:
-		return "", "-" + r.Command.Name + " is switched off."
+		return "", "?" + r.Command.Name + " is switched off."
 	default:
 		return answer, ""
 	}

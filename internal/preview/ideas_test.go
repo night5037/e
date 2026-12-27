@@ -74,7 +74,7 @@ func TestIdeaReviewAndVotes(t *testing.T) {
 
 func TestIdeaLimits(t *testing.T) {
 	var s ideaState
-	for _, bad := range []string{"", "-ping", "@you", "https://example.test", "<b>", "\u202e", "a\nb", strings.Repeat("a", 161)} {
+	for _, bad := range []string{"", "?ping", "@you", "https://example.test", "<b>", "\u202e", "a\nb", strings.Repeat("a", 161)} {
 		s.command("guest", "suggest", []string{bad}, time.Now())
 	}
 	if len(s.Items) != 0 {
@@ -94,7 +94,7 @@ func TestReviewThroughSession(t *testing.T) {
 	now := time.Now()
 	run := func(u, line string) string { r, d := s.Try(t.Context(), u, line, true, true, now); return r + d }
 	do := func(u, a string) string { return s.Community(u, a, "1", "", "", "", now).Message }
-	if !strings.Contains(run("guest", "-suggest Add a meetup"), "#1") || !strings.Contains(do("guest", "approve"), "Owner only") {
+	if !strings.Contains(run("guest", "?suggest Add a meetup"), "#1") || !strings.Contains(do("guest", "approve"), "Owner only") {
 		t.Fatal("approval bypass")
 	}
 	if !strings.Contains(do("you", "approve"), "published") || !strings.Contains(do("guest", "vote"), "counted") {
@@ -104,10 +104,10 @@ func TestReviewThroughSession(t *testing.T) {
 	if err != nil || s.data.Version != 5 {
 		t.Fatal("restart", err)
 	}
-	if !strings.Contains(run("you", "-board"), "votes 1") {
+	if !strings.Contains(run("you", "?board"), "votes 1") {
 		t.Fatal("missing notice")
 	}
-	if err = s.Forget("guest", "DELETE guest"); err != nil || strings.Contains(run("you", "-board"), "meetup") {
+	if err = s.Forget("guest", "DELETE guest"); err != nil || strings.Contains(run("you", "?board"), "meetup") {
 		t.Fatal("deletion", err)
 	}
 }
