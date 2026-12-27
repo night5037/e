@@ -9,7 +9,7 @@ Review the [Phase 11 results and release limitations](docs/READINESS.md) before 
 
 ## Live Twitch chat on Windows
 
-Use **RageGPT-SignIn.exe** to authorize RageGPT. Reopen it and choose **Open live chat controls**. Start in `#ragegpt`, wait for Ready and test `-ping` from a different Twitch account. Use **Stop chat** in the same tab to stop. See [sections B and B2](STEP_BY_STEP.txt) for the 195 live commands and restrictions. For cloud chat, stop Windows chat first and follow [section B3](STEP_BY_STEP.txt). [Public website](https://ragegpt-production.up.railway.app)
+Use **RageGPT-SignIn.exe** to authorize RageGPT. Reopen it and choose **Open live chat controls**. Start in `#ragegpt`, wait for Ready and test `-ping` from a different Twitch account. Use **Stop chat** in the same tab to stop. See [sections B and B2](STEP_BY_STEP.txt) for setup and the [Twitch command guide](docs/CHAT_COMMANDS.md) for current behavior. For cloud chat, stop Windows chat first and follow [section B3](STEP_BY_STEP.txt). [Public website](https://ragegpt-production.up.railway.app)
 
 ## Community website
 
@@ -43,7 +43,7 @@ For troubleshooting, choose **Download diagnostics** at the bottom of the dashbo
 
 Closing the tab leaves the app running locally. Launch it again to reopen the dashboard. Use **Quit app** to stop it.
 
-[All 256 commands](COMMANDS.txt) · [Step-by-step guide](STEP_BY_STEP.txt) · [Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
+[Original 256-command plan](COMMANDS.txt) · [Step-by-step guide](STEP_BY_STEP.txt) · [Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
 
 The [timer backend](docs/DEVELOPMENT.md#postgresql-storage) is tested separately. The offline preview still runs without PostgreSQL. Reminder commands are not live yet.
 
