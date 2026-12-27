@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 10, Step 110 in the simulator. Live channel verification is pending.
+Phase 11, Step 111 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Only the separate live chat controls can start real replies.
 
@@ -266,6 +266,7 @@ C. Project progress
 108      Use Check again under Status to see recent emote provider coverage.
 109      Try ~botstatus and ~changelog or open Help and updates on the website.
 110      Run scripts/check_site.py against the standalone website to repeat browser checks.
+111      Audit all 308 command triggers and restrict live dispatch to 18 approved triggers.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

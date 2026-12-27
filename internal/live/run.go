@@ -21,7 +21,16 @@ import (
 
 const Names = "ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch"
 
-func allowed(name string) bool { return strings.Contains(" "+Names+" ", " "+name+" ") }
+var liveHandlers map[string]command.Handler
+
+func init() {
+	handlers := make(map[string]command.Handler)
+	for _, name := range strings.Fields(Names) {
+		handlers[name] = answer
+	}
+	liveHandlers = handlers
+}
+func allowed(name string) bool { return liveHandlers[name] != nil }
 
 type publicOnly struct{}
 
@@ -71,11 +80,7 @@ func New(channel string) (*Chat, error) {
 	if channel != senderID && channel != preview.BroadcasterID {
 		return nil, eventsub.ErrRejected
 	}
-	handlers := map[string]command.Handler{}
-	for _, k := range strings.Fields(Names) {
-		handlers[k] = answer
-	}
-	router, err := command.New(handlers)
+	router, err := command.New(liveHandlers)
 	if err != nil {
 		return nil, err
 	}
