@@ -39,18 +39,10 @@ func guidance(s command.Spec) string {
 	s = command.LiveSpec(s)
 	text := s.Describe()
 	if s.Access == "Opt-in" {
-		switch s.Category {
-		case "AI":
-			text += " • Re-enable with -optin ai"
-		case "Profiles", "Achievements":
-			text += " • Re-enable with -optin profile"
-		case "Stats":
-			text += " • Re-enable with -optin stats"
-		case "Cookies":
-			text += " • Re-enable with -optin cookies"
-		case "Reminders":
-			text += " • Recipients can disable incoming reminders"
-		}
+		text += " • Enabled by default. Restore with -optin " + s.Name
+	}
+	if s.Name == "cookie" {
+		return text + " • One daily cookie every 24 hours, plus gifts."
 	}
 	if s.Name == "optin" {
 		text += " • Use all or a command name, e.g. -optin linecount. Use incoming for reminders."
@@ -61,5 +53,5 @@ func guidance(s command.Spec) string {
 	if s.Access == "Owner" {
 		text += " • Owner only"
 	}
-	return text + fmt.Sprintf(" • Cooldown %ds per user, %ds shared", s.UserSeconds, s.GlobalSeconds)
+	return text + fmt.Sprintf(" • Cooldown %ds per user", s.UserSeconds)
 }

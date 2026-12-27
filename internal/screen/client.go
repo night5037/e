@@ -342,3 +342,6 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	}
 	return item.label + " • " + detail
 }
+
+// MovieConfigured reports whether the operator supplied a movie API key.
+func (c *Client) MovieConfigured() bool { return c.key != "" }

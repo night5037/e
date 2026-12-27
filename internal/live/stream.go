@@ -54,20 +54,6 @@ func (c *channelCache) mode() string {
 	}
 	return "Live"
 }
-func (c *channelCache) answer(ctx context.Context, r command.Request) (string, error) {
-	if len(r.Args) > 0 && !strings.EqualFold(r.Args[0], preview.Channel) {
-		return "Twitch data covers yourragegaming.", nil
-	}
-	d := c.current()
-	if d == nil {
-		return "Waiting for fresh YourRAGE data from Twitch.", nil
-	}
-	text := d.Describe(r.Command.Name)
-	if text == "" {
-		return "Twitch did not report that field.", nil
-	}
-	return "YourRAGE • " + text, nil
-}
 func (c *Chat) LoadCookies(path string) error {
 	if e := c.people.LoadCookies(path); e != nil {
 		return e

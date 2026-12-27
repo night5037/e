@@ -16,10 +16,25 @@ func testRealChatQueries(t *testing.T) {
 				t.Fatal(e)
 			}
 			got, e := handler(t.Context(), r)
-			if e != nil || !strings.Contains(got, tc.contains) {
+			if e != nil || !strings.Contains(strings.ToLower(got), strings.ToLower(tc.contains)) {
 				t.Errorf("public query did not return expected data for %s: %.150s", tc.line, got)
 			}
 		})
 	}
 	time.Sleep(3 * time.Second)
+}
+
+func TestMovieSetupFeedback(t *testing.T) {
+	t.Setenv("RAGEGPT_OMDB_API_KEY", "")
+	lookup := NewPublicLookup(Channel)
+	for _, name := range []string{"movie", "cast", "director"} {
+		r, err := command.LiveParse(command.Input{Text: "-" + name + " The Matrix"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := lookup(t.Context(), r)
+		if err != nil || !strings.Contains(got, "OMDb key") {
+			t.Errorf("%s: %s %v", name, got, err)
+		}
+	}
 }

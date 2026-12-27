@@ -50,7 +50,7 @@ async function directory(){
  const feature=({AI:'ai',Profiles:'profile',Achievements:'profile',Cookies:'cookies',Stats:'stats',Reminders:'incoming'})[c.category];
  if(feature)card.append(node('small','Enabled by default · -optout '+c.command));
  }
- card.append(node('small',(c.live?'Twitch + desktop':'Desktop')+' · '+c.mode+' · '+c.access),copyButton(c.example));el('results').append(card);
+ card.append(node('small',(c.live?'Twitch + desktop':'Desktop')+' · '+c.mode+' · '+(c.live&&c.access==='Opt-in'?'Enabled by default':c.access)),copyButton(c.example));el('results').append(card);
  }
  el('page').textContent=rows.length?(page+1)+' / '+Math.ceil(rows.length/size):'0 / 0';
  el('prev').disabled=!page;el('next').disabled=start+size>=rows.length;

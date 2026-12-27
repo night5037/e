@@ -114,3 +114,26 @@ func TestOrdinaryObservationDeduplicated(t *testing.T) {
 		t.Fatal(count)
 	}
 }
+
+func TestOrdinaryAnswerFiltering(t *testing.T) {
+	now := time.Now()
+	f := newFilter(nil)
+	observed := 0
+	f.observe = func(id, parent, text string, stamp time.Time) bool {
+		observed++
+		return text == "Jupitr"
+	}
+	raw := []byte(strings.Replace(filterFixture(now), "-Ping", "Jupitr", 1))
+	got, ok := f.accept(raw, "sub", now)
+	if !ok || got.Text != "-a Jupitr" || observed != 1 {
+		t.Fatal(ok, got, observed)
+	}
+	if _, ok = f.accept(raw, "sub", now); ok || observed != 1 {
+		t.Fatal("duplicate answer")
+	}
+	f = newFilter(nil)
+	f.observe = func(id, parent, text string, stamp time.Time) bool { return false }
+	if _, ok = f.accept(raw, "sub", now); ok {
+		t.Fatal("unrelated chat forwarded")
+	}
+}

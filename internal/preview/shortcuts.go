@@ -139,7 +139,7 @@ func (s *shortcutState) expand(user, line string) (string, bool) {
 		return line, false
 	}
 	key := strings.ToLower(name)
-	if _, reserved := command.Lookup(key); reserved || key == "rem" {
+	if _, reserved := command.LiveLookup(key); reserved || key == "rem" {
 		return line, false
 	}
 	saved, ok := (*s)[user][key]

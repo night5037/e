@@ -40,3 +40,25 @@ func TestChannelSnapshotBoundaries(t *testing.T) {
 		t.Fatal("unrelated stream accepted")
 	}
 }
+
+func TestNamedChannelSnapshot(t *testing.T) {
+	s := mockSession(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Client-Id") != "app" || r.Header.Get("Authorization") != "Bearer synthetic" {
+			t.Fatal("missing headers")
+		}
+		switch r.URL.String() {
+		case helix + "channels?broadcaster_id=43":
+			io.WriteString(w, `{"data":[{"broadcaster_id":"43","title":"guest stream","tags":["Music"]}]}`)
+		case helix + "streams?user_id=43":
+			io.WriteString(w, `{"data":[{"user_id":"43","viewer_count":17,"started_at":"2020-01-01T12:00:00Z"}]}`)
+		case helix + "users?id=43", helix + "chat/settings?broadcaster_id=43":
+			io.WriteString(w, `{"data":[]}`)
+		default:
+			t.Fatal("wrong channel")
+		}
+	})
+	x, e := s.readFor(t.Context(), "synthetic", "43")
+	if e != nil || x.Describe("title") != "guest stream" || x.Describe("tags") != "Music" || x.Describe("viewers") != "17 viewers" || !strings.Contains(x.Describe("streaminfo"), "guest stream") {
+		t.Fatal(x, e)
+	}
+}

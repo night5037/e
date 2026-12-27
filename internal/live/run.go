@@ -107,7 +107,7 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 			return "All RageGPT commands → " + preview.CommandDirectory, nil
 		}
 
-		if s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], "-")); ok {
+		if s, ok := command.LiveLookup(strings.TrimPrefix(r.Args[0], "-")); ok {
 			return guidance(s), nil
 		}
 		names := strings.Fields(Names)

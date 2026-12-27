@@ -332,7 +332,7 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		}
 		return "Your counters, cookie balance and session data were cleared. Commands stay off until -optin all. Twitch chat history is separate."
 	case "mydata":
-		return "Profiles and activity are public by default. Use -optout all to disable features or -forgetme to erase your session and cookie counts. The server can retain daily cookie cooldowns across restarts."
+		return "Profiles and activity are public by default. Use -optout all to disable features or -forgetme to erase your session and cookie counts. Daily totals, command preferences and blocks can survive restarts."
 	case "timezone", "compact", "language", "silent", "unping":
 		return d.settings(u, n, first)
 	case "status":

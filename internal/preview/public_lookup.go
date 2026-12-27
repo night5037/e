@@ -71,6 +71,9 @@ func (s *Session) publicLookup(ctx context.Context, name string, args []string) 
 	case "weather", "forecast", "rain", "sunset":
 		src, lookup = "weather", s.conditions.Lookup
 	case "movie", "director", "cast":
+		if !s.screen.MovieConfigured() {
+			return "Movie lookups need an OMDb key from the bot operator."
+		}
 		src, lookup = "movie", s.screen.Lookup
 	case "show", "episode", "nextair":
 		src, lookup = "tv", s.screen.Lookup

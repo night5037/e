@@ -24,7 +24,7 @@ func DisplayDates(line string) string {
 }
 func LiveSpec(s Spec) Spec {
 	s.UserSeconds = 3
-	s.GlobalSeconds = min(3, s.GlobalSeconds)
+	s.GlobalSeconds = 0
 	switch s.Name {
 	case "gpt":
 		s.Purpose = "Ask a local question about a YRG moment, a chat phrase, a bot command or a calculation."
@@ -63,15 +63,7 @@ func LiveParse(in Input) (Request, error) {
 		return Request{}, ErrUnknown
 	}
 	trigger := strings.ToLower(fields[0])
-	switch trigger {
-	case "-os":
-		fields[0] = "-offlinerscore"
-	case "-mute":
-		fields[0] = "-quiet"
-	case "-reminder":
-		fields[0] = "-remind"
-	}
-	spec, ok := Lookup(fields[0][1:])
+	spec, ok := LiveLookup(fields[0][1:])
 	if !ok {
 		return Request{}, ErrUnknown
 	}
@@ -153,3 +145,15 @@ func LiveParse(in Input) (Request, error) {
 	return Request{ID: in.ID, Login: in.Login, DeliveryID: in.DeliveryID, UserID: in.UserID, Command: spec, Args: a}, nil
 }
 func NewLive(h map[string]Handler) (Router, error) { r, e := New(h); r.live = true; return r, e }
+
+func LiveLookup(name string) (Spec, bool) {
+	switch strings.ToLower(name) {
+	case "os":
+		name = "offlinerscore"
+	case "mute":
+		name = "quiet"
+	case "reminder":
+		name = "remind"
+	}
+	return Lookup(name)
+}
