@@ -26,6 +26,7 @@ func Rank(query string, topics []Topic) []int {
 	}
 	if len(words) > 1 {
 		delete(words, "yourrage")
+		delete(words, "rage")
 	}
 	if len(words) == 0 {
 		return nil

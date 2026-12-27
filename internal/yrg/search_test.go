@@ -19,3 +19,8 @@ func TestEvidence(t *testing.T) {
 		t.Fatal("unsupported result")
 	}
 }
+func TestVoice(t *testing.T) {
+	if !strings.Contains(Voice("Are you Rage?"), "fan-made") || !strings.Contains(Voice("When did Rage join FaZe?"), "2023-08-14") {
+		t.Fatal("voice or evidence")
+	}
+}

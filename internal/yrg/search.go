@@ -46,3 +46,14 @@ func Lookup(name, q string) string {
 	}
 	return Missing
 }
+
+// Voice uses authored answers and never speaks on the streamer's behalf.
+func Voice(q string) string {
+	switch strings.ToLower(strings.Trim(q, " ?!.")) {
+	case "who are you", "are you rage", "are you yourrage":
+		return "I’m RageGPT, a fan-made YRG bot. I don’t speak for Rage."
+	case "hi", "yo", "hey", "help":
+		return "Yo YRG • Try asking what YRG means or when Rage joined FaZe."
+	}
+	return Lookup("lore", q)
+}
