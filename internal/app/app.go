@@ -47,6 +47,7 @@ type application struct {
 }
 
 type state struct {
+	Assistant      map[string]preview.AssistantHealth
 	Languages      map[string]string
 	Studio         preview.Studio
 	LocalControls  bool
@@ -64,14 +65,16 @@ type state struct {
 
 func (a *application) snapshot() state {
 	langs := map[string]string{}
+	ai := map[string]preview.AssistantHealth{}
 	var studio preview.Studio
 	if a.channel != nil {
 		studio = a.channel.Studio()
 		for _, user := range []string{"you", "guest"} {
 			langs[user] = a.channel.Language(user)
+			ai[user] = a.channel.AssistantStatus(user, time.Now())
 		}
 	}
-	return state{Languages: langs, Studio: studio, LocalControls: !a.container, Monitor: a.monitor(time.Now()), Version: Version, Channel: preview.Channel, ID: preview.BroadcasterID,
+	return state{Assistant: ai, Languages: langs, Studio: studio, LocalControls: !a.container, Monitor: a.monitor(time.Now()), Version: Version, Channel: preview.Channel, ID: preview.BroadcasterID,
 		Settings: a.settings, Started: a.started.Unix(), Commands: preview.Catalog(), Directory: preview.Directory(),
 		Recovery: a.path == "", Tests: a.tests, Replies: a.replies}
 }

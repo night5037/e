@@ -153,3 +153,19 @@ func (s *Session) reserve(user string, now time.Time) bool {
 	s.assistantUsage[user] = append(times, now)
 	return true
 }
+
+// AssistantHealth provides counts only. Never return remembered keys.
+type AssistantHealth struct {
+	Enabled   bool
+	Remaining int
+}
+
+func (s *Session) AssistantStatus(user string, now time.Time) AssistantHealth {
+	remaining := 12
+	for _, t := range s.assistantUsage[user] {
+		if now.Sub(t) < time.Minute {
+			remaining--
+		}
+	}
+	return AssistantHealth{Enabled: s.minds[user] != nil, Remaining: remaining}
+}

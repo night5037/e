@@ -117,6 +117,7 @@ async function refresh() {
   el('activeCount').textContent = state.Commands.length;
   current = state;
   localize();
+  assistantHealth();
   const m = state.Monitor, q = m.Queue;
   el('twitch').textContent = m.Twitch;
   el('service').textContent = 'Service · '+m.Service;
@@ -491,4 +492,17 @@ for(const button of document.querySelectorAll('[data-community]'))button.onclick
       paintCard();
     }
   }catch{if(seq===communitySeq)result.textContent='Resume the desktop preview and retry.';}
+};
+
+function assistantHealth(){
+ const user=el('actor').value,ai=current?.Assistant?.[user];
+ if(!ai)return;
+ el('aiConsent').setAttribute('aria-checked',String(ai.Enabled));
+ el('aiHealth').textContent='@'+user+' · '+(ai.Enabled?ai.Remaining+' of 12 requests left this minute':'Off for this session')+(current.Settings.paused?' · Preview paused':'');
+}
+el('actor').addEventListener('change',assistantHealth);
+el('aiConsent').onclick=()=>{
+ if(current?.Settings.paused){error('Resume the preview to change assistant settings.');return}
+ const ai=current?.Assistant?.[el('actor').value];
+ if(ai)post('/try',ai.Enabled?'~optout ai':'~optin ai');
 };
