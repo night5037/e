@@ -19,6 +19,7 @@ import (
 var assets embed.FS
 
 type profile struct {
+	expiry *time.Timer
 	login  string
 	last   time.Time
 	listed bool
@@ -122,7 +123,7 @@ func (s *store) process(id, login string, c change, now time.Time) ([]byte, int)
 	defer s.mu.Unlock()
 	for k, p := range s.members {
 		if now.Sub(p.last) >= 24*time.Hour {
-			delete(s.members, k)
+			s.remove(k)
 		}
 	}
 	p := s.members[id]
@@ -133,7 +134,7 @@ func (s *store) process(id, login string, c change, now time.Time) ([]byte, int)
 	switch c.Action {
 	case "":
 	case "erase":
-		delete(s.members, id)
+		s.remove(id)
 		return []byte("{}"), 200
 	case "list", "hide":
 		p.listed = c.Action == "list"
@@ -159,6 +160,7 @@ func (s *store) process(id, login string, c change, now time.Time) ([]byte, int)
 		}
 		p.last = now
 		s.members[id] = p
+		s.schedule(id, p)
 	}
 	type entry struct {
 		Login string
@@ -189,4 +191,27 @@ func (s *store) process(id, login string, c change, now time.Time) ([]byte, int)
 		return nil, 500
 	}
 	return body, 200
+}
+
+// The store owns one timer per active profile. Removing an old generation
+// must not remove a newly created profile with the same Twitch ID.
+func (s *store) remove(id string) {
+	if p := s.members[id]; p != nil && p.expiry != nil {
+		p.expiry.Stop()
+	}
+	delete(s.members, id)
+}
+func (s *store) schedule(id string, p *profile) {
+	if p.expiry != nil {
+		p.expiry.Stop()
+	}
+	var timer *time.Timer
+	timer = time.AfterFunc(24*time.Hour, func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if current := s.members[id]; current != nil && current.expiry == timer {
+			s.remove(id)
+		}
+	})
+	p.expiry = timer
 }
