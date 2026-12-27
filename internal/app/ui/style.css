@@ -126,3 +126,15 @@ footer a:hover{color:#fff}
 #historyView select{font:inherit;background:#18181d;color:inherit;padding:9px;border:1px solid #43434d;border-radius:8px}
 #historyView input{max-width:100%}
 #historyResult{overflow-wrap:anywhere;white-space:pre-wrap;color:inherit}
+
+#community{margin-bottom:14px}
+#community .tools>div{min-width:0}
+#community input,#community select{max-width:100%;min-width:0}
+#community label{display:block;margin:10px 0}
+#community button{margin:7px 0}
+#profileArt{padding:0 17px 15px;margin:12px 0;background:linear-gradient(120deg,#8a132b,#29101e);border-radius:12px;overflow-wrap:anywhere;color:white}
+#profileArt[data-banner="Midnight"]{background:linear-gradient(120deg,#292965,#101527)}
+#profileArt[data-banner="Sunset"]{background:linear-gradient(120deg,#843711,#621648)}
+#stripe{width:100%;display:block;margin-bottom:12px}
+#profileName{font-size:21px}
+#communityResult{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}

@@ -19,11 +19,12 @@ type socialState struct {
 	Gifts    map[preferenceKey]giftCounts
 }
 type communityProfile struct {
-	Shared bool
-	Joined string
-	Bio    string
-	Color  string
-	Badge  string
+	Banner, Favorite string
+	Shared           bool
+	Joined           string
+	Bio              string
+	Color            string
+	Badge            string
 }
 type giftCounts struct {
 	Total int64
@@ -207,7 +208,7 @@ func (s *socialState) command(user, name string, args []string, now time.Time) s
 				parts = append(parts, "private")
 			}
 		}
-		for _, field := range []string{card.Badge, card.Color, card.Bio} {
+		for _, field := range []string{card.Badge, card.Color, card.Banner, card.Favorite, card.Bio} {
 			if field != "" {
 				parts = append(parts, field)
 			}

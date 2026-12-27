@@ -171,7 +171,7 @@ func (a *application) handler(host string) http.Handler {
 			http.Error(w, "Desktop only", 403)
 			return
 		}
-		var in struct{ User, Confirmation, Action, Key, Value, Mode string }
+		var in struct{ User, Confirmation, Action, Key, Value, Mode, Emote string }
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))
 		if err != nil || json.Unmarshal(raw, &in) != nil {
 			http.Error(w, "Invalid request", 400)
@@ -184,6 +184,15 @@ func (a *application) handler(host string) http.Handler {
 			return
 		}
 		switch r.PathValue("action") {
+		case "community":
+			if a.settings.Paused {
+				http.Error(w, "Resume first", 409)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			json.NewEncoder(w).Encode(a.channel.Community(in.User, in.Action, in.Value, in.Key, in.Mode, in.Emote, time.Now().UTC()))
+			return
 		case "configure":
 			err = a.channel.Configure(in.Action, in.Key, in.Value, in.Mode)
 		case "forget":

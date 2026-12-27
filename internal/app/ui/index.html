@@ -129,6 +129,23 @@
 <button>Show history</button></div><p id="historyResult" role="status"></p>
 </form></details></section>
 <section id="operator" hidden>
+<details id="community">
+<summary>Community · <span id="communityUser"></span></summary>
+<p>Both profiles use this screen. Start with ~optin profile, then load your card. Use ~optin sharing to share it or ~optout sharing to hide it.</p>
+<div class="tools">
+<div>
+<h3>Profile card</h3>
+<button data-community="card">Load my card</button>
+<div id="cardEditor" hidden>
+<div id="profileArt"><canvas id="stripe" height="5" width="450"></canvas><strong id="profileName"></strong><p id="profileBio"></p><small id="profileBadge"></small></div>
+<label>Banner <select id="banner"><option>Crimson</option><option>Midnight</option><option>Sunset</option></select></label>
+<label>Accent <input id="accent" type="color" value="#ff4759"></label>
+<label>Short bio <input id="bio" maxlength="100"></label>
+<label>Favorite emote code <input id="favorite" maxlength="40" placeholder="Kappa"></label>
+<button data-community="saveCard">Save card</button>
+</div></div>
+<!-- community panels -->
+</div><p id="communityResult" role="status"></p></details>
 <details><summary>Local translation</summary><form class="sourceForm" data-provider="translation"><label>Language code and public text<input name="key" required maxlength="80" placeholder="es Hello"></label><button>Translate locally</button><p role="status">Requires local LibreTranslate. This sends the entered phrase to this computer only. Use ~tr es Hello to read it.</p></form></details>
 <details id="lastfm"><summary>Last.fm</summary><p>Authorize only your own account. This shared desktop keeps the link until unlink or restart. Both test profiles use the same screen.</p><div class="actions"><button data-fm="start">Start authorization</button><a id="fmLink" hidden target="_blank" rel="noopener noreferrer">Approve on Last.fm</a><button data-fm="confirm">Confirm link</button><button data-fm="unlink">Unlink</button></div><p>Sharing lets the other test profile compare artists and see listening data. Both profiles must opt in.</p><div class="actions"><button data-fm="share">Share music</button><button data-fm="private">Stop sharing</button><select id="fmPeriod" aria-label="Listening period"><option>3month</option><option>7day</option><option>1month</option><option>6month</option><option>12month</option><option>overall</option></select><button data-fm="artists" data-input="fmPeriod">Refresh top artists</button></div><div class="actions"><button data-fm="tracks" data-input="fmPeriod">Top tracks</button><button data-fm="albums" data-input="fmPeriod">Top albums</button><button data-fm="recent">Recent tracks</button><button data-fm="week">Week total</button></div><div class="actions"><input id="fmArtist" aria-label="Artist or artist / track" placeholder="Artist or artist / track" maxlength="150"><button data-fm="artist" data-input="fmArtist">Artist</button><button data-fm="track" data-input="fmArtist">Track</button></div><p id="fmStatus" role="status"></p></details>
 <details><summary>Desktop controls · <span id="simulation"></span></summary>

@@ -442,3 +442,49 @@ function bindMusic(){
   };
 }
 bindMusic();
+
+let communitySeq=0;
+function resetCommunity(){
+  communitySeq++;
+  el('communityUser').textContent='@'+el('actor').value;
+  el('communityResult').textContent='';
+  el('cardEditor').hidden=true;
+  for(const id of ['bio','favorite','profileName','profileBadge','profileBio']){
+    if(el(id).tagName==='INPUT')el(id).value='';
+    else el(id).textContent='';
+  }
+}
+el('actor').addEventListener('change',resetCommunity);
+resetCommunity();
+function paintCard(){
+  el('profileArt').dataset.banner=el('banner').value;
+  const ctx=el('stripe').getContext('2d');
+  ctx.fillStyle=el('accent').value;
+  ctx.fillRect(0,0,450,5);
+  el('profileBio').textContent=el('bio').value;
+}
+for(const id of ['accent','banner','bio'])el(id).oninput=paintCard;
+for(const button of document.querySelectorAll('[data-community]'))button.onclick=async()=>{
+  const User=el('actor').value,Action=button.dataset.community,seq=++communitySeq;
+  const body={User,Action,Value:button.dataset.input?el(button.dataset.input).value:''};
+  if(Action==='saveCard')Object.assign(body,{Value:el('bio').value,Mode:el('accent').value,Key:el('banner').value,Emote:el('favorite').value});
+  const result=el('communityResult');
+  try{
+    const response=await fetch('/operator/community',{method:'POST',headers:{'X-RageGPT':'preview'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(5000)});
+    if(!response.ok)throw Error();
+    const {Message,Card}=await response.json();
+    if(seq!==communitySeq)return;
+    result.textContent=Message;
+    if(Action==='card')el('cardEditor').hidden=!Card;
+    if(Card){
+      el('cardEditor').hidden=false;
+      el('bio').value=Card.Bio;
+      el('favorite').value=Card.Favorite;
+      el('banner').value=Card.Banner||'Crimson';
+      el('accent').value=Card.Color||'#ff4759';
+      el('profileName').textContent='@'+User+(Card.Shared?' · shared':' · private');
+      el('profileBadge').textContent=[Card.Badge,Card.Favorite,'Joined '+Card.Joined].filter(Boolean).join(' · ');
+      paintCard();
+    }
+  }catch{if(seq===communitySeq)result.textContent='Resume the desktop preview and retry.';}
+};

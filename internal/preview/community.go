@@ -1,0 +1,53 @@
+package preview
+
+import (
+	"regexp"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+type CommunityReply struct {
+	Message string
+	Card    *communityProfile
+}
+
+var favoriteCode = regexp.MustCompile("^[a-zA-Z0-9_:-]{1,40}$")
+
+func (s *Session) Community(user, action, value, banner, color, emote string, now time.Time) CommunityReply {
+	out := CommunityReply{}
+	if !validUser(user) {
+		out.Message = "Select a test profile."
+		return out
+	}
+	switch action {
+	case "card", "saveCard":
+		if s.data.Controls.Disabled[s.data.Controls.mode()+"/profiles"] {
+			out.Message = "Profiles are disabled."
+			return out
+		}
+		p, ok := s.data.Social.Profiles[user]
+		if !ok {
+			out.Message = "Use ~optin profile to create your private card."
+			return out
+		}
+		if action == "saveCard" {
+			value = strings.TrimSpace(value)
+			emote = strings.TrimSpace(emote)
+			if banner != "Crimson" && banner != "Midnight" && banner != "Sunset" || !profileHex.MatchString(color) || !safeAwayNote(value) || utf8.RuneCountInString(value) > 100 || emote != "" && !favoriteCode.MatchString(emote) {
+				out.Message = "Check your banner, color, bio and emote code. No links or mentions."
+				return out
+			}
+			p.Banner, p.Color, p.Bio, p.Favorite = banner, strings.ToUpper(color), value, emote
+			if err := s.update(func(d *channelData) { d.Social.Profiles[user] = p }); err != nil {
+				out.Message = "Could not save profile."
+				return out
+			}
+			out.Message = "Card saved."
+		}
+		out.Card = &p
+	default:
+		out.Message = "Unknown action."
+	}
+	return out
+}
