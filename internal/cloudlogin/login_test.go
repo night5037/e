@@ -145,3 +145,27 @@ func TestLogin(t *testing.T) {
 		})
 	}
 }
+
+func TestConnectFormOrigin(t *testing.T) {
+	s, err := twitchauth.New("app", "1621990854", t.TempDir()+"/unused", make([]byte, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	Register(mux, origin, secret, "app", s, nil)
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, httptest.NewRequest("GET", origin+"/bot/connect", nil))
+	if w.Code != 200 || w.Header().Get("Referrer-Policy") != "same-origin" {
+		t.Fatal("browser cannot submit operator form")
+	}
+	for _, from := range []string{"null", "https://other.example", ""} {
+		req := httptest.NewRequest("POST", origin+"/bot/connect", strings.NewReader("ready=yes&secret="+secret))
+		req.Header.Set("Origin", from)
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, req)
+		if w.Code != 400 {
+			t.Error("foreign form accepted", from)
+		}
+	}
+}

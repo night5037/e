@@ -68,6 +68,8 @@ func Register(mux *http.ServeMux, origin, secret, clientID string, session *twit
 			return
 		}
 		if r.Method == http.MethodGet {
+			// Chrome sends Origin: null on a form POST from a no-referrer page.
+			w.Header().Set("Referrer-Policy", "same-origin")
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			io.WriteString(w, form)
 			return
