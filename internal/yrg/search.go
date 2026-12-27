@@ -115,3 +115,26 @@ func history(name, q string) string {
 	}
 	return strings.Join(labels, " → ") + " • ~source <key> for evidence"
 }
+
+// Check only certifies explicit reviewed propositions. A keyword hit alone
+// never proves a claim, especially one with a negation or an extra date.
+func Check(q string) string {
+	claim := strings.ToLower(strings.Trim(strings.Join(strings.Fields(q), " "), " .!?"))
+	switch claim {
+	case "yrg stands for yourrage gang", "yrg means yourrage gang":
+		return "Supported • " + Lookup("source", "yrg")
+	case "rage invented gyatt", "yourrage invented gyatt", "who invented gyatt", "gyatt":
+		return "Origin uncertain • " + Lookup("source", "gyatt")
+	case "rage joined faze in 2023", "yourrage joined faze in 2023", "faze announced yourrage in 2023":
+		return "Supported • " + Lookup("source", "faze")
+	}
+	for _, c := range Cards {
+		if strings.TrimSuffix(strings.ToLower(c.Text), ".") == claim {
+			return "Matches the archive • " + Cite(c)
+		}
+	}
+	if hits := Find(q); len(hits) > 0 {
+		return "Claim unverified. Related evidence • " + Cite(hits[0])
+	}
+	return "Unverified. No matching evidence in the reviewed archive."
+}

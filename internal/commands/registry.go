@@ -34,6 +34,7 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		assistant.FactCheck{},
 		archive.Throwback{},
 		archive.ThisDay{},
 		archive.Era{},

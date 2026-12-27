@@ -74,6 +74,8 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		return "Use short public text without links, handles or credentials."
 	}
 	switch name {
+	case "factcheck":
+		return yrg.Check(q)
 	case "catchup":
 		minutes := 0
 		if q != "" {

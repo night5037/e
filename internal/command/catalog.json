@@ -245,7 +245,7 @@
   {"number":244,"category":"AI","command":"ask","aliases":[],"arguments":"<YRG question>","purpose":"Answer from approved cards.","stage":"Preview","mode":"Both","access":"Opt-in","global_s":8,"user_s":30},
   {"number":245,"category":"AI","command":"explain","aliases":[],"arguments":"<phrase>","purpose":"Explain supplied wording.","stage":"Preview","mode":"Both","access":"Opt-in","global_s":8,"user_s":30},
   {"number":246,"category":"AI","command":"rewrite","aliases":[],"arguments":"<text>","purpose":"Rephrase the supplied text.","stage":"Preview","mode":"Both","access":"Opt-in","global_s":8,"user_s":30},
-  {"number":247,"category":"AI","command":"factcheck","aliases":[],"arguments":"<claim>","purpose":"Compare a claim with reviewed sources.","stage":"Access review","mode":"Both","access":"Opt-in","global_s":8,"user_s":30},
+  {"number":247,"category":"AI","command":"factcheck","aliases":[],"arguments":"<claim>","purpose":"Compare a claim with reviewed sources.","stage":"Preview","mode":"Both","access":"Opt-in","global_s":8,"user_s":30},
   {"number":248,"category":"AI","command":"catchup","aliases":[],"arguments":"[minutes]","purpose":"Recap approved public event notes.","stage":"Preview","mode":"Both","access":"Opt-in","global_s":8,"user_s":30},
   {"number":249,"category":"AI","command":"summarize","aliases":[],"arguments":"<text>","purpose":"Condense the requester’s supplied text.","stage":"Preview","mode":"Both","access":"Opt-in","global_s":8,"user_s":30},
   {"number":250,"category":"Tools","command":"upload","aliases":["img"],"arguments":"","purpose":"Open the image uploader.","stage":"Planned","mode":"Both","access":"Anyone","global_s":10,"user_s":30},

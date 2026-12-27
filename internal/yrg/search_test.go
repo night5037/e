@@ -35,3 +35,11 @@ func TestRelated(t *testing.T) {
 		t.Fatal("announcement treated as upload")
 	}
 }
+
+func TestCheckClaim(t *testing.T) {
+	for q, w := range map[string]string{"YourRage invented gyatt": "Origin uncertain", "Rage joined FaZe in 2023": "Supported", "Rage joined FaZe in 2024": "Unverified", "YRG does not mean YourRAGE Gang": "Unverified"} {
+		if !strings.HasPrefix(Check(q), w) {
+			t.Error(q, Check(q))
+		}
+	}
+}

@@ -3,9 +3,9 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 211 commands run locally as @you or @guest.
+Preview   These 212 commands run locally as @you or @guest.
 Planned   30 entries have syntax checks only. Chat is offline.
-Access review   15 entries also need permission review before use.
+Access review   14 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
@@ -1275,7 +1275,7 @@ AI
      Example  ~rewrite back in ten
      Access   Opt-in
 
-247  ~factcheck <claim>    [Access review]
+247  ~factcheck <claim>    [Preview]
      Compare a claim with reviewed sources.
      Example  ~factcheck YRG means YourRAGE Gang
      Access   Opt-in
