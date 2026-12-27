@@ -6,6 +6,7 @@ import (
 	"github.com/night5037/e/internal/yrg"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -73,6 +74,16 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		return "Use short public text without links, handles or credentials."
 	}
 	switch name {
+	case "catchup":
+		minutes := 0
+		if q != "" {
+			n, err := strconv.Atoi(q)
+			if err != nil || n < 1 || n > 1440 {
+				return "Use ~catchup with 1–1440 minutes."
+			}
+			minutes = n
+		}
+		return s.history.Recap(minutes, now)
 	case "summarize":
 		if strings.EqualFold(q, "recent") {
 			m.prune(now)
