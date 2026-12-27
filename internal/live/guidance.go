@@ -37,6 +37,13 @@ func guidance(s command.Spec) string {
 		return "-" + s.Name + " is not available yet."
 	}
 	s = command.LiveSpec(s)
+	// Keep storage and the router on their existing command IDs.
+	switch s.Name {
+	case "quiet":
+		s.Name, s.Pattern, s.Aliases = "mute", "[duration]", []string{"quiet"}
+	case "remind":
+		s.Pattern = "[@user] [duration] <note>"
+	}
 	text := s.Describe()
 	if s.Access == "Opt-in" {
 		text += " • Enabled by default. Restore with -optin " + s.Name

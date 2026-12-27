@@ -79,7 +79,7 @@ func TestViewerHelp(t *testing.T) {
 		}
 		return out
 	}
-	for line, want := range map[string]string{"-ask secretword": "public text", "-linecount": "messages", "-cookies": "available", "-profile": "shared", "-optin": "incoming", "-weather": "-weather ", "-help song": "track", "-help ping": "Cooldown", "-help trivia": "Offline only"} {
+	for line, want := range map[string]string{"-ask secretword": "public text", "-linecount": "messages", "-cookies": "available", "-profile": "shared", "-optin": "incoming", "-weather": "-weather ", "-help mute": "-mute [duration]", "-help reminder": "[@user] [duration]", "-help os": "percentage", "-help song": "track", "-help ping": "Cooldown", "-help trivia": "Offline only"} {
 		if got := run(line); !strings.Contains(got, want) || strings.Contains(got, "secretword") {
 			t.Errorf("%s: %s", line, got)
 		}

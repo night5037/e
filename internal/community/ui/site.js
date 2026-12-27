@@ -43,9 +43,9 @@ async function directory(){
  el('results').replaceChildren();
  for(const c of rows.slice(start,start+size)){
  const card=node('article'), key=node('div','','key');
- key.append(node('h3','-'+c.command),node('span',c.category));
+ key.append(node('h3','-'+(c.command==='quiet'?'mute':c.command)),node('span',c.category));
  card.append(key,node('p',c.purpose));
- if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'-'+a).join(' · ')));
+ if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'-'+(c.command==='quiet'&&a==='mute'?'quiet':a)).join(' · ')));
  if(c.live&&c.access==='Opt-in'){
  const feature=({AI:'ai',Profiles:'profile',Achievements:'profile',Cookies:'cookies',Stats:'stats',Reminders:'incoming'})[c.category];
  if(feature)card.append(node('small','Enabled by default · -optout '+c.command));
