@@ -3,7 +3,7 @@
 <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/base.css"><script defer src="/site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar"><a class="brand" href="/"><img alt="" src="/mark.svg">RageGPT</a>
-<nav aria-label="Main"><a href="#commands">Commands</a><a href="#status">Status</a></nav>
+<nav aria-label="Main"><a href="#commands">Commands</a><a href="#emotes">Emotes</a><a href="#status">Status</a></nav>
 <span id="account"></span></div></header>
 <main id="main" class="wrap">
 <section id="home"><div class="copy"><div class="eyebrow">YourRAGE Gaming &nbsp; / &nbsp; Community bot</div>
@@ -17,6 +17,10 @@
 <p role="status" id="found"></p><div class="cards" id="results"></div>
 <div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </section>
+<section class="block" id="emotes"><h2>Emotes</h2>
+<p>Channel spellings are case-sensitive. Two archived Twitch names are included even when providers are offline.</p>
+<div class="filters"><input type="search" id="emoteFilter" aria-label="Find an emote" placeholder="Find an emote…"><select id="provider" aria-label="Emote provider"><option value="">All providers</option><option>7TV</option><option>BTTV</option><option>FFZ</option><option>Twitch archive</option></select></div>
+<p role="status" id="matches"></p><div id="names"></div><button id="more" hidden>Show more</button></section>
 <section id="status" class="block"><h2>Service status</h2>
 <p id="health" role="status">Checking website…</p><p>Twitch chat is disabled. Commands run in the desktop simulator.</p></section>
 </main>

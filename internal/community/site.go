@@ -19,6 +19,7 @@ func jsonReply(w http.ResponseWriter, v any) {
 func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	directory(mux)
+	emotes(mux)
 	identity := webidentity.New(cfg.Origin, cfg.ClientID, cfg.OwnerID)
 	identity.Register(mux)
 	memberimages.Register(mux, cfg.Origin, identity.User)

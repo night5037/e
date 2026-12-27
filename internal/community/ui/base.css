@@ -53,3 +53,8 @@ button:disabled{opacity:.48;cursor:default}
 @media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.cards{grid-template-columns:1fr}.filters input,.filters select{flex-basis:100%}.pages button{font-size:13px;padding:8px}.pages{gap:5px}}
 #account{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;overflow-wrap:anywhere}
+#names{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+#names div{display:grid;gap:4px;min-width:0}
+#names button{font:14px var(--code);overflow-wrap:anywhere}
+#names a{font:12px var(--code);color:#bbbcc5}
+#names span{display:none}

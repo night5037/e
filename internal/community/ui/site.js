@@ -65,3 +65,25 @@ async function signin(){
  }
 }
 signin().catch(()=>el('account').textContent='Sign-in unavailable');
+async function emoteList(attempt=0){
+ const data=await api('/api/v1/emotes');
+ const query=el('emoteFilter'),filter=el('provider');
+ let limit=20;
+ function draw(){
+  const term=query.value.toLowerCase().trim();
+  const rows=data.Items.filter(e=>(!filter.value||filter.value===e.Provider)&&e.Name.toLowerCase().includes(term));
+  el('matches').textContent=rows.length+' matches · Select a spelling to copy';
+  el('names').replaceChildren();
+  for(const e of rows.slice(0,limit)){
+   const slot=node('div'),source=node('a',e.Provider+' ↗');
+   if(e.URL.startsWith('https://')){source.href=e.URL;source.rel='noreferrer'}
+   slot.append(copyButton(e.Name),source);el('names').append(slot);
+  }
+  el('more').hidden=rows.length<=limit;
+ }
+ query.oninput=filter.onchange=()=>{limit=20;draw()};
+ el('more').onclick=()=>{limit+=20;draw()};
+ draw();
+ if(attempt<2&&!Object.keys(data.Sources).length)setTimeout(()=>emoteList(attempt+1).catch(()=>{}),3500);
+}
+emoteList().catch(()=>el('matches').textContent='Emotes unavailable. Reload to retry.');
