@@ -5,6 +5,7 @@
 RageGPT is an independent fan project in early development. The v0.0.21 dashboard runs offline and supports 214 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
 
 See the [operator guide](docs/OPERATIONS.md) for installation, stopping the Twitch sender and restoring backups.
+Review the [Phase 11 results and release limitations](docs/READINESS.md) before enabling Twitch replies.
 
 ## Live Twitch chat on Windows
 

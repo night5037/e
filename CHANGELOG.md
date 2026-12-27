@@ -1,5 +1,9 @@
 # RageGPT release notes
 
+## 0.0.21 · Production readiness checks
+
+Improved busy chat handling, reduced dashboard polling allocations, added idle profile expiry and honored dated Lurkology retry windows. See the [readiness report](docs/READINESS.md) and [operator guide](docs/OPERATIONS.md). Live Twitch testing is still pending.
+
 ## 0.0.20 · Windows Twitch chat
 
 Open live chat controls in RageGPT-SignIn.exe after signing in. Test 15 live commands in the bot channel with a second account. EventSub handles reconnects and duplicate notifications. Helix replies are threaded and rate limited. The desktop simulator and Railway service remain disconnected from Twitch.
