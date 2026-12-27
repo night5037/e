@@ -2,6 +2,7 @@ package community
 
 import (
 	"encoding/json"
+	"github.com/night5037/e/internal/webidentity"
 	"net/http"
 	"strings"
 )
@@ -16,6 +17,8 @@ func jsonReply(w http.ResponseWriter, v any) {
 func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	directory(mux)
+	identity := webidentity.New(cfg.Origin, cfg.ClientID, cfg.OwnerID)
+	identity.Register(mux)
 	for _, file := range []string{"index.html", "base.css", "mark.svg", "hero.svg", "site.js"} {
 		path := "/" + file
 		if file == "index.html" {

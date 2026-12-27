@@ -47,3 +47,19 @@ async function directory(){
  render();
 }
 directory().catch(()=>el('found').textContent='Directory unavailable. Reload to retry.');
+async function signin(){
+ const session=await api('/auth/session'),account=el('account');
+ if(!session.enabled){account.append(node('span','Sign-in offline','pill'));return}
+ if(session.login){account.append(node('span',session.login+' · '+session.role));}
+ const button=node('button',session.login?'Sign out':'Sign in with Twitch');
+ account.append(button);
+ if(location.search.includes('signin='))account.append(node('span','Sign-in incomplete.'));
+ button.onclick=async()=>{
+  button.disabled=true;
+  try{
+   if(session.login){await api('/auth/logout','POST');location.replace('/')}
+   else{const {url}=await api('/auth/login','POST'); location.assign(url)}
+  }catch{button.textContent='Unable to connect · Retry';button.disabled=false}
+ }
+}
+signin().catch(()=>el('account').textContent='Sign-in unavailable');

@@ -52,3 +52,4 @@ article button span{color:#cbcbd3}
 button:disabled{opacity:.48;cursor:default}
 @media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.cards{grid-template-columns:1fr}.filters input,.filters select{flex-basis:100%}.pages button{font-size:13px;padding:8px}.pages{gap:5px}}
+#account{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;overflow-wrap:anywhere}
