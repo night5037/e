@@ -169,6 +169,9 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 			}
 		}
 		s.count(user, "", now)
+		if response := s.mention(user, trimmed, now); response != "" {
+			return response, ""
+		}
 		return s.away.chat(user, line, now, func(target string) bool { return s.data.Prefs.allowed(target, user, "afk") }), ""
 	}
 	r, err := command.Parse(command.Input{UserID: user, Text: line})

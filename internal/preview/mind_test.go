@@ -37,3 +37,19 @@ func TestAssistantRetention(t *testing.T) {
 		}
 	}
 }
+func TestAssistantMentions(t *testing.T) {
+	s, _ := OpenSession("")
+	send := func(q string) string { r, _ := s.Try(context.Background(), "you", q, true, true, time.Now()); return r }
+	if send("@ragegpt yrg") != "" {
+		t.Fatal("before opt-in")
+	}
+	send("~optin ai")
+	for _, line := range []string{"yo @ragegpt yrg", "@ragegpt2 yrg", "@ragegpt ~forgetme", "@RageGPT"} {
+		if send(line) != "" {
+			t.Fatal(line)
+		}
+	}
+	if !strings.Contains(send("@RageGPT, what does YRG mean?"), "YourRAGE Gang") || !strings.Contains(send("@RageGPT source?"), "gq.com") {
+		t.Fatal("missing response")
+	}
+}

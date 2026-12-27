@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 9, Step 086 in the simulator. Live channel verification is pending.
+Phase 9, Step 087 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -214,6 +214,7 @@ C. Project progress
 084      Check the assistant identity and sourced responses with TestVoice.
 085      Try ~pit, ~yrgdict yourra1Huh and ~ogcheck 2018 followed by ~a Fortnite.
 086      Enable ~optin ai for this session. ~optout ai or profile deletion clears it.
+087      Try @RageGPT what does YRG mean? then @RageGPT source?
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
