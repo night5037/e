@@ -1,0 +1,39 @@
+package preview
+
+import (
+	"context"
+	"github.com/night5037/e/internal/yrg"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestAssistantRetention(t *testing.T) {
+	s, _ := OpenSession("")
+	now := time.Now()
+	for _, off := range []string{"~optout all", "~optout ai", "forget"} {
+		s.Try(context.Background(), "you", "~optin ai", true, true, now)
+		m := s.minds["you"]
+		if m == nil || s.minds["guest"] != nil {
+			t.Fatal("consent")
+		}
+		for range 10 {
+			m.remember(yrg.Cards[0], now)
+		}
+		if len(m.topics) != 6 {
+			t.Fatal("cap")
+		}
+		m.prune(now.Add(10 * time.Minute))
+		if len(m.topics) != 0 {
+			t.Fatal("expiry")
+		}
+		if strings.HasPrefix(off, "~") {
+			s.Try(context.Background(), "you", off, true, true, now)
+		} else if err := s.Forget("you", "DELETE you"); err != nil {
+			t.Fatal(err)
+		}
+		if s.minds["you"] != nil {
+			t.Fatal(off)
+		}
+	}
+}

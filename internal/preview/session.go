@@ -43,6 +43,7 @@ const ChannelVersion = 5
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	minds        map[string]*mind
 	polls        pollState
 	desktopPolls bool
 	table        play.State
@@ -284,6 +285,19 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 			})
 		},
 		Preference: func() (string, string) {
+			if (name == "optin" || name == "optout") && strings.EqualFold(r.Args[0], "ai") {
+				if name == "optout" {
+					delete(s.minds, user)
+					return "Assistant off. Session topics cleared.", ""
+				}
+				if s.minds == nil {
+					s.minds = map[string]*mind{}
+				}
+				if s.minds[user] == nil {
+					s.minds[user] = new(mind)
+				}
+				return "Assistant on for this session. Only reviewed topic keys are remembered. Use ~optout ai to clear.", ""
+			}
 			if (name == "block" || name == "unblock") && !validUser(strings.ToLower(strings.TrimPrefix(r.Args[0], "@"))) {
 				return "", "Choose @you or @guest in this test channel."
 			}
@@ -334,6 +348,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 			}
 			if diag == "" && name == "optout" && strings.EqualFold(r.Args[0], "all") {
 				s.music.Unlink(user)
+				delete(s.minds, user)
 			}
 			if diag == "" && !allowed("afk") {
 				s.away.clear(user)
