@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 10, Step 108 in the simulator. Live channel verification is pending.
+Phase 10, Step 109 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -9,12 +9,12 @@ A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.18.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.19.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
 4. Choose Show all to browse 256 commands. Search for book to see the
-   ~book entry. The default list shows the 212 implemented commands.
+   ~book entry. The default list shows the 214 implemented commands.
 5. As @you, try ~remindme 10s stretch. Wait up to 15 seconds with the
    dashboard visible. Use sample text. Notes and preferences save locally
    in channel.local.json. Both simulated users share the screen.
@@ -38,7 +38,7 @@ A. Try commands on Windows
    notice gets a new ID. Finish with ~optout incoming as @guest.
 6. Switch off Command help and try both ~commands and ~help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
-7. Select Implemented to see the 212 local handlers. Tests and replies
+7. Select Implemented to see the 214 local handlers. Tests and replies
    count local activity across tabs until the app exits. Twitch stays offline.
 8. For troubleshooting, choose Download diagnostics before quitting.
    Emergency stop exits immediately and attempts to save a paused restart.
@@ -236,6 +236,7 @@ C. Project progress
 106      Use the Local assistant switch in the desktop dashboard and change test profiles.
 107      Review docs/WEBSITE.md for public routes, hosting and callback setup.
 108      Use Check again under Status to see recent emote provider coverage.
+109      Try ~botstatus and ~changelog or open Help and updates on the website.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
@@ -263,7 +264,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.18.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.19.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 
@@ -283,7 +284,7 @@ E. Updating or rolling back on Windows
    consent or alert holds can upgrade channel.local.json to format 2.
    Saved shortcuts, preferences and custom controls can use format 3.
    v0.0.16 reads up to format 4. Saving a profile, stats or suggestions
-   in v0.0.18 uses format 5. Existing cards and activity become private
+   in v0.0.19 uses format 5. Existing cards and activity become private
    on upgrade. Older versions may expose data under their older rules.
    Keep the newer files intact. Recover a separate pre-upgrade backup
    supported by the version you want to run.

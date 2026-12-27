@@ -2,7 +2,11 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.18 dashboard runs offline and supports 212 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+RageGPT is an independent fan project in early development. The v0.0.19 dashboard runs offline and supports 214 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+
+## Community website
+
+Run `go run ./cmd/ragesite` and open http://127.0.0.1:38090/. See the [website and sign-in guide](docs/WEBSITE.md) and [release notes](CHANGELOG.md).
 
 ## Local assistant and YRG archive
 
@@ -22,7 +26,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `~ping` or `~help remind`. The directory opens with 212 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
+Try `~ping` or `~help remind`. The directory opens with 214 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `~remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `~afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `~rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 

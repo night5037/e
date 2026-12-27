@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 212 commands run locally as @you or @guest.
-Planned   30 entries have syntax checks only. Chat is offline.
+Preview   These 214 commands run locally as @you or @guest.
+Planned   28 entries have syntax checks only. Chat is offline.
 Access review   14 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1310,8 +1310,8 @@ TOOLS
 254  ~sharex    [Planned]
      Show ShareX setup.
 
-255  ~botstatus    [Planned]
+255  ~botstatus    [Preview]
      Check service availability.
 
-256  ~changelog    [Planned]
+256  ~changelog    [Preview]
      Show release notes.

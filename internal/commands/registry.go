@@ -27,6 +27,7 @@ import (
 	"github.com/night5037/e/internal/commands/sports"
 	"github.com/night5037/e/internal/commands/stats"
 	"github.com/night5037/e/internal/commands/status"
+	"github.com/night5037/e/internal/commands/tools"
 	"github.com/night5037/e/internal/commands/twitch"
 	"github.com/night5037/e/internal/commands/utility"
 	"github.com/night5037/e/internal/commands/weather"
@@ -34,6 +35,8 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		tools.BotStatus{},
+		tools.Changelog{},
 		assistant.FactCheck{},
 		archive.Throwback{},
 		archive.ThisDay{},

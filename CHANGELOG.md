@@ -1,0 +1,22 @@
+# RageGPT release notes
+
+## 0.0.19 · Community website
+
+- Search 214 preview commands, filter the YRG archive and copy exact emote spellings.
+- Check ~botstatus and ~changelog. Toggle local assistant consent separately for each simulator profile.
+- The public website has its own listener. Member features require a configured Twitch callback. Temporary content is cleared by a restart.
+- Chat posting stays disabled. No website login grants access to the desktop or channel controls.
+
+## 0.0.18 · Local assistant
+
+Added 16 source-linked cards, YRG trivia, stream event recaps and opt-in local text tools.
+
+## 0.0.17 · Community
+
+Added milestones, profile controls and a review queue for community ideas.
+
+## Support
+
+Try the [step-by-step guide](STEP_BY_STEP.txt). For bugs, [open a GitHub issue](https://github.com/night5037/e/issues/new).
+Include your version, operating system, sample steps, expected outcome and actual outcome. Issues are public.
+Leave out account information, login links, private messages, user files and credentials.

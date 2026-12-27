@@ -40,7 +40,5 @@
   {"number": 251, "category": "Tools", "command": "paste", "aliases": [], "arguments": "", "purpose": "Open the text tool.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30},
   {"number": 252, "category": "Tools", "command": "studioemote", "aliases": [], "arguments": "", "purpose": "Open the emote editor.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30},
   {"number": 253, "category": "Tools", "command": "chatterino", "aliases": [], "arguments": "", "purpose": "Show image uploader setup.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30},
-  {"number": 254, "category": "Tools", "command": "sharex", "aliases": [], "arguments": "", "purpose": "Show ShareX setup.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30},
-  {"number": 255, "category": "Tools", "command": "botstatus", "aliases": [], "arguments": "", "purpose": "Check service availability.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30},
-  {"number": 256, "category": "Tools", "command": "changelog", "aliases": [], "arguments": "", "purpose": "Show release notes.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30}
+  {"number": 254, "category": "Tools", "command": "sharex", "aliases": [], "arguments": "", "purpose": "Show ShareX setup.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30}
 ]
