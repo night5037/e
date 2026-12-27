@@ -1,7 +1,10 @@
 package preview
 
 import (
+	"github.com/night5037/e/internal/phrasing"
+	"github.com/night5037/e/internal/utility"
 	"github.com/night5037/e/internal/yrg"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -55,4 +58,46 @@ func (m *mind) answer(q string, now time.Time) string {
 		m.remember(hits[0], now)
 	}
 	return result
+}
+
+var privateText = regexp.MustCompile("(?i)@|https?[:/]|www[.]|[0-9]{6}|password|passcode|token|secret|api[ _-]?key|address|phone|[~|]")
+var arithmetic = regexp.MustCompile("^[0-9 +*/().-]+$")
+
+func (s *Session) assist(user, name, q string, now time.Time) string {
+	m := s.minds[user]
+	if m == nil {
+		return "Use ~optin ai for local answers. No messages go to an AI provider."
+	}
+	if len(q) > 500 || privateText.MatchString(q) {
+		return "Use short public text without links, handles or credentials."
+	}
+	switch name {
+	case "rewrite":
+		if v := phrasing.Rewrite(q); v != "" {
+			return v
+		}
+		return "No simpler wording found. Try ~rewrite In order to join, utilize the link."
+	case "gpt", "explain":
+		term := strings.ToLower(strings.Trim(q, " ?!."))
+		for _, p := range []string{"what is ", "what does ", "a ", "an "} {
+			term = strings.TrimPrefix(term, p)
+		}
+		term = strings.TrimSuffix(term, " mean")
+		switch term {
+		case "vod":
+			return "VOD means video on demand. It’s a recording you can watch after a stream."
+		case "afk":
+			return "AFK means away from keyboard. Try ~afk lunch."
+		case "emote":
+			return "An emote is a chat image triggered by its exact name. Capitalization matters."
+		case "lurk", "lurking":
+			return "Lurking means watching a stream without joining the chat."
+		case "raid":
+			return "A raid brings viewers from one channel into another stream."
+		}
+		if arithmetic.MatchString(term) {
+			return utility.Lookup("calculate", []string{term})
+		}
+	}
+	return m.answer(q, now)
 }

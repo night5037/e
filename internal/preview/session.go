@@ -185,7 +185,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return Try(ctx, line, ping, commands)
 	}
 	shared := spec.Access == api.OptIn && (name == "reminduser" || name == "nextchat")
-	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats || spec.Category == api.CategoryMusic || spec.Category == api.CategoryAchievements)
+	social := spec.Access == api.OptIn && (spec.Category == api.CategoryAI || spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats || spec.Category == api.CategoryMusic || spec.Category == api.CategoryAchievements)
 	ownerPoll := s.desktopPolls && user == "you" && spec.Access == api.Owner && spec.Category == api.CategoryPolls
 	if !ownerPoll && spec.Access != api.Anyone && spec.Access != api.Self && !shared && !social || !s.data.Controls.available(spec) {
 		return "", "Unavailable in this preview."
@@ -201,7 +201,8 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
-		Archive: func() string { return yrg.Lookup(name, strings.Join(r.Args, " ")) },
+		Assistant: func() string { return s.assist(user, name, strings.Join(r.Args, " "), now) },
+		Archive:   func() string { return yrg.Lookup(name, strings.Join(r.Args, " ")) },
 		Ideas: func() string {
 			if name == "noticeboard" {
 				return s.data.Ideas.command(user, name, r.Args, now)

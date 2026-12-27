@@ -3,9 +3,9 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 200 commands run locally as @you or @guest.
+Preview   These 204 commands run locally as @you or @guest.
 Planned   35 entries have syntax checks only. Chat is offline.
-Access review   21 entries also need permission review before use.
+Access review   17 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
 brackets out when typing. Keep emote capitalization. Use double quotes to
@@ -1255,22 +1255,22 @@ GAMES
 AI
 ==
 
-243  ~gpt <question>    [Access review]
-     Ask a general question.
+243  ~gpt <question>    [Preview]
+     Ask about YRG, chat terms or arithmetic.
      Example  ~gpt What is a VOD?
      Access   Opt-in
 
-244  ~ask <YRG question>    [Access review]
+244  ~ask <YRG question>    [Preview]
      Answer from approved cards.
      Example  ~ask Who was Creed?
      Access   Opt-in
 
-245  ~explain <phrase>    [Access review]
+245  ~explain <phrase>    [Preview]
      Explain supplied wording.
      Example  ~explain offline chat
      Access   Opt-in
 
-246  ~rewrite <text>    [Access review]
+246  ~rewrite <text>    [Preview]
      Rephrase the supplied text.
      Example  ~rewrite back in ten
      Access   Opt-in

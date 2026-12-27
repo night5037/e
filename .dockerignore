@@ -21,6 +21,7 @@
 !internal/play/*.go
 !internal/retrieval/*.go
 !internal/yrg/*.go
+!internal/phrasing/*.go
 !internal/quiz/*.go
 !internal/screen/*.go
 !internal/anime/*.go

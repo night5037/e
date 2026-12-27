@@ -53,3 +53,20 @@ func TestAssistantMentions(t *testing.T) {
 		t.Fatal("missing response")
 	}
 }
+
+func TestLocalAssistant(t *testing.T) {
+	s, _ := OpenSession("")
+	send := func(q string) string {
+		r, d := s.Try(context.Background(), "you", q, true, true, time.Now())
+		return r + d
+	}
+	if !strings.Contains(send("~ask yrg"), "optin") {
+		t.Fatal("missing optin")
+	}
+	send("~optin ai")
+	for q, w := range map[string]string{"~ask what is YRG?": "YourRAGE Gang", "~explain AFK": "away from keyboard", "~rewrite In order to join, utilize the link": "To join, use", "~gpt What is a VOD?": "video on demand"} {
+		if got := send(q); !strings.Contains(got, w) {
+			t.Errorf("%s gave %s", q, got)
+		}
+	}
+}

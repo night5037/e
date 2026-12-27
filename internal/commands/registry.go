@@ -7,6 +7,7 @@ import (
 	"github.com/night5037/e/internal/commands/anime"
 	"github.com/night5037/e/internal/commands/api"
 	"github.com/night5037/e/internal/commands/archive"
+	"github.com/night5037/e/internal/commands/assistant"
 	"github.com/night5037/e/internal/commands/community"
 	"github.com/night5037/e/internal/commands/cookies"
 	"github.com/night5037/e/internal/commands/emotes"
@@ -33,6 +34,10 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		assistant.GPT{},
+		assistant.Ask{},
+		assistant.Explain{},
+		assistant.Rewrite{},
 		archive.Pit{},
 		archive.YRGTrivia{},
 		archive.Lore{},
