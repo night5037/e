@@ -191,7 +191,11 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 		period = "all"
 	}
 	if name == "wrapped" {
-		period = "all"
+		year := ""
+		if len(args) > 0 {
+			year = args[0]
+		}
+		return a.annual(user, year, false, now)
 	}
 	n := map[string]int{"1d": 1, "7d": 7, "30d": 30, "90d": 90, "all": 366}[period]
 	if n == 0 {
@@ -199,17 +203,6 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 	}
 	start := now.AddDate(0, 0, 1-n).Format(time.DateOnly)
 	end := now.Format(time.DateOnly)
-	if name == "wrapped" {
-		year := now.Format("2006")
-		if len(args) > 0 {
-			year = args[0]
-		}
-		start = max(start, year+"-01-01")
-		end = min(end, year+"-12-31")
-		if start > end {
-			return "Year outside retained history."
-		}
-	}
 	t := a.sum(target, start, end)
 	label := "Local • " + start + " to " + end + " UTC • "
 	switch name {
@@ -225,11 +218,6 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 			return label + "No recorded activity."
 		}
 		return label + fmt.Sprintf("recorded %s to %s • %d messages • %d offline • %d live • %d chat days • %d commands", t.first, t.last, t.lines, t.offline, t.lines-t.offline, t.active, t.commandCount)
-	case "wrapped":
-		if t.active == 0 {
-			return label + "No recorded activity."
-		}
-		return label + fmt.Sprintf("%d messages • %d offline • %d active days • %.1f messages/active day", t.lines, t.offline, t.active, float64(t.lines)/float64(t.active))
 	case "streak":
 		streak := 0
 		for streak < 366 && a.Days[user][now.AddDate(0, 0, -streak).Format(time.DateOnly)].Lines > 0 {

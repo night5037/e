@@ -27,11 +27,17 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 		}
 		return reply
 	}
-	if (action == "monthly" || action == "join") && s.data.Controls.Disabled[s.data.Controls.mode()+"/stats"] {
+	if (action == "monthly" || action == "annual" || action == "personal" || action == "join") && s.data.Controls.Disabled[s.data.Controls.mode()+"/stats"] {
 		out.Message = "Stats disabled."
 		return out
 	}
 	switch action {
+	case "annual", "personal":
+		if action == "annual" && !s.data.Activity.Listed[user] {
+			out.Message = "Join rankings to view the community year."
+			return out
+		}
+		out.Message = s.data.Activity.annual(user, value, action == "annual", now)
 	case "monthly":
 		if !s.data.Activity.Listed[user] {
 			out.Message = "Join rankings to view the community recap."
