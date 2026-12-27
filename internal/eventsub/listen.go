@@ -12,6 +12,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/night5037/e/internal/diagnostics"
+	"github.com/night5037/e/internal/preview"
 	"github.com/night5037/e/internal/twitchauth"
 )
 
@@ -48,10 +49,20 @@ func backoff(n int) time.Duration {
 // Listen is opt-in. The caller owns the bounded queue and closes it only
 // after Listen returns. A slow consumer never stalls WebSocket keepalives.
 func Listen(ctx context.Context, auth *twitchauth.Session, ignored []string, out chan<- Message, stats *Stats) error {
+	return ListenChannel(ctx, auth, preview.BroadcasterID, ignored, out, stats)
+}
+
+// ListenChannel pins registration, filtering and every reconnect to one approved
+// channel. Use BotID for testing with a second account in RageGPT's own chat.
+func ListenChannel(ctx context.Context, auth *twitchauth.Session, channelID string, ignored []string, out chan<- Message, stats *Stats) error {
+	if !approvedChannel(channelID) {
+		return ErrRejected
+	}
 	if auth == nil || stats == nil || cap(out) == 0 {
 		return errors.New("missing EventSub session, stats or buffered queue")
 	}
 	l := listener{stats, newFilter(ignored), out, auth.ChatCredentials, dial, &http.Client{}, backoff}
+	l.filter.channelID = channelID
 	return l.run(ctx)
 }
 
@@ -263,7 +274,7 @@ func (l *listener) session(parent context.Context, client, token string, ttl tim
 				id = sess.ID
 				limit, stop := context.WithTimeout(ctx, 9*time.Second)
 				var err error
-				sub, err = subscribe(limit, l.client, client, token, id)
+				sub, err = subscribeChannel(limit, l.client, client, token, id, l.filter.channelID)
 				stop()
 				if err != nil {
 					return err

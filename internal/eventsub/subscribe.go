@@ -27,13 +27,24 @@ type helixRegistration struct {
 }
 
 func subscribe(ctx context.Context, client *http.Client, clientID, access, sessionID string) (string, error) {
+	return subscribeChannel(ctx, client, clientID, access, sessionID, preview.BroadcasterID)
+}
+
+func approvedChannel(id string) bool {
+	return id == BotID || id == preview.BroadcasterID
+}
+
+func subscribeChannel(ctx context.Context, client *http.Client, clientID, access, sessionID, channelID string) (string, error) {
+	if !approvedChannel(channelID) {
+		return "", ErrRejected
+	}
 	if strings.TrimSpace(clientID) == "" || strings.TrimSpace(access) == "" {
 		return "", ErrAuth
 	}
 	if client == nil || strings.TrimSpace(sessionID) == "" {
 		return "", ErrSubscribe
 	}
-	want := helixRegistration{"channel.chat.message", "1", helixFilter{preview.BroadcasterID, BotID}, helixTransport{"websocket", sessionID}}
+	want := helixRegistration{"channel.chat.message", "1", helixFilter{channelID, BotID}, helixTransport{"websocket", sessionID}}
 	data, err := json.Marshal(want)
 	if err != nil {
 		return "", ErrSubscribe

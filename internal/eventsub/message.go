@@ -59,12 +59,13 @@ type replayRecord struct {
 // One sequential reader owns the filter for the entire reconnect loop.
 // Retain only message identifiers, never the command text or chatter history.
 type filter struct {
+	channelID                  string
 	ignored, deliveries, chats map[string]bool
 	queue                      []replayRecord
 }
 
 func newFilter(ignored []string) *filter {
-	f := &filter{ignored: map[string]bool{BotID: true}, deliveries: make(map[string]bool), chats: make(map[string]bool)}
+	f := &filter{channelID: preview.BroadcasterID, ignored: map[string]bool{BotID: true}, deliveries: make(map[string]bool), chats: make(map[string]bool)}
 	for _, id := range ignored {
 		f.ignored[id] = true
 	}
@@ -95,12 +96,12 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 		return Message{}, false
 	}
 	if !validMessageID(subscriptionID) || s.ID != subscriptionID || s.Type != topic || s.Version != "1" ||
-		s.Status != "enabled" || s.Condition.Broadcaster != preview.BroadcasterID || s.Condition.User != BotID {
+		s.Status != "enabled" || s.Condition.Broadcaster != f.channelID || s.Condition.User != BotID {
 		return Message{}, false
 	}
 	id, err := strconv.ParseUint(e.User, 10, 64)
 	if err != nil || id == 0 || e.User[0] == '0' || f.ignored[e.User] || !validMessageID(e.ID) ||
-		e.Broadcaster != preview.BroadcasterID || e.Source != nil || e.SourceMessage != nil {
+		e.Broadcaster != f.channelID || e.Source != nil || e.SourceMessage != nil {
 		return Message{}, false
 	}
 	text := e.Message.Text

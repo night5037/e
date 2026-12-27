@@ -77,3 +77,19 @@ func TestFilterBounded(t *testing.T) {
 		t.Fatal("cache bound exceeded")
 	}
 }
+
+func TestOwnChannelFilter(t *testing.T) {
+	now := time.Now()
+	f := newFilter(nil)
+	f.channelID = BotID
+	other := filterFixture(now)
+	own := strings.ReplaceAll(other, preview.BroadcasterID, BotID)
+	for _, bad := range []string{other, strings.Replace(other, preview.BroadcasterID, BotID, 1), strings.Replace(own, BotID, preview.BroadcasterID, 1), strings.Replace(own, "12345", BotID, 1)} {
+		if _, ok := f.accept([]byte(bad), "sub", now); ok {
+			t.Fatal("cross-channel or self message")
+		}
+	}
+	if msg, ok := f.accept([]byte(own), "sub", now); !ok || msg.Text != "~Ping" {
+		t.Fatal("second account command missing")
+	}
+}

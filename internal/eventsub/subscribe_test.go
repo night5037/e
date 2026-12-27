@@ -79,3 +79,27 @@ func TestHelixRegistrationFailures(t *testing.T) {
 		}
 	}
 }
+
+func TestOwnChannelRegistration(t *testing.T) {
+	ack := strings.ReplaceAll(registrationAck(), preview.BroadcasterID, BotID)
+	client := &http.Client{Transport: registrationRoundTrip(func(r *http.Request) (*http.Response, error) {
+		var reg helixRegistration
+		if json.NewDecoder(r.Body).Decode(&reg) != nil || reg.Condition != (helixFilter{BotID, BotID}) {
+			t.Fatal("wrong listener account or channel")
+		}
+		return registrationResponse(http.StatusAccepted, ack), nil
+	})}
+	id, err := subscribeChannel(t.Context(), client, "app", "token", "session-1", BotID)
+	if err != nil || id != "abc" {
+		t.Fatal("own channel registration failed")
+	}
+	ack = registrationAck()
+	if _, err := subscribeChannel(t.Context(), client, "app", "token", "session-1", BotID); err != ErrSubscribe {
+		t.Fatal("cross-channel registration accepted")
+	}
+	for _, bad := range []string{"", "123", " " + BotID} {
+		if _, err := subscribeChannel(t.Context(), client, "app", "token", "session-1", bad); err != ErrRejected {
+			t.Fatal("unapproved channel")
+		}
+	}
+}
