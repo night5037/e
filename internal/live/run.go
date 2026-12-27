@@ -23,7 +23,7 @@ import (
 
 const BasicNames = "ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
 
-const Names = BasicNames + " " + StreamNames + " " + preview.LookupNames + " " + QuizNames + " " + BoardNames + " " + PollNames
+const Names = BasicNames + " " + StreamNames + " " + preview.LookupNames + " " + QuizNames + " " + BoardNames + " " + PollNames + " " + preview.PeopleNames
 
 func contains(list, name string) bool {
 	return name != "" && !strings.Contains(name, " ") && strings.Contains(" "+list+" ", " "+name+" ")
@@ -31,14 +31,19 @@ func contains(list, name string) bool {
 func allowed(name string) bool { return contains(Names, name) }
 
 func (c *Chat) handlers() map[string]command.Handler {
+	if c.people == nil {
+		c.people = preview.NewChatPeople(allowed)
+	}
 	handlers := map[string]command.Handler{}
-	for list, h := range map[string]command.Handler{BasicNames: answer, StreamNames: c.cache.answer, preview.LookupNames: preview.NewPublicLookup(), QuizNames: gameTable(true), BoardNames: gameTable(false), PollNames: preview.NewChatPolls(c.channel)} {
+	for list, h := range map[string]command.Handler{preview.PeopleNames: c.people.Handle, BasicNames: answer, StreamNames: c.cache.answer, preview.LookupNames: preview.NewPublicLookup(), QuizNames: gameTable(true), BoardNames: gameTable(false), PollNames: preview.NewChatPolls(c.channel)} {
 		for _, name := range strings.Fields(list) {
 			handlers[name] = func(ctx context.Context, r command.Request) (string, error) {
 				if r.Command.Name != name || ctx.Err() != nil {
 					return "", command.ErrDisabled
 				}
 				out, err := h(ctx, r)
+				c.people.Observe(r.UserID, false, name, c.cache.mode(), time.Now())
+				out = c.people.Format(r.UserID, name, out)
 				out = strings.Join(strings.Fields(out), " ")
 				if chars := []rune(out); len(chars) > 450 {
 					out = string(chars[:449]) + "…"
@@ -50,11 +55,6 @@ func (c *Chat) handlers() map[string]command.Handler {
 	return handlers
 }
 
-type publicOnly struct{}
-
-func (publicOnly) Allowed(_ context.Context, a, b, name string, opt bool) (bool, error) {
-	return !opt && a == b && allowed(name), nil
-}
 func answer(ctx context.Context, r command.Request) (string, error) {
 	name := r.Command.Name
 	if !allowed(name) || r.Command.Access != "Anyone" || r.Command.Mode != "Both" {
@@ -95,6 +95,8 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 }
 
 type Chat struct {
+	people  *preview.ChatPeople
+	auth    atomic.Pointer[twitchauth.Session]
 	cache   channelCache
 	channel string
 	stats   eventsub.Stats
@@ -116,7 +118,12 @@ func New(channel string) (*Chat, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.worker, err = policy.New(router, policy.Controls{OwnerID: channel, ChannelID: channel, Preferences: publicOnly{}, Snapshot: func(name, id string) policy.Snapshot {
+	c.worker, err = policy.New(router, policy.Controls{OwnerID: channel, ChannelID: channel, Preferences: c.people, ResolveLogin: func(ctx context.Context, login string) (string, error) {
+		if s := c.auth.Load(); s != nil {
+			return s.ResolveLogin(ctx, login)
+		}
+		return "", command.ErrDisabled
+	}, Snapshot: func(name, id string) policy.Snapshot {
 		return policy.Snapshot{Mode: c.cache.mode(), ChannelID: c.channel, Generation: c.stats.Generation.Load(), Connected: c.stats.Ready.Load(), Enabled: allowed(name), Active: !time.Now().Before(c.readyAt), SingleChannel: true}
 	}})
 	return c, err
@@ -142,12 +149,18 @@ func (c *Chat) Run(ctx context.Context, auth *twitchauth.Session) error {
 	}
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
+	c.auth.Store(auth)
+	defer c.auth.Store(nil)
 	go c.cache.watch(ctx, auth)
 	client := &http.Client{}
 	var id, access string
 	var expires time.Time
 	return c.run(ctx, func(ctx context.Context, out chan<- command.Input, stats *eventsub.Stats) error {
-		return eventsub.ListenChannel(ctx, auth, c.channel, nil, out, stats)
+		return eventsub.ListenObserved(ctx, auth, c.channel, nil, out, stats, func(id string, stamp time.Time) {
+			if !stamp.Before(c.readyAt) && c.people.Tracked(id) {
+				c.people.Observe(id, true, "", c.cache.mode(), stamp)
+			}
+		})
 	}, func(ctx context.Context, r policy.Reply) (policy.Receipt, error) {
 		generation := c.stats.Generation.Load()
 		if !time.Now().Before(expires) {
@@ -190,6 +203,7 @@ func (c *Chat) run(parent context.Context, listen listenFunc, deliver policy.Sen
 			<-finished
 			return context.Cause(ctx)
 		case msg := <-messages:
+			msg.Text = c.people.Expand(msg.UserID, msg.Text)
 			c.seen.Add(1)
 			if msg.UserID == senderID || msg.Received.Before(c.readyAt) {
 				continue

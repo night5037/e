@@ -9,7 +9,7 @@ import (
 // annual reports only the requester's own totals unless a community recap
 // was explicitly requested. A private profile can still read its own year.
 func (a activityState) annual(user, year string, community bool, now time.Time) string {
-	if !validUser(user) || a.Days[user] == nil {
+	if !communityUser(user) || a.Days[user] == nil {
 		return "Use -optin stats first."
 	}
 	if year == "" {

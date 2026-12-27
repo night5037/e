@@ -297,3 +297,23 @@ func PublicError(err error) string {
 	}
 	return "Sign-in did not complete. Check the default browser, callback port 37990 and Twitch approval."
 }
+
+// ResolveLogin binds a typed target to the ID returned by Twitch, never a
+// supplied numeric ID or display name.
+func (s *Session) ResolveLogin(ctx context.Context, login string) (string, error) {
+	if !regexp.MustCompile("^[a-z0-9_]{1,25}$").MatchString(login) {
+		return "", ErrIdentity
+	}
+	_, access, _, err := s.ChatCredentials(ctx, s.bot)
+	if err != nil {
+		return "", err
+	}
+	var result struct{ Data []struct{ ID, Login string } }
+	if err = s.request(ctx, helix+"users?login="+url.QueryEscape(login), access, nil, &result); err != nil {
+		return "", err
+	}
+	if len(result.Data) != 1 || !strings.EqualFold(result.Data[0].Login, login) {
+		return "", ErrIdentity
+	}
+	return result.Data[0].ID, nil
+}

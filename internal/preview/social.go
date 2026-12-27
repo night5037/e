@@ -38,7 +38,7 @@ const (
 )
 
 func (s *socialState) preference(user, name string, args []string, clock ...time.Time) (string, bool) {
-	if len(args) == 0 || !validUser(user) {
+	if len(args) == 0 || !communityUser(user) {
 		return "", false
 	}
 	var mask featureMask
@@ -75,7 +75,7 @@ func (s *socialState) preference(user, name string, args []string, clock ...time
 			return "Choose the other test profile.", true
 		}
 		actor := strings.ToLower(args[0][1:])
-		if !validUser(actor) || actor == user {
+		if !communityUser(actor) || actor == user {
 			return "Choose the other test profile.", true
 		}
 		k := preferenceKey{target: user, actor: actor}
@@ -172,7 +172,7 @@ func (s *socialState) sent(user string) int64 {
 var profileHex = regexp.MustCompile("^#[0-9A-Fa-f]{6}$")
 
 func (s *socialState) command(user, name string, args []string, now time.Time) string {
-	if !validUser(user) {
+	if !communityUser(user) {
 		return "Choose a test profile."
 	}
 	arg := ""
@@ -197,7 +197,7 @@ func (s *socialState) command(user, name string, args []string, now time.Time) s
 	switch name {
 	case "profile":
 		card, visible := s.Profiles[target]
-		if !validUser(target) || !visible || (user != target && !card.Shared) || s.blocked(user, target, socialProfiles) {
+		if !communityUser(target) || !visible || (user != target && !card.Shared) || s.blocked(user, target, socialProfiles) {
 			return "No shared profile."
 		}
 		parts := []string{target, "joined " + card.Joined}
@@ -245,7 +245,7 @@ func (s *socialState) cookieCommand(user, name, arg, target string, now time.Tim
 		return "Use -optin cookies to enable gifts and visible totals."
 	}
 	if name == "cookie" || name == "cookies" {
-		if !validUser(target) || !s.Cookies[target] || s.blocked(user, target, socialCookies) {
+		if !communityUser(target) || !s.Cookies[target] || s.blocked(user, target, socialCookies) {
 			return "Cookies unavailable for this profile."
 		}
 	}

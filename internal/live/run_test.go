@@ -18,7 +18,7 @@ func TestPublicList(t *testing.T) {
 	}
 	for _, name := range strings.Fields(Names) {
 		s, ok := command.Lookup(name)
-		if !ok || (s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || (s.Mode != "Both" && s.Mode != "Offline") || s.Stage != "Preview" {
+		if !ok || (!contains(preview.PeopleNames, name) && s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || (s.Mode != "Both" && s.Mode != "Offline") || s.Stage != "Preview" {
 			t.Error(name)
 		}
 	}
@@ -54,7 +54,7 @@ func TestLiveSession(t *testing.T) {
 			}
 			post("42", "-ping", 1)
 			time.Sleep(32 * time.Second)
-			for _, line := range []string{"-remind 1m hi", "-forgetme", "-ping | -commands", "-unknown", "-ask yrg"} {
+			for _, line := range []string{"-remind 1m hi", "-cookie @alex", "-ping | -commands", "-unknown", "-ask yrg"} {
 				post("42", line, 1)
 			}
 			post(senderID, "-ping", 1)

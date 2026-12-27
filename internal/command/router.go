@@ -156,13 +156,13 @@ func descriptions(activeOnly bool) []string {
 }
 
 type Input struct {
-	ID, DeliveryID, UserID, Text string
-	Received                     time.Time
-	Generation                   uint64
+	ID, DeliveryID, UserID, Text, Login string
+	Received                            time.Time
+	Generation                          uint64
 }
 
 type Request struct {
-	ID, DeliveryID, UserID string
+	ID, DeliveryID, UserID, Login string
 	// SubjectID is the affected account. PeerID identifies the other party
 	// for self-owned block settings. Neither comes directly from chat text.
 	SubjectID, PeerID string
@@ -197,7 +197,7 @@ func Parse(in Input) (Request, error) {
 	if !ok {
 		return Request{Command: spec}, ErrUsage
 	}
-	return Request{ID: in.ID, DeliveryID: in.DeliveryID, UserID: in.UserID, Command: spec, Args: args}, nil
+	return Request{ID: in.ID, Login: in.Login, DeliveryID: in.DeliveryID, UserID: in.UserID, Command: spec, Args: args}, nil
 }
 
 type Handler func(context.Context, Request) (string, error)

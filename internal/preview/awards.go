@@ -49,7 +49,7 @@ func (d *channelData) unlocked(user string, now time.Time) []string {
 	return titles
 }
 func (d *channelData) awards(user, name string, args []string, now time.Time) string {
-	if !validUser(user) {
+	if !communityUser(user) {
 		return "Choose a test profile."
 	}
 	if _, ok := d.Social.Profiles[user]; name != "milestones" && !ok {
@@ -103,7 +103,7 @@ func (d *channelData) awards(user, name string, args []string, now time.Time) st
 
 func (d *channelData) badge(user, title string, now time.Time) string {
 	p, ok := d.Social.Profiles[user]
-	if !validUser(user) || !ok {
+	if !communityUser(user) || !ok {
 		return "Use -optin profile first."
 	}
 	title = strings.Join(strings.Fields(title), " ")

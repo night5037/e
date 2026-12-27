@@ -70,7 +70,7 @@ func (a *activityState) preference(user, name string, args []string) (string, bo
 		return "Stats disabled and counts deleted.", specific
 	case "block", "unblock":
 		other := strings.ToLower(strings.TrimPrefix(args[0], "@"))
-		if !validUser(other) || user == other {
+		if !communityUser(other) || user == other {
 			return "Choose the other test profile.", true
 		}
 		k := preferenceKey{user, other}

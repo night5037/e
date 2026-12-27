@@ -55,6 +55,9 @@ func Listen(ctx context.Context, auth *twitchauth.Session, ignored []string, out
 // ListenChannel pins registration, filtering and every reconnect to one approved
 // channel. Use BotID for testing with a second account in RageGPT's own chat.
 func ListenChannel(ctx context.Context, auth *twitchauth.Session, channelID string, ignored []string, out chan<- Message, stats *Stats) error {
+	return ListenObserved(ctx, auth, channelID, ignored, out, stats, nil)
+}
+func ListenObserved(ctx context.Context, auth *twitchauth.Session, channelID string, ignored []string, out chan<- Message, stats *Stats, ordinary func(string, time.Time)) error {
 	if !approvedChannel(channelID) {
 		return ErrRejected
 	}
@@ -63,6 +66,7 @@ func ListenChannel(ctx context.Context, auth *twitchauth.Session, channelID stri
 	}
 	l := listener{stats, newFilter(ignored), out, auth.ChatCredentials, dial, &http.Client{}, backoff}
 	l.filter.channelID = channelID
+	l.filter.ordinary = ordinary
 	return l.run(ctx)
 }
 

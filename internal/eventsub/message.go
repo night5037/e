@@ -41,6 +41,7 @@ type notificationFrame struct {
 		Event struct {
 			ID            string  `json:"message_id"`
 			Broadcaster   string  `json:"broadcaster_user_id"`
+			Login         string  `json:"chatter_user_login"`
 			User          string  `json:"chatter_user_id"`
 			Source        *string `json:"source_broadcaster_user_id"`
 			SourceMessage *string `json:"source_message_id"`
@@ -59,6 +60,8 @@ type replayRecord struct {
 // One sequential reader owns the filter for the entire reconnect loop.
 // Retain only message identifiers, never the command text or chatter history.
 type filter struct {
+	ordinary func(string, time.Time)
+
 	channelID                  string
 	ignored, deliveries, chats map[string]bool
 	queue                      []replayRecord
@@ -105,7 +108,13 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 		return Message{}, false
 	}
 	text := e.Message.Text
-	if len(text) > 2048 || !strings.HasPrefix(text, preview.Prefix) || strings.ContainsAny(text, "\r\n\x00") {
+	if len(text) > 2048 || strings.ContainsAny(text, "\r\n\x00") {
+		return Message{}, false
+	}
+	if !strings.HasPrefix(text, preview.Prefix) {
+		if f.ordinary != nil && strings.TrimSpace(text) != "" && now.Sub(m.Stamp) < 15*time.Second {
+			f.ordinary(e.User, m.Stamp)
+		}
 		return Message{}, false
 	}
 	cmd := text[len(preview.Prefix):]
@@ -129,5 +138,5 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 	if stamp.After(now) {
 		stamp = now
 	}
-	return Message{Received: stamp, ID: e.ID, DeliveryID: m.ID, UserID: e.User, Text: text}, true
+	return Message{Received: stamp, ID: e.ID, DeliveryID: m.ID, UserID: e.User, Login: e.Login, Text: text}, true
 }

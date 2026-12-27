@@ -50,7 +50,7 @@ func readOnlyCommand(line string) (command.Request, bool) {
 }
 
 func (s *shortcutState) command(user, name string, args []string) string {
-	if !validUser(user) {
+	if !communityUser(user) {
 		return "Choose a preview profile."
 	}
 	mine := (*s)[user]
@@ -127,7 +127,7 @@ func (s *shortcutState) command(user, name string, args []string) string {
 // Revalidate stored targets on each use, including after catalog changes.
 // Built-ins and their aliases always win, even if the feature is disabled.
 func (s *shortcutState) expand(user, line string) (string, bool) {
-	if !validUser(user) || len(line) > 2048 || !strings.HasPrefix(line, Prefix) {
+	if !communityUser(user) || len(line) > 2048 || !strings.HasPrefix(line, Prefix) {
 		return line, false
 	}
 	raw := strings.TrimPrefix(line, Prefix)
