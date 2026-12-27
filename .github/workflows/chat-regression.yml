@@ -1,0 +1,26 @@
+name: Daily chat regression
+on:
+  schedule:
+    - cron: '37 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+      - name: Replay viewer scenarios and detect races
+        run: go test -count=4 -race ./internal/{command,live,eventsub,policy,preview,weather,nba,anime,gameinfo,history,screen,lastfm,yrg,play,quiz,community,twitchauth}
+      - name: Test public lookups without posting to Twitch
+        if: always()
+        env:
+          RAGEGPT_CHECK_PROVIDERS: '1'
+          RAGEGPT_CHECK_LURKOLOGY: '1'
+        run: go test -count=1 -v -run '^TestPublic(Providers|Scoreboard|TV|ChannelContract)$' ./internal/{preview,nba,screen,lurkology}
