@@ -11,3 +11,27 @@ button:hover,a:hover{color:#ff6874}
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:900;letter-spacing:-1.4px;text-decoration:none}
 .brand img{width:36px}
 .eyebrow{font:700 12px/1.5 var(--code);letter-spacing:1.8px;text-transform:uppercase;color:#ff5968}
+.skip{position:absolute;top:-100px;padding:12px;background:black;z-index:5}
+.skip:focus{top:8px}
+header{border-bottom:1px solid var(--line)}
+.bar,nav,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:24px}
+.bar{padding:19px 0;justify-content:space-between}
+nav a,.actions a{text-decoration:none;font-weight:bold;font-size:14px}
+nav a{color:#ceced3}
+#home{display:grid;grid-template-columns:1.14fr 1fr;align-items:center;position:relative;padding:22px 0 27px}
+.hero{width:100%;display:block}
+h1{font-size:clamp(49px,6.6vw,92px);line-height:1;letter-spacing:-.079em;margin:22px 0;font-weight:1000}
+em{color:var(--red);font-style:normal}
+p,footer{color:var(--muted)}
+.copy p{max-width:450px;font-size:19px}
+.actions{margin-top:30px}
+.cta{background:var(--red);color:#100608;padding:14px 19px;border-radius:7px}
+.cta:hover{color:#000;background:#ff6471}
+.block,footer{border-top:1px solid var(--line);padding:36px 0;scroll-margin-top:12px}
+h2{font-size:32px;letter-spacing:-1.4px;margin-bottom:12px}
+footer{font-size:13px}
+@media(max-width:760px){
+.bar{gap:14px}nav{order:3;width:100%;gap:16px}
+#home{display:block;padding:52px 0}.hero{position:absolute;right:0;top:12%;width:50%;opacity:.22;z-index:-1}
+.copy p{max-width:80%;font-size:16px}.actions{gap:14px}
+}

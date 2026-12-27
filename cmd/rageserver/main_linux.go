@@ -47,7 +47,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	fmt.Println("RageGPT local test channel | Twitch offline")
-	return app.RunContainer(ctx, dataDir)
+	return serve(ctx)
 }
 
 func main() {

@@ -1,0 +1,46 @@
+package community
+
+import (
+	"encoding/json"
+	"net/http"
+	"strings"
+)
+
+type Config struct{ Origin, ClientID, OwnerID, Version string }
+
+func jsonReply(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(v)
+}
+
+func Handler(cfg Config) http.Handler {
+	mux := http.NewServeMux()
+	for _, file := range []string{"index.html", "base.css", "mark.svg", "hero.svg", "site.js"} {
+		path := "/" + file
+		if file == "index.html" {
+			path = "/{$}"
+		}
+		b, err := assets.ReadFile("ui/" + file)
+		if err != nil {
+			panic(err)
+		}
+		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", map[string]string{"html": "text/html; charset=utf-8", "svg": "image/svg+xml", "css": "text/css", "js": "text/javascript"}[strings.Split(file, ".")[1]])
+			w.Write(b)
+		})
+	}
+	mux.HandleFunc("GET /api/v1/status", func(w http.ResponseWriter, r *http.Request) {
+		jsonReply(w, map[string]string{"version": cfg.Version, "site": "Online", "twitch": "Disabled"})
+	})
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Cache-Control", "no-store")
+		if cfg.Origin != "" && r.Host != strings.TrimPrefix(cfg.Origin, "https://") {
+			http.Error(w, "Unknown host", 403)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
