@@ -80,3 +80,12 @@ func (s *Session) readChannel(ctx context.Context, access string) (preview.Chann
 	}
 	return result, nil
 }
+
+// LiveChannel uses the verified chat grant and never writes a desktop snapshot.
+func (s *Session) LiveChannel(ctx context.Context) (preview.ChannelSnapshot, error) {
+	_, access, _, err := s.ChatCredentials(ctx, s.bot)
+	if err != nil {
+		return preview.ChannelSnapshot{}, err
+	}
+	return s.readChannel(ctx, access)
+}

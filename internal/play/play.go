@@ -198,3 +198,4 @@ func (s *State) show() string {
 	}
 	return s.grid()
 }
+func (s *State) InProgress() bool { return s.kind != "" }

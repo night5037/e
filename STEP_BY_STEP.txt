@@ -9,7 +9,7 @@ A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.22.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.23.exe.
 2. Your default browser opens the local dashboard. Type -ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try -help cancel. It should show the syntax for -unset <id>.
@@ -91,7 +91,7 @@ B2. Live Twitch chat test on Windows
    In a different browser profile signed into your personal Twitch account,
    open https://www.twitch.tv/ragegpt/chat and type -ping. Expect Pong!
    The bot ignores its own messages. Wait 10 seconds between -ping tests.
-4. Try -help or -calc 6*7. Live commands are -ping, -commands, -botstatus,
+4. Try -help or -calc 6*7. Examples include -ping, -commands, -botstatus,
    -calculate, -convert, -lore, -dictionary, -pit, -throwback, -thisday,
    -era, -collabs, -source, -timeline, -loresearch, -time, -timeconvert, -until, -weekday, -channel,
    -schedule, -channelid, -vods, -privacy and -changelog. Aliases include
@@ -108,6 +108,9 @@ Commands seen counts accepted prefixed messages, including unknown commands.
 Sent counts Twitch confirmations. Failed includes rejected or unconfirmed sends.
 A rejected reply is not automatically repeated. If authorization fails,
 stop and sign in again with the same Client ID and RageGPT account.
+Use -commands 2 and later pages for the full Twitch list. Offline games
+require fresh channel data. Poll creation and closure require the broadcaster.
+
 B3. Run on Railway with permission in #yourragegaming
 -----------------------------------------------------
 1. Stop chat in the Windows helper and quit it. Keep other senders off.
@@ -304,7 +307,7 @@ C. Project progress
 120      Run 300 monitored cycles with forced recovery and add memory and latency measurements.
 121      Document Windows setup, incident handling, retention and rollback in docs/OPERATIONS.md.
 122      Record test results and remaining launch requirements in docs/READINESS.md.
-123      Verify the private v0.0.22 deployment and retain the previous Railway revision for rollback.
+123      Verify the private v0.0.23 deployment and retain the previous Railway revision for rollback.
 Try the new features
 --------------------
 * Use -tz America/New_York, -clockformat 12h and -reminders. Use -tz auto
@@ -332,7 +335,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.22.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.23.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 
@@ -352,7 +355,7 @@ E. Updating or rolling back on Windows
    consent or alert holds can upgrade channel.local.json to format 2.
    Saved shortcuts, preferences and custom controls can use format 3.
    v0.0.16 reads up to format 4. Saving a profile, stats or suggestions
-   in v0.0.22 uses format 5. Existing cards and activity become private
+   in v0.0.23 uses format 5. Existing cards and activity become private
    on upgrade. Older versions may expose data under their older rules.
    Keep the newer files intact. Recover a separate pre-upgrade backup
    supported by the version you want to run.

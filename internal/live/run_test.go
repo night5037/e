@@ -18,7 +18,7 @@ func TestPublicList(t *testing.T) {
 	}
 	for _, name := range strings.Fields(Names) {
 		s, ok := command.Lookup(name)
-		if !ok || s.Access != "Anyone" || s.Mode != "Both" || s.Stage != "Preview" {
+		if !ok || (s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || (s.Mode != "Both" && s.Mode != "Offline") || s.Stage != "Preview" {
 			t.Error(name)
 		}
 	}

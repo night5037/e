@@ -210,3 +210,4 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 	}
 	return ""
 }
+func (s *State) ResetPoints() { s.points = [2]int{} }

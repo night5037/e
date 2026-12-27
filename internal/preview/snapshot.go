@@ -138,3 +138,5 @@ func (d ChannelSnapshot) describe(name string) string {
 	}
 	return ""
 }
+
+func (d ChannelSnapshot) Describe(name string) string { return d.describe(name) }

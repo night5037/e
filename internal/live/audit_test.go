@@ -1,13 +1,17 @@
 package live
 
 import (
+	"context"
 	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/preview"
 	"reflect"
 	"strings"
 	"testing"
 )
 
 func TestProductionRoutes(t *testing.T) {
+	c := &Chat{channel: "42"}
+	liveHandlers := c.handlers()
 	router, err := command.New(liveHandlers)
 	if err != nil {
 		t.Fatal(err)
@@ -33,8 +37,16 @@ func TestProductionRoutes(t *testing.T) {
 				continue
 			}
 			counts["live"]++
-			if !implemented || s.Mode != "Both" || s.Access != "Anyone" || err != nil || h == nil {
+			if !implemented || (s.Mode != "Both" && s.Mode != "Offline") || (s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || err != nil || h == nil {
 				t.Fatal("unsafe registration", line)
+			}
+			if contains(preview.LookupNames, s.Name) {
+				ctx, cancel := context.WithCancel(t.Context())
+				cancel()
+				if _, err := h(ctx, r); err == nil {
+					t.Error("ignored cancellation", line)
+				}
+				continue
 			}
 			answer, e := h(t.Context(), r)
 			if e != nil || answer == "" || len([]rune(answer)) > 450 {
@@ -42,7 +54,7 @@ func TestProductionRoutes(t *testing.T) {
 			}
 		}
 	}
-	if counts["triggers"] != 308 || counts["live"] != 30 || len(liveHandlers) != 25 {
-		t.Fatal(counts)
+	if counts["triggers"] != 308 || counts["live"] != 144 || len(liveHandlers) != 124 {
+		t.Fatal(counts, len(liveHandlers))
 	}
 }

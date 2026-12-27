@@ -1,11 +1,13 @@
-// Package live connects a single authorized Twitch channel to stateless handlers.
-// No simulator profiles, timers or owner commands are available here.
+// Package live connects a single authorized Twitch channel to a bounded command worker.
+// Each channel owns its game state and its public data caches.
 package live
 
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -19,18 +21,34 @@ import (
 	"github.com/night5037/e/internal/yrg"
 )
 
-const Names = "ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
+const BasicNames = "ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
 
-var liveHandlers map[string]command.Handler
+const Names = BasicNames + " " + StreamNames + " " + preview.LookupNames + " " + QuizNames + " " + BoardNames + " " + PollNames
 
-func init() {
-	handlers := make(map[string]command.Handler)
-	for _, name := range strings.Fields(Names) {
-		handlers[name] = answer
-	}
-	liveHandlers = handlers
+func contains(list, name string) bool {
+	return name != "" && !strings.Contains(name, " ") && strings.Contains(" "+list+" ", " "+name+" ")
 }
-func allowed(name string) bool { return liveHandlers[name] != nil }
+func allowed(name string) bool { return contains(Names, name) }
+
+func (c *Chat) handlers() map[string]command.Handler {
+	handlers := map[string]command.Handler{}
+	for list, h := range map[string]command.Handler{BasicNames: answer, StreamNames: c.cache.answer, preview.LookupNames: preview.NewPublicLookup(), QuizNames: gameTable(true), BoardNames: gameTable(false), PollNames: preview.NewChatPolls(c.channel)} {
+		for _, name := range strings.Fields(list) {
+			handlers[name] = func(ctx context.Context, r command.Request) (string, error) {
+				if r.Command.Name != name || ctx.Err() != nil {
+					return "", command.ErrDisabled
+				}
+				out, err := h(ctx, r)
+				out = strings.Join(strings.Fields(out), " ")
+				if chars := []rune(out); len(chars) > 450 {
+					out = string(chars[:449]) + "…"
+				}
+				return out, err
+			}
+		}
+	}
+	return handlers
+}
 
 type publicOnly struct{}
 
@@ -56,7 +74,16 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 				return s.Describe(), nil
 			}
 		}
-		return "Live commands • -" + strings.ReplaceAll(Names, " ", " -"), nil
+		names := strings.Fields(Names)
+		page := 1
+		if len(r.Args) > 0 {
+			page, _ = strconv.Atoi(r.Args[0])
+		}
+		pages := (len(names) + 19) / 20
+		if page < 1 || page > pages {
+			return fmt.Sprintf("Try -commands 1 to %d or -help ping.", pages), nil
+		}
+		return fmt.Sprintf("Twitch %d/%d • -%s • -commands %d", page, pages, strings.Join(names[(page-1)*20:min(page*20, len(names))], " -"), page%pages+1), nil
 	case "calculate", "convert":
 		return utility.Lookup(name, r.Args), nil
 	}
@@ -68,6 +95,7 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 }
 
 type Chat struct {
+	cache   channelCache
 	channel string
 	stats   eventsub.Stats
 	worker  *policy.Worker
@@ -83,13 +111,13 @@ func New(channel string) (*Chat, error) {
 	if channel != senderID && channel != preview.BroadcasterID {
 		return nil, eventsub.ErrRejected
 	}
-	router, err := command.New(liveHandlers)
+	c := &Chat{channel: channel, readyAt: time.Now().Add(31 * time.Second)}
+	router, err := command.New(c.handlers())
 	if err != nil {
 		return nil, err
 	}
-	c := &Chat{channel: channel, readyAt: time.Now().Add(31 * time.Second)}
-	c.worker, err = policy.New(router, policy.Controls{ChannelID: channel, Preferences: publicOnly{}, Snapshot: func(name, id string) policy.Snapshot {
-		return policy.Snapshot{ChannelID: c.channel, Generation: c.stats.Generation.Load(), Connected: c.stats.Ready.Load(), Enabled: allowed(name), Active: !time.Now().Before(c.readyAt), SingleChannel: true}
+	c.worker, err = policy.New(router, policy.Controls{OwnerID: channel, ChannelID: channel, Preferences: publicOnly{}, Snapshot: func(name, id string) policy.Snapshot {
+		return policy.Snapshot{Mode: c.cache.mode(), ChannelID: c.channel, Generation: c.stats.Generation.Load(), Connected: c.stats.Ready.Load(), Enabled: allowed(name), Active: !time.Now().Before(c.readyAt), SingleChannel: true}
 	}})
 	return c, err
 }
@@ -112,6 +140,9 @@ func (c *Chat) Run(ctx context.Context, auth *twitchauth.Session) error {
 	if auth == nil {
 		return eventsub.ErrAuth
 	}
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	go c.cache.watch(ctx, auth)
 	client := &http.Client{}
 	var id, access string
 	var expires time.Time

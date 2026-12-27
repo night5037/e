@@ -1,7 +1,9 @@
 package preview
 
 import (
+	"context"
 	"fmt"
+	"github.com/night5037/e/internal/command"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -79,3 +81,18 @@ func (p *pollState) command(user, name string, args []string, now time.Time) str
 }
 
 func (s *Session) EnableDesktopPolls() { s.desktopPolls = true }
+
+// NewChatPolls keeps ballots separate from the dashboard. The router
+// verifies mode and broadcaster identity again before sending.
+func NewChatPolls(owner string) command.Handler {
+	var p pollState
+	return func(ctx context.Context, r command.Request) (string, error) {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+		if r.UserID == "" || ((r.Command.Name == "poll" || r.Command.Name == "endpoll") && r.UserID != owner) {
+			return "", command.ErrDisabled
+		}
+		return p.command(r.UserID, r.Command.Name, r.Args, time.Now()), nil
+	}
+}

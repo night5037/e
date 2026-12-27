@@ -5,7 +5,7 @@
 | Program | Purpose | How to stop |
 | --- | --- | --- |
 | Versioned Windows dashboard | Test 214 preview commands with two simulated profiles | Quit app or Emergency stop |
-| RageGPT-SignIn.exe | Authorize the bot, refresh snapshots or explicitly start 25 live commands | Stop chat, then Quit helper |
+| RageGPT-SignIn.exe | Authorize the bot, refresh snapshots or explicitly start 124 live commands | Stop chat, then Quit helper |
 | RageGPT-Images.exe | Local image and paste tools | Follow the image tool instructions in the ZIP |
 | Railway container | Private simulator, public site and optional Twitch sender | Manage the specific service deployment in Railway |
 

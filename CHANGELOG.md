@@ -1,5 +1,9 @@
 # RageGPT release notes
 
+## 0.0.23 · Public lookups and offline games
+
+124 Twitch commands plus 20 aliases. Page through -commands 1, -commands 2 and later pages. External lookups need a reachable provider. Offline games use two seats. Poll creation and closure are broadcaster-only. Games and polls live in memory until restart.
+
 ## 0.0.22 · Dash commands and cloud sign-in
 
 Use -ping on Windows and Twitch. Existing saved shortcuts migrate automatically. Ten more commands bring the live list to 25. The community site shows live availability and a separate cloud authorization flow starts one sender for yourragegaming. See section B3 in STEP_BY_STEP.txt.
