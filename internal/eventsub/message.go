@@ -62,6 +62,7 @@ type replayRecord struct {
 type filter struct {
 	seenLines map[string]time.Time
 	ordinary  func(string, time.Time)
+	observe   func(string, string, string, time.Time) bool
 
 	channelID                  string
 	ignored, deliveries, chats map[string]bool
@@ -113,7 +114,8 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 		return Message{}, false
 	}
 	if !strings.HasPrefix(text, preview.Prefix) {
-		if f.ordinary != nil && strings.TrimSpace(text) != "" && now.Sub(m.Stamp) < 15*time.Second {
+		matched := false
+		if (f.ordinary != nil || f.observe != nil) && strings.TrimSpace(text) != "" && now.Sub(m.Stamp) < 15*time.Second {
 			if f.seenLines == nil {
 				f.seenLines = make(map[string]time.Time)
 			}
@@ -126,10 +128,18 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 			}
 			if _, ok := f.seenLines[e.ID]; !ok && len(f.seenLines) < 8192 {
 				f.seenLines[e.ID] = now.Add(20 * time.Second)
-				f.ordinary(e.User, m.Stamp)
+				if f.ordinary != nil {
+					f.ordinary(e.User, m.Stamp)
+				}
+				if f.observe != nil {
+					matched = f.observe(e.User, e.ID, text, m.Stamp)
+				}
 			}
 		}
-		return Message{}, false
+		if !matched {
+			return Message{}, false
+		}
+		text = "-a " + text
 	}
 	cmd := text[len(preview.Prefix):]
 	if len(cmd) == 0 || !(cmd[0] >= 'a' && cmd[0] <= 'z' || cmd[0] >= 'A' && cmd[0] <= 'Z' || cmd[0] >= '0' && cmd[0] <= '9') {

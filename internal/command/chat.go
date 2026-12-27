@@ -114,7 +114,7 @@ func LiveParse(in Input) (Request, error) {
 			spec.Pattern = "<note>"
 		}
 	}
-	if spec.Name == "timezone" || spec.Name == "steamplayers" || spec.Name == "pokemon" {
+	if spec.Name == "time" || spec.Name == "timezone" || spec.Name == "steamplayers" || spec.Name == "pokemon" {
 		spec.Pattern = "<text>"
 	}
 	a, ok := parseArgs(spec.Name, spec.Pattern, strings.Join(args, " "))

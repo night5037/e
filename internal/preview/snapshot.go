@@ -84,7 +84,7 @@ func (d ChannelSnapshot) describe(name string) string {
 			return "No public stream returned."
 		}
 		r := d.Stream
-		if r.UserID != BroadcasterID {
+		if r.UserID != d.BroadcasterID {
 			return ""
 		}
 		if name == "viewers" {
@@ -102,7 +102,7 @@ func (d ChannelSnapshot) describe(name string) string {
 		}
 		return "Live for " + elapsed + " • " + d.Game + " • " + d.Title
 	case "chatmode", "slowmode", "followmode":
-		if d.Chat == nil || d.Chat.ID != BroadcasterID {
+		if d.Chat == nil || d.Chat.ID != d.BroadcasterID {
 			return ""
 		}
 		c := d.Chat

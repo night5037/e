@@ -195,7 +195,13 @@ func (s *State) show() string {
 	case "wordgame":
 		return fmt.Sprintf("Clue trail • %s • %d letters • %s • -guess <word>", s.clue.hint, len(s.clue.word), s.mask()) + left
 	case "hangman":
-		return "Letter puzzle • " + s.mask() + " • -letter <letter> or -guess <word>" + left
+		letters := ""
+		for ch := 'a'; ch <= 'z'; ch++ {
+			if s.seen[string(ch)] {
+				letters += string(ch)
+			}
+		}
+		return "Letter puzzle • " + s.mask() + " • -letter <letter> or -guess <word>" + left + " • " + snapshotURL + fmt.Sprintf("h%d%s-%s", 6-s.misses, letters, s.mask())
 	case "unscramble":
 		return "Unscramble " + s.scrambled + " • " + s.clue.hint + " • -guess <word>" + left
 	}

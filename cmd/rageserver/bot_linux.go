@@ -68,6 +68,10 @@ func website(ctx context.Context, cfg community.Config, dir string, wg *sync.Wai
 		if err != nil {
 			return
 		}
+		if c.LoadCookies(filepath.Join(dir, "chat-cookies.json")) != nil {
+			state = "Cookie storage unavailable"
+			return
+		}
 		running = c
 		requests <- c
 	}

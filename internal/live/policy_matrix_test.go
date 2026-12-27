@@ -28,6 +28,14 @@ func TestPolicyMatrixLocal(t *testing.T) {
 			if r.Header.Get("Client-Id") != "app" || r.Header.Get("Authorization") != "Bearer test" {
 				return offlineTransport{}.RoundTrip(r)
 			}
+			if r.URL.Query().Get("login") == "jay" {
+				body = `{"data":[{"id":"45","login":"jay"}]}`
+				break
+			}
+			if r.URL.Query().Get("login") == "you" {
+				body = `{"data":[{"id":"44","login":"you"}]}`
+				break
+			}
 			if r.URL.Query().Get("login") == "guest" {
 				body = `{"data":[{"id":"43","login":"guest"}]}`
 			} else {
@@ -65,7 +73,7 @@ func TestPolicyMatrixLocal(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
 		var input chan<- command.Input
-		var outputs []policy.Reply
+		outputs := make(chan policy.Reply, 1024)
 		done := make(chan error, 1)
 		go func() {
 			done <- c.run(ctx, func(ctx context.Context, out chan<- command.Input, s *eventsub.Stats) error {
@@ -75,7 +83,7 @@ func TestPolicyMatrixLocal(t *testing.T) {
 				<-ctx.Done()
 				return ctx.Err()
 			}, func(ctx context.Context, r policy.Reply) (policy.Receipt, error) {
-				outputs = append(outputs, r)
+				outputs <- r
 				return policy.Receipt{Sent: true}, nil
 			})
 		}()
@@ -89,7 +97,12 @@ func TestPolicyMatrixLocal(t *testing.T) {
 			c.cache.latest.Store(&preview.ChannelSnapshot{Fetched: time.Now(), BroadcasterID: preview.BroadcasterID, Title: "Test"})
 			input <- command.Input{ID: id, DeliveryID: id, UserID: preview.BroadcasterID, Login: preview.Channel, Text: text, Generation: 1, Received: time.Now()}
 			synctest.Wait()
-			return len(outputs) > 0 && outputs[len(outputs)-1].MessageID == id
+			for len(outputs) > 0 {
+				if r := <-outputs; r.MessageID == id && r.Text != "" {
+					return true
+				}
+			}
+			return false
 		}
 		ex := command.Examples()
 		n := 0
@@ -99,6 +112,9 @@ func TestPolicyMatrixLocal(t *testing.T) {
 			}
 			line := ex[s.Number-1]
 
+			if s.Name == "linklastfm" {
+				line = "-linkfm example"
+			}
 			if s.Access == "Opt-in" {
 				for _, group := range []string{"profile", "sharing", "cookies", "stats", "leaderboard", "ai"} {
 					post("-optin " + group)
@@ -108,9 +124,14 @@ func TestPolicyMatrixLocal(t *testing.T) {
 				t.Errorf("no reply %s", s.Name)
 			} else {
 				n++
+				if s.Name == "forgetme" || s.Name == "optout" {
+					if !post("-optin all") {
+						t.Fatal("could not re-enable commands")
+					}
+				}
 			}
 		}
-		if n != 195 {
+		if n != 209 {
 			t.Error(n, c.Status())
 		}
 		cancel()

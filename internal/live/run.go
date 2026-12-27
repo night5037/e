@@ -14,6 +14,7 @@ import (
 
 	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/eventsub"
+	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/policy"
 	"github.com/night5037/e/internal/preview"
 	"github.com/night5037/e/internal/twitchauth"
@@ -23,7 +24,7 @@ import (
 
 const BasicNames = "iceberg vaulted ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
 
-const Names = BasicNames + " " + StreamNames + " " + preview.LookupNames + " " + QuizNames + " " + BoardNames + " " + PollNames + " " + preview.PeopleNames
+const Names = BasicNames + " " + StreamNames + " " + preview.LookupNames + " " + QuizNames + " " + BoardNames + " " + MusicNames + " " + preview.PeopleNames
 
 func contains(list, name string) bool {
 	return name != "" && !strings.Contains(name, " ") && strings.Contains(" "+list+" ", " "+name+" ")
@@ -35,15 +36,18 @@ func (c *Chat) handlers() map[string]command.Handler {
 		c.people = preview.NewChatPeople(allowed)
 	}
 	handlers := map[string]command.Handler{}
-	for list, h := range map[string]command.Handler{preview.PeopleNames: c.people.Handle, BasicNames: c.respond, StreamNames: c.cache.answer, preview.LookupNames: preview.NewPublicLookup(), QuizNames: gameTable(true), BoardNames: gameTable(false), PollNames: preview.NewChatPolls(c.channel)} {
+	for list, h := range map[string]command.Handler{preview.PeopleNames: c.people.Handle, BasicNames: c.respond, StreamNames: c.streamAnswer, preview.LookupNames: preview.NewPublicLookup(c.login()), QuizNames: c.quiz.handler(), BoardNames: gameTable(false), MusicNames: c.musicHandler()} {
 		for _, name := range strings.Fields(list) {
 			handlers[name] = func(ctx context.Context, r command.Request) (string, error) {
 				if r.Command.Name != name || ctx.Err() != nil {
 					return "", command.ErrDisabled
 				}
 				out, err := h(ctx, r)
+				if err == nil && (name == "forgetme" || name == "optout" && len(r.Args) == 1 && strings.EqualFold(r.Args[0], "all")) {
+					c.music.Unlink(r.UserID)
+				}
 				c.people.Observe(r.UserID, false, name, c.cache.mode(), time.Now())
-				out = c.people.Format(r.UserID, name, out)
+				out = command.DisplayDates(c.people.Format(r.UserID, name, out))
 				out = strings.Join(strings.Fields(out), " ")
 				if chars := []rune(out); len(chars) > 450 {
 					out = string(chars[:449]) + "…"
@@ -57,6 +61,29 @@ func (c *Chat) handlers() map[string]command.Handler {
 
 func (c *Chat) respond(ctx context.Context, r command.Request) (string, error) {
 	switch r.Command.Name {
+	case "channel", "channelid", "schedule", "vods":
+		login := c.login()
+		if len(r.Args) > 0 {
+			login = strings.ToLower(r.Args[0])
+		}
+		r.Args = []string{login}
+		if login != preview.Channel && login != "ragegpt" {
+			if auth := c.auth.Load(); auth != nil {
+				if id, e := auth.ResolveLogin(ctx, login); e == nil {
+					switch r.Command.Name {
+					case "channelid":
+						return login + " • " + id, nil
+					case "schedule":
+						return "https://www.twitch.tv/" + login + "/schedule", nil
+					case "vods":
+						return "https://www.twitch.tv/" + login + "/videos?filter=archives&sort=time", nil
+					}
+					return "https://www.twitch.tv/" + login, nil
+				}
+			}
+			return "Could not verify that Twitch channel.", nil
+		}
+
 	case "iceberg", "vaulted", "lore", "dictionary", "pit", "throwback", "thisday":
 		return c.archive.Browse(r.Command.Name, strings.Join(r.Args, " ")), nil
 	}
@@ -101,6 +128,8 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 }
 
 type Chat struct {
+	music   *lastfm.Client
+	quiz    liveQuiz
 	archive yrg.Rotation
 	people  *preview.ChatPeople
 	auth    atomic.Pointer[twitchauth.Session]
@@ -121,7 +150,7 @@ func New(channel string) (*Chat, error) {
 		return nil, eventsub.ErrRejected
 	}
 	c := &Chat{channel: channel, readyAt: time.Now().Add(31 * time.Second)}
-	router, err := command.New(c.handlers())
+	router, err := command.NewLive(c.handlers())
 	if err != nil {
 		return nil, err
 	}
@@ -159,16 +188,19 @@ func (c *Chat) Run(ctx context.Context, auth *twitchauth.Session) error {
 	c.auth.Store(auth)
 	defer c.auth.Store(nil)
 	finished := make(chan struct{})
-	go func() { defer close(finished); c.cache.watch(ctx, auth) }()
+	go func() { defer close(finished); c.cache.watch(ctx, auth, c.channel) }()
 	defer func() { stop(); <-finished }()
 	client := &http.Client{}
 	var id, access string
 	var expires time.Time
 	return c.run(ctx, func(ctx context.Context, out chan<- command.Input, stats *eventsub.Stats) error {
-		return eventsub.ListenObserved(ctx, auth, c.channel, nil, out, stats, func(id string, stamp time.Time) {
-			if !stamp.Before(c.readyAt) && c.people.Tracked(id) {
-				c.people.Observe(id, true, "", c.cache.mode(), stamp)
+		return eventsub.ListenObserved(ctx, auth, c.channel, nil, out, stats, nil, func(id, parent, text string, stamp time.Time) bool {
+			if stamp.Before(c.readyAt) {
+				return false
 			}
+			mode := c.cache.mode()
+			c.people.Observe(id, true, "", mode, stamp, parent)
+			return mode == "Offline" && c.MatchQuiz(text, stamp)
 		})
 	}, func(ctx context.Context, r policy.Reply) (policy.Receipt, error) {
 		generation := c.stats.Generation.Load()
@@ -212,12 +244,20 @@ func (c *Chat) run(parent context.Context, listen listenFunc, deliver policy.Sen
 			<-finished
 			return context.Cause(ctx)
 		case msg := <-messages:
-			msg.Text = c.people.Expand(msg.UserID, msg.Text)
-			msg.Text = c.guide(ctx, msg)
+
 			c.seen.Add(1)
 			if msg.UserID == senderID || msg.Received.Before(c.readyAt) {
 				continue
 			}
+			msg.Text = c.people.Expand(msg.UserID, msg.Text)
+			if req, e := command.LiveParse(msg); e == nil {
+				switch req.Command.Name {
+				case "rafk", "back", "gn", "afk", "brb", "quiet", "forgetme", "optout", "unset":
+				default:
+					c.people.Observe(msg.UserID, true, "return-only", c.cache.mode(), msg.Received, msg.ID)
+				}
+			}
+			msg.Text = c.guide(ctx, msg)
 			select {
 			// EventSub already has a bounded, nonblocking queue. Avoid a second drop point.
 			case work <- msg:

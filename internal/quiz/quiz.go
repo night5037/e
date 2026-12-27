@@ -4,7 +4,6 @@ package quiz
 
 import (
 	"fmt"
-	"github.com/night5037/e/internal/yrg"
 	"strings"
 	"time"
 	"unicode"
@@ -38,15 +37,12 @@ func normalized(raw string) string {
 	return strings.Join(strings.FieldsFunc(raw, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsPunct(r) }), " ")
 }
 func (q *question) accepts(raw string) bool {
-	if q.topic == "YRG" && strings.HasPrefix(q.answer, "yourra1") {
-		return raw == q.answer
-	}
 	guess := normalized(raw)
-	if guess == normalized(q.answer) {
+	if near(guess, q.answer) {
 		return true
 	}
 	for _, alt := range q.aliases {
-		if normalized(alt) == guess {
+		if near(guess, alt) {
 			return true
 		}
 	}
@@ -103,7 +99,7 @@ func (s *State) start(topic string, now time.Time, player uint8) string {
 	s.current = r
 	label := "Quiz • " + r.q.topic
 	if r.daily != "" {
-		label = "Daily • " + today + " UTC"
+		label = "Daily • " + now.UTC().Format("01-02-2006") + " UTC"
 	}
 	return label + " • " + r.q.prompt + " • -a <answer> or -hint"
 }
@@ -137,18 +133,14 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 			return "Round in progress • use -a or -hint"
 		}
 		era := strings.Join(args, " ")
-		for range yrg.Cards {
-			c := yrg.Cards[s.yrgCursor]
-			s.yrgCursor = (s.yrgCursor + 1) % len(yrg.Cards)
-			if era != "" && (len(era) != 4 || !strings.HasPrefix(c.Date, era)) {
+		for range yrgDeck {
+			c := &yrgDeck[s.yrgCursor]
+			s.yrgCursor = (s.yrgCursor + 1) % len(yrgDeck)
+			if era != "" && era != c.year {
 				continue
 			}
-			clue := "Check the community terms."
-			if c.Date != "" {
-				clue = "Archive year • " + c.Date[:4]
-			}
-			s.current = round{q: &question{topic: "YRG", prompt: c.Question, clue: clue, answer: c.Answer, source: c.URL}, until: now.Add(5 * time.Minute)}
-			return "YRG • " + c.Question + " • -a <answer> or -hint"
+			s.current = round{q: &c.question, until: now.Add(5 * time.Minute)}
+			return "YRG • " + c.prompt + " • -a <answer> or -hint"
 		}
 		return "No card for that year. Try -yrgtrivia 2018."
 	case "score":

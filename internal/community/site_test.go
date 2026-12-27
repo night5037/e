@@ -19,11 +19,15 @@ func TestDirectory(t *testing.T) {
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/commands", nil))
 	var rows []entry
-	if json.Unmarshal(w.Body.Bytes(), &rows) != nil || len(rows) != len(command.ActiveNames()) {
+	if json.Unmarshal(w.Body.Bytes(), &rows) != nil || len(rows) != len(command.ActiveNames())-8 {
 		t.Fatal(len(rows), len(command.ActiveNames()))
 	}
 	for _, c := range rows {
-		p, e := command.Parse(command.Input{Text: c.Example})
+		parse := command.Parse
+		if c.Live {
+			parse = command.LiveParse
+		}
+		p, e := parse(command.Input{Text: c.Example})
 		if e != nil || p.Command.Name != c.Name || c.Stage != "Preview" {
 			t.Errorf("%s invalid example %s", c.Name, c.Example)
 		}

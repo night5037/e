@@ -41,14 +41,10 @@ func TestExpanded(t *testing.T) {
 	if c.cache.mode() != "" {
 		t.Fatal("stale")
 	}
-	if _, _, e := router.Dispatch(t.Context(), command.Input{UserID: "43", Text: "-poll Question yes no"}); e != command.ErrDisabled {
-		t.Fatal("owner bypass")
-	}
-	run("42", "poll Question yes no")
-	run("43", "vote 1")
-	run("43", "vote 2")
-	if !strings.Contains(run("42", "endpoll"), "no 1") {
-		t.Fatal("poll")
+	for _, n := range strings.Fields(PollNames + " suggest withdraw noticeboard") {
+		if allowed(n) {
+			t.Error("retired command", n)
+		}
 	}
 	run("42", "ttt")
 	run("43", "play")
@@ -83,7 +79,7 @@ func TestViewerHelp(t *testing.T) {
 		}
 		return out
 	}
-	for line, want := range map[string]string{"-ask secretword": "-optin ai", "-linecount": "-optin stats", "-cookies": "-optin cookies", "-profile": "-optin profile", "-optin": "incoming", "-weather": "-weather ", "-help song": "desktop only", "-help ping": "Cooldown", "-help trivia": "Offline only"} {
+	for line, want := range map[string]string{"-ask secretword": "public text", "-linecount": "messages", "-cookies": "available", "-profile": "shared", "-optin": "incoming", "-weather": "-weather ", "-help song": "track", "-help ping": "Cooldown", "-help trivia": "Offline only"} {
 		if got := run(line); !strings.Contains(got, want) || strings.Contains(got, "secretword") {
 			t.Errorf("%s: %s", line, got)
 		}

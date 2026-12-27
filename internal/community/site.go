@@ -23,6 +23,7 @@ func jsonReply(w http.ResponseWriter, v any) {
 func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	directory(mux)
+	boardRoutes(mux)
 	emotes(mux)
 	mux.HandleFunc("GET /api/v1/archive", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, yrg.Archive) })
 	identity := webidentity.New(cfg.Origin, cfg.ClientID, cfg.OwnerID)

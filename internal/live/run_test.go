@@ -18,7 +18,7 @@ func TestPublicList(t *testing.T) {
 	}
 	for _, name := range strings.Fields(Names) {
 		s, ok := command.Lookup(name)
-		if !ok || (!contains(preview.PeopleNames, name) && s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || (s.Mode != "Both" && s.Mode != "Offline") || s.Stage != "Preview" {
+		if !ok || (!contains(preview.PeopleNames, name) && !contains(MusicNames, name) && s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || (s.Mode != "Both" && s.Mode != "Offline") || s.Stage != "Preview" {
 			t.Error(name)
 		}
 	}
@@ -73,8 +73,8 @@ func TestLiveSession(t *testing.T) {
 				t.Fatal(replies)
 			}
 			time.Sleep(6 * time.Second)
-			post("42", "-ask privateword", 1)
-			if len(replies) != 3 || !strings.Contains(replies[2].Text, "-optin ai") || strings.Contains(replies[2].Text, "privateword") {
+			post("42", "-ask What does YRG mean?", 1)
+			if len(replies) != 3 || !strings.Contains(replies[2].Text, "YourRAGE Gang") || strings.Contains(replies[2].Text, "privateword") {
 				t.Fatal("missing public setup guidance", replies)
 			}
 			post("42", "-ping", 1)

@@ -11,7 +11,7 @@ import (
 // Redirect to ordinary, rate-limited public help. Never include the viewer's
 // arguments or consult another viewer's preferences to generate guidance.
 func (c *Chat) guide(ctx context.Context, in command.Input) string {
-	r, err := command.Parse(in)
+	r, err := command.LiveParse(in)
 	s := r.Command
 	if !allowed(s.Name) || s.Access == "Owner" {
 		return in.Text
@@ -36,23 +36,24 @@ func guidance(s command.Spec) string {
 		}
 		return "-" + s.Name + " is not available yet."
 	}
+	s = command.LiveSpec(s)
 	text := s.Describe()
 	if s.Access == "Opt-in" {
 		switch s.Category {
 		case "AI":
-			text += " • Enable with -optin ai"
+			text += " • Re-enable with -optin ai"
 		case "Profiles", "Achievements":
-			text += " • Enable with -optin profile"
+			text += " • Re-enable with -optin profile"
 		case "Stats":
-			text += " • Enable with -optin stats"
+			text += " • Re-enable with -optin stats"
 		case "Cookies":
-			text += " • Enable with -optin cookies"
+			text += " • Re-enable with -optin cookies"
 		case "Reminders":
-			text += " • Recipient must enable -optin incoming"
+			text += " • Recipients can disable incoming reminders"
 		}
 	}
 	if s.Name == "optin" {
-		text += " • Choose stats, leaderboard, profile, sharing, cookies, ai, afk, reminders or incoming"
+		text += " • Use all or a command name, e.g. -optin linecount. Use incoming for reminders."
 	}
 	if s.Mode != "Both" {
 		text += " • " + string(s.Mode) + " only"

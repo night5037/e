@@ -48,7 +48,7 @@ async function directory(){
  if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'-'+a).join(' · ')));
  if(c.live&&c.access==='Opt-in'){
  const feature=({AI:'ai',Profiles:'profile',Achievements:'profile',Cookies:'cookies',Stats:'stats',Reminders:'incoming'})[c.category];
- if(feature)card.append(node('small','Enable with -optin '+feature+(feature==='incoming'?' on the receiving account':'')));
+ if(feature)card.append(node('small','Enabled by default · -optout '+c.command));
  }
  card.append(node('small',(c.live?'Twitch + desktop':'Desktop')+' · '+c.mode+' · '+c.access),copyButton(c.example));el('results').append(card);
  }

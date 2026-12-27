@@ -57,7 +57,7 @@ func Listen(ctx context.Context, auth *twitchauth.Session, ignored []string, out
 func ListenChannel(ctx context.Context, auth *twitchauth.Session, channelID string, ignored []string, out chan<- Message, stats *Stats) error {
 	return ListenObserved(ctx, auth, channelID, ignored, out, stats, nil)
 }
-func ListenObserved(ctx context.Context, auth *twitchauth.Session, channelID string, ignored []string, out chan<- Message, stats *Stats, ordinary func(string, time.Time)) error {
+func ListenObserved(ctx context.Context, auth *twitchauth.Session, channelID string, ignored []string, out chan<- Message, stats *Stats, ordinary func(string, time.Time), observer ...func(string, string, string, time.Time) bool) error {
 	if !approvedChannel(channelID) {
 		return ErrRejected
 	}
@@ -67,6 +67,9 @@ func ListenObserved(ctx context.Context, auth *twitchauth.Session, channelID str
 	l := listener{stats, newFilter(ignored), out, auth.ChatCredentials, dial, &http.Client{}, backoff}
 	l.filter.channelID = channelID
 	l.filter.ordinary = ordinary
+	if len(observer) > 0 {
+		l.filter.observe = observer[0]
+	}
 	return l.run(ctx)
 }
 

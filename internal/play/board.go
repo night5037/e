@@ -5,6 +5,8 @@ import (
 	"time"
 )
 
+const snapshotURL = "https://ragegpt-production.up.railway.app/board#"
+
 func (s *State) size() (int, int, int) {
 	if s.kind == "connect4" {
 		return 6, 7, 4
@@ -36,6 +38,9 @@ func (s *State) draw() string {
 		} else {
 			rows = append(rows, string(row))
 		}
+	}
+	if s.kind == "connect4" {
+		return "Board → " + snapshotURL + "c" + strings.ReplaceAll(strings.Join(rows[1:], ""), ".", "0")
 	}
 	return strings.Join(rows, " / ")
 }

@@ -37,7 +37,7 @@ func TestProductionRoutes(t *testing.T) {
 				continue
 			}
 			counts["live"]++
-			if !implemented || (s.Mode != "Both" && s.Mode != "Offline") || (!contains(preview.PeopleNames, s.Name) && s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || err != nil || h == nil {
+			if !implemented || (s.Mode != "Both" && s.Mode != "Offline") || (!contains(preview.PeopleNames, s.Name) && !contains(MusicNames, s.Name) && s.Access != "Anyone" && s.Name != "poll" && s.Name != "endpoll") || err != nil || h == nil {
 				t.Fatal("unsafe registration", line)
 			}
 			if contains(preview.LookupNames, s.Name) || contains(preview.PeopleNames, s.Name) {
@@ -54,7 +54,7 @@ func TestProductionRoutes(t *testing.T) {
 			}
 		}
 	}
-	if counts["triggers"] != 308 || counts["live"] != 227 || len(liveHandlers) != 195 {
+	if counts["triggers"] != 308 || counts["live"] != 252 || len(liveHandlers) != 209 {
 		t.Fatal(counts, len(liveHandlers))
 	}
 }
