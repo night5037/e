@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My space · RageGPT</title>
+<link rel="stylesheet" href="/member/member.css">
+<script type="module" src="/member/member.js"></script></head>
+<body><main>
+<header><a href="/">← RageGPT</a><span id="login"></span></header>
+<h1>My space</h1>
+<p>Temporary preview. Entries expire 24 hours after your last change or when the service restarts. Use sample data only.</p>
+<p role="status" id="status">Loading your space…</p>
+<div hidden id="content">
+<div class="grid" id="grid">
+<section><h2>Archive bookmarks</h2>
+<form id="bookmarks"><label>YRG topic<select id="topic"></select></label><button>Save</button></form>
+<ul id="saved"></ul></section>
+<section><h2>Collectors</h2><p>List your Twitch name and total bookmarks for signed-in members. Saved topics stay private.</p>
+<button id="share">Join leaderboard</button><ol id="board"></ol></section>
+</div>
+<footer><button id="erase">Erase my space</button><a href="/">Back to home</a></footer>
+</div>
+</main></body></html>
