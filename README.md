@@ -2,7 +2,11 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.17 dashboard runs offline and supports 212 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+RageGPT is an independent fan project in early development. The v0.0.18 dashboard runs offline and supports 212 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+
+## Local assistant and YRG archive
+
+Try `~timeline flight`, `~lore facecam` or `~yrgtrivia 2018`. The 16 reviewed cards include evidence links. Use `~optin ai` before asking `@RageGPT what does YRG mean?` or running `~ask gyatt`. Use `~optout ai` to clear session topics. The [local assistant](docs/ASSISTANT.md) uses retrieval and text rules. No language model or paid API is connected.
 
 ## Download for Windows
 
