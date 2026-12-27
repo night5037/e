@@ -46,3 +46,17 @@ func TestActivityConsent(t *testing.T) {
 		t.Fatal("storage")
 	}
 }
+
+func TestActivityCoverage(t *testing.T) {
+	a := activityState{Days: map[string]map[string]dayTotals{"you": {
+		"2026-01-01": {Lines: 20},
+		"2026-01-06": {Lines: 4, Offline: 1},
+		"2026-01-08": {Commands: map[string]int{"ping": 3}},
+	}}}
+	r := a.lookup("you", "activity", []string{"7d"}, time.Date(2026, 1, 9, 6, 0, 0, 0, time.UTC))
+	for _, v := range []string{"recorded 2026-01-06 to 2026-01-08", "4 messages", "1 offline", "3 live", "3 commands"} {
+		if !strings.Contains(r, v) {
+			t.Fatal(r)
+		}
+	}
+}

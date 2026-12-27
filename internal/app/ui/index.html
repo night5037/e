@@ -144,6 +144,11 @@
 <label>Favorite emote code <input id="favorite" maxlength="40" placeholder="Kappa"></label>
 <button data-community="saveCard">Save card</button>
 </div></div>
+<div><h3>My activity</h3><p>Use ~optin stats to count messages and commands. Dates are UTC.</p>
+<label>Window <select id="statsPeriod"><option>7d</option><option>1d</option><option>30d</option><option>90d</option><option>all</option></select></label>
+<button data-community="breakdown" data-input="statsPeriod">View breakdown</button>
+<!-- participation -->
+</div>
 <!-- community panels -->
 </div><p id="communityResult" role="status"></p></details>
 <details><summary>Local translation</summary><form class="sourceForm" data-provider="translation"><label>Language code and public text<input name="key" required maxlength="80" placeholder="es Hello"></label><button>Translate locally</button><p role="status">Requires local LibreTranslate. This sends the entered phrase to this computer only. Use ~tr es Hello to read it.</p></form></details>

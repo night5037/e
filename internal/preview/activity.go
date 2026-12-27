@@ -102,6 +102,8 @@ func (s *Session) count(user, cmd string, now time.Time) {
 }
 
 type totals struct {
+	first, last                         string
+	commandCount                        int
 	lines, offline, active, offlineDays int
 	commands                            map[string]int
 }
@@ -111,6 +113,12 @@ func (a activityState) sum(user, from, to string) totals {
 	for day, row := range a.Days[user] {
 		if day < from || day > to {
 			continue
+		}
+		if row.Lines > 0 || len(row.Commands) > 0 {
+			if t.first == "" || day < t.first {
+				t.first = day
+			}
+			t.last = max(t.last, day)
 		}
 		t.lines += row.Lines
 		t.offline += row.Offline
@@ -122,6 +130,7 @@ func (a activityState) sum(user, from, to string) totals {
 		}
 		for k, n := range row.Commands {
 			t.commands[k] += n
+			t.commandCount += n
 		}
 	}
 	return t
@@ -192,7 +201,12 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 			return "No eligible local messages."
 		}
 		return label + fmt.Sprintf("%s • %.1f%% offline (%d/%d)", target, 100*float64(t.offline)/float64(t.lines), t.offline, t.lines)
-	case "activity", "wrapped":
+	case "activity":
+		if t.first == "" {
+			return label + "No recorded activity."
+		}
+		return label + fmt.Sprintf("recorded %s to %s • %d messages • %d offline • %d live • %d chat days • %d commands", t.first, t.last, t.lines, t.offline, t.lines-t.offline, t.active, t.commandCount)
+	case "wrapped":
 		if t.active == 0 {
 			return label + "No recorded activity."
 		}

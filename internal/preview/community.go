@@ -21,6 +21,15 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 		return out
 	}
 	switch action {
+	case "breakdown":
+		if s.data.Controls.Disabled[s.data.Controls.mode()+"/stats"] {
+			out.Message = "Stats disabled."
+			return out
+		}
+		out.Message = s.data.Activity.lookup(user, "activity", []string{value}, now)
+		if s.data.Activity.Days[user] != nil {
+			out.Message += "\n" + s.data.Activity.lookup(user, "commandstats", []string{value}, now)
+		}
 	case "card", "saveCard":
 		if s.data.Controls.Disabled[s.data.Controls.mode()+"/profiles"] {
 			out.Message = "Profiles are disabled."
