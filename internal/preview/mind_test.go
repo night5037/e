@@ -70,3 +70,17 @@ func TestLocalAssistant(t *testing.T) {
 		}
 	}
 }
+
+func TestPrivateTopics(t *testing.T) {
+	s, _ := OpenSession("")
+	send := func(u, q string) string { r, _ := s.Try(context.Background(), u, q, true, true, time.Now()); return r }
+	send("you", "~optin ai")
+	send("guest", "~optin ai")
+	send("you", "~ask gyatt")
+	if !strings.Contains(send("you", "~summarize recent"), "gyatt") || strings.Contains(send("guest", "~summarize recent"), "gyatt") {
+		t.Fatal("cross-profile summary")
+	}
+	if got := send("you", "~summarize It ended. It ended."); got != "It ended." {
+		t.Fatal(got)
+	}
+}

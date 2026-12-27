@@ -34,6 +34,7 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		assistant.Summarize{},
 		assistant.GPT{},
 		assistant.Ask{},
 		assistant.Explain{},

@@ -5,6 +5,7 @@ import (
 	"github.com/night5037/e/internal/utility"
 	"github.com/night5037/e/internal/yrg"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -72,6 +73,24 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		return "Use short public text without links, handles or credentials."
 	}
 	switch name {
+	case "summarize":
+		if strings.EqualFold(q, "recent") {
+			m.prune(now)
+			var keys []string
+			for _, visit := range m.topics {
+				if !slices.Contains(keys, visit.key) {
+					keys = append(keys, visit.key)
+				}
+			}
+			if len(keys) == 0 {
+				return "No recent archive topics for this profile."
+			}
+			return "Your recent topics • " + strings.Join(keys, " → ") + " • ~source <key>"
+		}
+		if result := phrasing.Summary(q); result != "" {
+			return result
+		}
+		return "Supply two short public sentences or use ~summarize recent."
 	case "rewrite":
 		if v := phrasing.Rewrite(q); v != "" {
 			return v
