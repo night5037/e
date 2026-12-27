@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 8, Step 079 in the simulator. Live channel verification is pending.
+Phase 8, Step 080 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -203,6 +203,8 @@ C. Project progress
 079      Try ~wrapped or ~wrapped 2026 for your own messages, commands,
          streak and busiest month. Community Wrapped uses participating totals.
          Only the latest 366 UTC dates are available, including today.
+080      Enable milestone alerts in Community to show new verified titles in
+         the shared simulator. Existing titles are skipped. Disable to stop.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

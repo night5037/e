@@ -68,6 +68,7 @@ type Session struct {
 }
 
 type channelData struct {
+	Alerts    celebrations
 	Activity  activityState
 	People    map[string]personal
 	Shortcuts shortcutState
@@ -275,6 +276,13 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 			}
 			reply, diag := s.commitAction(func(d *channelData) string {
 				defer d.validateBadges(now)
+				if name == "optout" {
+					defer func() {
+						for id := range d.Alerts.Enabled {
+							d.Alerts.check(d, id, now)
+						}
+					}()
+				}
 				if answer, handled := d.Activity.preference(user, name, r.Args); handled {
 					return answer
 				}

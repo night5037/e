@@ -32,6 +32,8 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 		return out
 	}
 	switch action {
+	case "alertsOn", "alertsOff":
+		out.Message = commit(func(d *channelData) string { return d.Alerts.configure(d, user, action == "alertsOn", now) })
 	case "annual", "personal":
 		if action == "annual" && !s.data.Activity.Listed[user] {
 			out.Message = "Join rankings to view the community year."

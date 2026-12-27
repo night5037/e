@@ -143,6 +143,15 @@ func (s *Session) Try(ctx context.Context, user, line string, ping, commands boo
 		}
 	}
 	reply, diag := s.dispatch(ctx, user, line, ping, commands, now)
+	if diag == "" && s.data.Alerts.Enabled[user] {
+		var notice string
+		if err := s.update(func(d *channelData) { notice = d.Alerts.check(d, user, now) }); err == nil && notice != "" {
+			if reply != "" {
+				reply += " • "
+			}
+			reply += notice
+		}
+	}
 	if !strings.HasPrefix(line, Prefix) {
 		return reply, diag
 	}

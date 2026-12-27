@@ -114,7 +114,7 @@ func (s *Session) Export(user string) (any, error) {
 			}
 		}
 	}
-	return map[string]any{"profile": user, "preferences": d.People[user], "denied": blocked, "reminders": timers, "incoming": d.Timers.Incoming[user], "pausedUntil": d.Timers.Hold[user], "unconfirmed": d.Pending[user].Messages, "shortcuts": d.Shortcuts.export(user), "community": d.Social.export(user), "listed": d.Activity.Listed[user], "stats": d.Activity.Days[user]}, nil
+	return map[string]any{"profile": user, "preferences": d.People[user], "denied": blocked, "reminders": timers, "incoming": d.Timers.Incoming[user], "pausedUntil": d.Timers.Hold[user], "unconfirmed": d.Pending[user].Messages, "shortcuts": d.Shortcuts.export(user), "community": d.Social.export(user), "alerts": d.Alerts.export(user), "listed": d.Activity.Listed[user], "stats": d.Activity.Days[user]}, nil
 }
 
 func (s *Session) Forget(user, confirmation string) error {
@@ -127,6 +127,10 @@ func (s *Session) Forget(user, confirmation string) error {
 		d.Social.forget(user)
 		d.validateBadges(time.Now())
 		d.Activity.forget(user)
+		d.Alerts.forget(user)
+		for id := range d.Alerts.Enabled {
+			d.Alerts.check(d, id, time.Now())
+		}
 		for k := range d.Prefs.Denied {
 			if k.target == user {
 				delete(d.Prefs.Denied, k)
