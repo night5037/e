@@ -32,6 +32,16 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 		return out
 	}
 	switch action {
+	case "ideas", "approve", "reject", "vote", "unvote", "remove":
+		if s.data.Controls.Disabled[s.data.Controls.mode()+"/community"] {
+			out.Message = "Community disabled."
+			return out
+		}
+		if action == "ideas" {
+			out.Message = s.data.Ideas.list(user)
+			return out
+		}
+		out.Message = commit(func(d *channelData) string { return d.Ideas.action(user, action, value) }) + "\n" + s.data.Ideas.list(user)
 	case "alertsOn", "alertsOff":
 		out.Message = commit(func(d *channelData) string { return d.Alerts.configure(d, user, action == "alertsOn", now) })
 	case "annual", "personal":

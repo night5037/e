@@ -1,7 +1,4 @@
 [
-  {"number": 68, "category": "Community", "command": "suggest", "aliases": [], "arguments": "<idea>", "purpose": "Send a public idea to the bot owner's review queue.", "stage": "Planned", "mode": "Offline", "access": "Anyone", "global_s": 5, "user_s": 120},
-  {"number": 69, "category": "Community", "command": "withdraw", "aliases": [], "arguments": "<id>", "purpose": "Remove your own pending suggestion.", "stage": "Planned", "mode": "Both", "access": "Self", "global_s": 2, "user_s": 10},
-  {"number": 70, "category": "Community", "command": "noticeboard", "aliases": ["board"], "arguments": "", "purpose": "Show the latest approved community notice.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30},
   {"number": 80, "category": "Twitch", "command": "nextstream", "aliases": [], "arguments": "[channel]", "purpose": "Show the next uncanceled scheduled segment in UTC.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 5, "user_s": 15},
   {"number": 84, "category": "Twitch", "command": "mc", "aliases": ["modcheck"], "arguments": "<login>", "purpose": "Check a moderator badge on recent channel activity.", "stage": "Access review", "mode": "Both", "access": "Anyone", "global_s": 5, "user_s": 15},
   {"number": 85, "category": "Twitch", "command": "vc", "aliases": ["vipcheck"], "arguments": "<login>", "purpose": "Check a VIP badge on recent channel activity.", "stage": "Access review", "mode": "Both", "access": "Anyone", "global_s": 5, "user_s": 15},

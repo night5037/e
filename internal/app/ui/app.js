@@ -347,6 +347,7 @@ async function operator(action,params) {
         try {localStorage.removeItem('ragegpt.receipt.'+params.User);} catch {}
       }
       if (params.Action==='save') el('customForm').reset();
+      if(action==="forget")resetCommunity();
       result.textContent=action==='forget'?'Cleared @'+params.User:'Simulator updated.';
       await refresh();
     }
@@ -445,6 +446,8 @@ bindMusic();
 
 let communitySeq=0;
 function resetCommunity(){
+  el("ideaReview").hidden=el("actor").value!=="you";
+  el("ideaNumber").value="";
   communitySeq++;
   el('communityUser').textContent='@'+el('actor').value;
   el('communityResult').textContent='';

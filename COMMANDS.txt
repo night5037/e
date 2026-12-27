@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 191 commands run locally as @you or @guest.
-Planned   44 entries have syntax checks only. Chat is offline.
+Preview   These 194 commands run locally as @you or @guest.
+Planned   41 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -424,17 +424,17 @@ POLLS
 COMMUNITY
 =========
 
-068  ~suggest <idea>    [Planned]
+068  ~suggest <idea>    [Preview]
      Send a public idea to the bot owner's review queue.
      Example  ~suggest Add a monthly meetup
      Access   Anyone | Offline only
 
-069  ~withdraw <id>    [Planned]
+069  ~withdraw <id>    [Preview]
      Remove your own pending suggestion.
      Example  ~withdraw 12
      Access   Self
 
-070  ~noticeboard    [Planned]
+070  ~noticeboard    [Preview]
      Alias    ~board
      Show the latest approved community notice.
 

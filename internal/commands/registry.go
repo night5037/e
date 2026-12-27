@@ -6,6 +6,7 @@ import (
 	"github.com/night5037/e/internal/commands/aliases"
 	"github.com/night5037/e/internal/commands/anime"
 	"github.com/night5037/e/internal/commands/api"
+	"github.com/night5037/e/internal/commands/community"
 	"github.com/night5037/e/internal/commands/cookies"
 	"github.com/night5037/e/internal/commands/emotes"
 	"github.com/night5037/e/internal/commands/events"
@@ -31,6 +32,9 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		community.Suggest{},
+		community.Withdraw{},
+		community.Noticeboard{},
 		achievements.Achievements{},
 		achievements.Progress{},
 		achievements.Milestones{},

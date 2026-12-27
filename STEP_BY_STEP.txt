@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 8, Step 080 in the simulator. Live channel verification is pending.
+Phase 8, Step 081 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -9,12 +9,12 @@ A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.16.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.17.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
 4. Choose Show all to browse 256 commands. Search for book to see the
-   ~book entry. The default list shows the 191 implemented commands.
+   ~book entry. The default list shows the 194 implemented commands.
 5. As @you, try ~remindme 10s stretch. Wait up to 15 seconds with the
    dashboard visible. Use sample text. Notes and preferences save locally
    in channel.local.json. Both simulated users share the screen.
@@ -38,7 +38,7 @@ A. Try commands on Windows
    notice gets a new ID. Finish with ~optout incoming as @guest.
 6. Switch off Command help and try both ~commands and ~help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
-7. Select Implemented to see the 191 local handlers. Tests and replies
+7. Select Implemented to see the 194 local handlers. Tests and replies
    count local activity across tabs until the app exits. Twitch stays offline.
 8. For troubleshooting, choose Download diagnostics before quitting.
    Emergency stop exits immediately and attempts to save a paused restart.
@@ -205,6 +205,10 @@ C. Project progress
          Only the latest 366 UTC dates are available, including today.
 080      Enable milestone alerts in Community to show new verified titles in
          the shared simulator. Existing titles are skipped. Disable to stop.
+081      Use ~suggest Add a monthly meetup, then open Community → View
+         suggestions. @you reviews pending submissions by number. Vote or undo
+         your vote on approved ideas. ~board shows the latest approved notice.
+
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
@@ -215,7 +219,7 @@ Try the new features
 * Use ~alias pending reminders, then ~pending, ~aliases and ~unalias pending.
   Try ~ping | ~channelid | ~nextreminder. Chains cannot change data.
 * Run ~optin profile and ~optin cookies on both profiles separately. Use
-  ~bio Here for chat, ~profile @guest, ~cookie @guest and ~cookiestats.
+  ~bio Here for chat, ~optin sharing, ~profile @guest, ~cookie @guest and ~cookiestats.
   Try ~block @guest cookies or ~optout profile. Use sample text only.
 * Open Desktop controls. Export the selected test profile or type DELETE
   followed by its login to erase it. Previous backups, downloads and other
@@ -232,7 +236,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.16.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.17.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 

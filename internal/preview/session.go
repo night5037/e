@@ -68,6 +68,7 @@ type Session struct {
 }
 
 type channelData struct {
+	Ideas     ideaState
 	Alerts    celebrations
 	Activity  activityState
 	People    map[string]personal
@@ -126,7 +127,7 @@ func (s *Session) update(change func(*channelData)) error {
 	if len(next.People)+len(next.Shortcuts)+len(next.Social.Profiles)+len(next.Social.Cookies)+len(next.Social.Blocks)+len(next.Social.Gifts)+len(next.Controls.Custom)+len(next.Controls.Disabled) > 0 || next.Controls.Online {
 		next.Version = max(next.Version, 3)
 	}
-	if len(next.Social.Profiles)+len(next.Activity.Days)+len(next.Activity.Blocks) > 0 {
+	if next.Ideas.Last > 0 || len(next.Social.Profiles)+len(next.Activity.Days)+len(next.Activity.Blocks) > 0 {
 		next.Version = ChannelVersion
 	}
 	after, err := json.Marshal(next)
@@ -195,6 +196,16 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Ideas: func() string {
+			if name == "noticeboard" {
+				return s.data.Ideas.command(user, name, r.Args, now)
+			}
+			reply, diag := s.commitAction(func(d *channelData) string { return d.Ideas.command(user, name, r.Args, now) })
+			if diag != "" {
+				return diag
+			}
+			return reply
+		},
 		Awards:  func() string { return s.data.awards(user, name, r.Args, now) },
 		Polls:   func() string { return s.polls.command(user, name, r.Args, now) },
 		Games:   func() string { return s.table.Command(user, name, r.Args, now) },
