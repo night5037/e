@@ -1,0 +1,13 @@
+:root{color-scheme:dark;--ink:#f6f5f4;--muted:#adaeb7;--red:#ff3648;--line:#29292e;--panel:#151517;--code:'Cascadia Code',Consolas,monospace;font:16px/1.5 Arial,Helvetica,sans-serif;background:#0b0b0d;color:var(--ink)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+a{color:inherit;text-underline-offset:4px}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid #414148;border-radius:8px;padding:10px 14px;min-height:44px}
+button,select{cursor:pointer}
+button:hover,a:hover{color:#ff6874}
+:focus-visible{outline:3px solid #ff8792;outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;width:90%;margin:auto}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:900;letter-spacing:-1.4px;text-decoration:none}
+.brand img{width:36px}
+.eyebrow{font:700 12px/1.5 var(--code);letter-spacing:1.8px;text-transform:uppercase;color:#ff5968}

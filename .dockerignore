@@ -3,6 +3,8 @@
 !go.mod
 !go.sum
 !cmd/rageserver/main_linux.go
+!internal/community/*.go
+!internal/community/ui/*
 !internal/app/*.go
 !internal/app/ui/app.js
 !internal/app/ui/style.css
