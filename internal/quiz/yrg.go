@@ -49,3 +49,20 @@ var yrgDeck = []fanCard{
 	fan("2021", "twin", "What four-letter word does chat use for ‘my duplicate’?", "Two siblings born together.", "Twin", "my twin"),
 	fan("2026", "vaulted", "What does chat call a name or phrase that’s been locked away?", "Think of a bank vault.", "vaulted"),
 }
+
+func init() {
+	for _, c := range yrg.Archive {
+		if c.Question != "" && c.Answer != "" && len(c.Date) == 10 && c.Date[:4] >= "2023" && len(c.Key) > 0 {
+			original := false
+			for _, base := range yrg.Cards {
+				if base.Key == c.Key {
+					original = true
+					break
+				}
+			}
+			if !original {
+				yrgDeck = append(yrgDeck, fan(c.Date[:4], c.Key, c.Question, "The answer starts with "+string([]rune(c.Answer)[0])+".", c.Answer))
+			}
+		}
+	}
+}

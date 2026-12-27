@@ -42,3 +42,11 @@ With persistent storage enabled, the bot checkpoints cookie balances, privacy ch
 [Daily chat regression](../.github/workflows/chat-regression.yml) schedules four passes with Go's race detector at 11:37 UTC and checks public providers separately. It can also be run manually in GitHub Actions. It sends no Twitch messages. Inspect provider failures separately from routing failures. The regular build's optional provider checks may fail without failing the build.
 
 Before a live rollout, run one sender in the test channel and use a second account for the examples above. Confirm the actual replies, cancellation, cooldowns and named recipients. Stop the test sender before starting another one.
+
+## Fan submissions and follow-ups
+
+[Submit lore](https://ragegpt-production.up.railway.app/#submit-lore) accepts a year, topic, story and public evidence link. The form does not ask for a Twitch account. Keep personal information out of stories. A server-side queue holds up to 500 suggestions in /data/lore-inbox.json on Railway. Submissions do not automatically enter chat, search, trivia or model training.
+
+Only the configured website owner can open the review list under the form. Website sign-in requires RAGEGPT_SITE_CLIENT_ID, the corresponding Twitch callback and RAGEGPT_SITE_OWNER_ID for the review role. Bot credentials do not grant that role. Check the linked source, distinguish upload dates from event dates, then add any verified card to internal/yrg/community.go and run the archive tests before release. Remove reviewed suggestions from the queue.
+
+Try `?loresearch Janix`, `?timeline Flight` or `?era 2019`. In chat, follow `?gpt who is Greg` with `?gpt tell me more` or `?gpt proof`. This uses the last few reviewed references in your session for up to ten minutes. Ordinary chat is not used to train a model.

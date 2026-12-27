@@ -67,3 +67,9 @@ h1{letter-spacing:-.057em;word-spacing:.05em}
 #names button span{display:block;font-size:11px;color:#c9c9d2;margin-top:3px}
 nav a{padding:9px 0}
 @media(max-width:480px){.wrap{width:91%}nav{justify-content:space-between;gap:6px}nav a{font-size:13px}.bar{gap:8px}#account .pill{font-size:11px}.copy p{max-width:95%}h1{font-size:clamp(39px,12vw,54px)}.hero{opacity:.15}.actions{gap:12px}.cta{padding:13px 12px}article{padding:16px}}
+#submit-lore{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#submit-lore summary{cursor:pointer;color:#ff7682;font-weight:700}
+#storyForm{display:grid;gap:14px;padding-top:14px}
+#storyForm label{display:grid;gap:6px;min-width:0}
+#storyForm input,#storyForm textarea{min-width:0;width:100%;background:#0c0c10;color:var(--ink);border:1px solid #414148;border-radius:8px;padding:12px;font:inherit}
+#storyForm button{background:#bc1830;color:white;justify-self:start;font-weight:bold}

@@ -20,6 +20,24 @@ func (r *Rotation) Browse(name, q string) string {
 	var hits []Card
 	var header string
 	switch name {
+	case "era", "timeline", "collabs", "loresearch":
+		hits = Find(q)
+		if name == "era" {
+			hits = nil
+			for _, c := range Archive {
+				if len(q) == 4 && strings.HasPrefix(c.Date, q) {
+					hits = append(hits, c)
+				}
+			}
+		}
+		if name == "collabs" {
+			hits = slices.DeleteFunc(hits, func(c Card) bool { return !strings.Contains(" "+c.Tags+" ", " collab ") })
+		}
+		if name == "timeline" || name == "era" {
+			hits = slices.DeleteFunc(hits, func(c Card) bool { return c.Date == "" })
+			slices.SortStableFunc(hits, func(a, b Card) int { return strings.Compare(a.Date, b.Date) })
+		}
+		header = fmt.Sprintf("YRG • %d matches", len(hits))
 	case "iceberg", "vaulted":
 		hits = Find(strings.TrimSpace(name + " " + q))
 		if len(hits) == 0 {
@@ -169,7 +187,7 @@ func (r *Rotation) Browse(name, q string) string {
 			date = c.Date + " "
 		}
 		label := c.Text
-		if i == 1 && len([]rune(label)) > 96 {
+		if i == 1 && len([]rune(label)) > 96 && len([]rune(out+date+label+c.URL)) > 438 {
 			label = string([]rune(label)[:95]) + "…"
 		}
 		if i == 0 && len([]rune(label)) > 176 {

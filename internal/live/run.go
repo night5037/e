@@ -84,7 +84,7 @@ func (c *Chat) respond(ctx context.Context, r command.Request) (string, error) {
 			return "Could not verify that Twitch channel.", nil
 		}
 
-	case "iceberg", "vaulted", "lore", "dictionary", "pit", "throwback", "thisday":
+	case "era", "timeline", "collabs", "loresearch", "iceberg", "vaulted", "lore", "dictionary", "pit", "throwback", "thisday":
 		return c.archive.Browse(r.Command.Name, strings.Join(r.Args, " ")), nil
 	}
 	return answer(ctx, r)

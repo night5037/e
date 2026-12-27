@@ -276,4 +276,12 @@ var supplement = []Card{
 	{Key: "sin-city", Date: "", Tags: "sin city iceberg deep cuts", Text: "Deep cuts • Sin City • A June 2021 upload documents a Ski Mask mixtape reaction. Whether this is the exact reference intended by the iceberg remains open.", URL: "https://www.youtube.com/watch?v=ijizU-1HsL0"},
 	{Key: "trump-ratio", Date: "", Tags: "trump ratio iceberg unsolved", Text: "Unsolved • Trump ratio • The artwork names this incident. An original dated post is still needed to pin down the story.", URL: "https://www.youtube.com/watch?v=prIRemtoOkE"},
 }
-var Archive = append(append([]Card(nil), Cards...), supplement...)
+var Archive = buildArchive()
+
+func buildArchive() []Card {
+	var all []Card
+	for _, group := range [][]Card{Cards, supplement, fanStories, rootsExtra(), modernExtra()} {
+		all = append(all, group...)
+	}
+	return all
+}

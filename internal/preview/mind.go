@@ -118,6 +118,9 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		return "No simpler wording found. Try ?rewrite In order to join, utilize the link."
 	case "gpt", "explain", "ask":
 		lower := strings.ToLower(strings.TrimSpace(strings.TrimRight(q, "!?.")))
+		if reply := m.follow(lower, now); reply != "" {
+			return reply
+		}
 		for _, intro := range []string{"how do i use ", "how to use ", "what does the command ", "help with ", "how does ", "how do i "} {
 			if strings.HasPrefix(lower, intro) {
 				key := strings.TrimPrefix(strings.TrimSuffix(strings.TrimSuffix(strings.TrimPrefix(lower, intro), " work"), " do"), "?")
@@ -195,4 +198,60 @@ func (s *Session) AssistantStatus(user string, now time.Time) AssistantHealth {
 		}
 	}
 	return AssistantHealth{Enabled: s.minds[user] != nil, Remaining: remaining}
+}
+
+// Hold only reviewed card keys for follow-ups, never the viewer's question.
+func (m *mind) follow(q string, now time.Time) string {
+	m.prune(now)
+	if len(m.topics) == 0 {
+		return ""
+	}
+	last := m.topics[len(m.topics)-1].key
+	for _, c := range yrg.Archive {
+		if c.Key != last {
+			continue
+		}
+		switch q {
+		case "when", "when was that", "what year", "what year was that":
+			if c.Date == "" {
+				return "That source has no verified date. " + c.URL
+			}
+			return "The archive dates this entry to " + c.Date + ". " + c.URL
+		case "where did you get that", "link", "proof", "source", "source please":
+			return c.URL
+		case "tell me more", "another one", "more", "what else", "what happened next":
+			best := 0
+			var pick yrg.Card
+			for _, v := range yrg.Archive {
+				if v.URL == c.URL || q == "what happened next" && (len(c.Date) != 10 || len(v.Date) != 10 || v.Date <= c.Date) {
+					continue
+				}
+				if slices.ContainsFunc(m.topics, func(x topicVisit) bool { return x.key == v.Key }) {
+					continue
+				}
+				n := 0
+				for _, w := range strings.Fields(c.Key + " " + c.Tags) {
+					if len(w) < 3 || slices.Contains([]string{"yrg", "term", "collab", "iceberg", "community", "youtube", "lore", "reaction", "roots", "old", "chat", "video", "stream", "gaming"}, w) {
+						continue
+					}
+					if slices.Contains(strings.Fields(v.Key+" "+v.Tags), w) {
+						n++
+						if w == c.Key {
+							n += 3
+						}
+					}
+				}
+				if n > best || n == best && n > 0 && q == "what happened next" && v.Date < pick.Date {
+					best = n
+					pick = v
+				}
+			}
+			if best == 0 {
+				return "That’s the last related source I could verify. Try ?timeline " + c.Key + "."
+			}
+			m.remember(pick, now)
+			return yrg.Cite(pick)
+		}
+	}
+	return ""
 }

@@ -33,7 +33,7 @@ func Cite(c Card) string {
 	return label + " • " + c.Text + " • " + c.URL
 }
 
-const Missing = "I couldn’t verify that in the YRG archive. Try ?loresearch yrg."
+const Missing = "I couldn’t verify that in the YRG archive. Try ?era 2021 or submit a source at https://ragegpt-production.up.railway.app/#submit-lore"
 
 func Lookup(name, q string) string {
 	if name == "throwback" || name == "thisday" || name == "era" || name == "timeline" || name == "collabs" {

@@ -146,3 +146,50 @@ el('recheck').onclick=async()=>{
  }catch{el('health').textContent='Unable to verify service status.'}
  finally{el('recheck').disabled=false}
 };
+
+const storyForm=el('storyForm');
+storyForm.elements.Year.max=new Date().getUTCFullYear();
+if(location.hash==='#submit-lore')el('submit-lore').open=true;
+storyForm.onsubmit=async e=>{
+ e.preventDefault();
+ const b=storyForm.querySelector('button'),status=el('storyStatus');
+ const data=Object.fromEntries(new FormData(storyForm));
+ data.Year=Number(data.Year);
+ b.disabled=true;
+ status.textContent='Sending…';
+ try{
+ const r=await fetch('/api/v1/lore-inbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(r.status===202){storyForm.reset();status.textContent='Received for review. Thanks for adding to the archive.'}
+ else if(r.status===400)status.textContent='Check the year and source link. Leave out @mentions, extra links and private details.';
+ else if(r.status===429)status.textContent='Lots of submissions right now. Try again in a minute.';
+ else throw Error();
+ }catch{status.textContent='Could not confirm delivery. Your draft is still here.'}
+ finally{b.disabled=false}
+};
+
+// A session role controls visibility only. The server authorizes every read and removal.
+async function reviewStories(){
+ const session=await api('/auth/session');
+ if(session.role!=='owner')return;
+ const area=node('details'),summary=node('summary','Review private suggestions'),list=node('div');
+ area.append(summary,list);el('submit-lore').after(area);
+ area.ontoggle=async()=>{
+ if(!area.open){list.replaceChildren();return}
+ list.textContent='Loading…';
+ try{
+ const rows=await api('/api/v1/lore-inbox');
+ list.textContent=rows.length?'Verify each source before adding the story to the archive.':'No suggestions yet.';
+ for(const row of rows){
+ const card=node('article'),link=node('a','Review source'),remove=node('button','Remove reviewed suggestion');
+ link.href=row.Source;link.target='_blank';link.rel='noopener noreferrer';
+ remove.onclick=async()=>{
+ if(!confirm('Remove this suggestion from the queue? This does not publish it.'))return;
+ const res=await fetch('/api/v1/lore-inbox',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
+ if(res.ok)card.remove();else remove.textContent='Could not remove. Retry';
+ };
+ card.append(node('h3',row.Year+' · '+row.Topic),node('p',row.Story),link,remove);list.append(card);
+ }
+ }catch{list.textContent='Could not open private suggestions.'}
+ };
+}
+reviewStories().catch(()=>{});

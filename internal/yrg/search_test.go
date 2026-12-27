@@ -26,7 +26,7 @@ func TestVoice(t *testing.T) {
 }
 
 func TestRelated(t *testing.T) {
-	for name, pair := range map[string][2]string{"timeline": {"flight", "2017-02-21 flight-rage-compilation-part"}, "era": {"2023", "gta"}, "thisday": {"01-11", "2018-01-11 fortnite"}, "throwback": {"2018", "ImDontai"}, "collabs": {"kai", "Fanum"}} {
+	for name, pair := range map[string][2]string{"timeline": {"flight", "2017-02-21 flight-rage-compilation-part"}, "era": {"2023", "gta"}, "thisday": {"01-11", "2018-01-11 fortnite"}, "throwback": {"2018", "ImDontai"}, "collabs": {"kai", "kai-warzone"}} {
 		if got := Lookup(name, pair[0]); !strings.Contains(got, pair[1]) {
 			t.Errorf("%s %s", name, got)
 		}

@@ -30,6 +30,7 @@ func Handler(cfg Config) http.Handler {
 	mux.HandleFunc("GET /api/v1/archive", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, yrg.Archive) })
 	identity := webidentity.New(cfg.Origin, cfg.ClientID, cfg.OwnerID)
 	identity.Register(mux)
+	inbox(mux, cfg, identity.User)
 	memberimages.Register(mux, cfg.Origin, identity.User)
 	member.Register(mux, cfg.Origin, identity.User)
 	for _, file := range []string{"index.html", "base.css", "mark.svg", "hero.svg", "site.js"} {

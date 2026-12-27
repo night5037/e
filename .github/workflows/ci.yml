@@ -180,9 +180,9 @@ jobs:
           wait_for_app
           curl -fsS "$url/state" | jq -e '.Settings.paused == true'
           post settings/paused/off ''
-          post try '-unset 1' | grep -q 'canceled'
+          post try '?unset 1' | grep -q 'canceled'
           id=$(docker compose ps -q ragegpt)
-          post try '-repeatreminder 1d 3 sample' | grep -q '3 notices'
+          post try '?repeatreminder 1d 3 sample' | grep -q '3 notices'
           post quit ''
           check_exit "$id" '0 0'
           docker compose run --rm --no-deps ragegpt check

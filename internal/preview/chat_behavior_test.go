@@ -195,3 +195,15 @@ func TestReminderNextSpeaker(t *testing.T) {
 		}
 	}
 }
+
+func TestLocalConversation(t *testing.T) {
+	p := NewChatPeople(func(string) bool { return true })
+	for _, tc := range [][2]string{{"who is greg", "Greg"}, {"what year was that", "2025"}, {"tell me more", "2026"}, {"proof", "win.gg"}} {
+		if got := testViewer(t, p, "42", "", "?gpt "+tc[0]); !strings.Contains(got, tc[1]) {
+			t.Error(tc, got)
+		}
+	}
+	if got := testViewer(t, p, "43", "", "?gpt proof"); strings.Contains(got, "win.gg") {
+		t.Fatal("cross-user context")
+	}
+}

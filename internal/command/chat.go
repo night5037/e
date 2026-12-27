@@ -26,6 +26,8 @@ func LiveSpec(s Spec) Spec {
 	s.UserSeconds = 3
 	s.GlobalSeconds = 0
 	switch s.Name {
+	case "loresearch":
+		s.Purpose = "Search stories by year, name or topic. Repeat to cycle through sources."
 	case "gpt":
 		s.Purpose = "Ask a local question about a YRG moment, a chat phrase, a bot command or a calculation."
 	case "linecount":
