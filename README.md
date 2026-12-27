@@ -77,7 +77,7 @@ Select **Refresh Lurkology** in the dashboard for a public yourragegaming snapsh
 
 - Save your time zone with `~tz America/New_York` and use `~clockformat 12h` for reminder lists.
 - Save a personal shortcut with `~alias pending reminders`. Try `~pending` or chain `~ping | ~channelid`.
-- Enable `~optin profile` and `~optin cookies` separately on both test profiles. Try `~bio Here for offline chat`, `~profile @guest` or `~cookie @guest`.
+- Use `~optin profile` for a private card. Only `~optin sharing` publishes it to unblocked profiles. Use `~optout sharing` to hide it and `~optout profile` to delete it. Enable `~optin cookies` separately on both test profiles. Try `~bio Here for offline chat`, `~profile @guest` or `~cookie @guest`.
 - Open **Desktop controls** to export or erase the selected profile, add custom replies and simulate different live and offline groups. Any person with desktop access can operate the simulator.
 - Use `~channel`, `~schedule` and `~vods` for links. Follow [the setup guide](STEP_BY_STEP.txt) to refresh public YourRAGE data before trying `~si`, `~viewers` or `~chatmode`. The snapshot expires after 15 minutes.
 

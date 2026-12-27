@@ -56,7 +56,7 @@ func TestStudioPrecedenceAndIsolation(t *testing.T) {
 	check("you", "~optin profile", "enabled")
 	check("you", "~bio first bio", "updated")
 	s, err = OpenSession(path)
-	if err != nil || s.data.Version != 3 {
+	if err != nil || s.data.Version != ChannelVersion {
 		t.Fatal(err)
 	}
 	check("you", "~reminders", "06:00:00 PM")

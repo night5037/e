@@ -19,6 +19,7 @@ type socialState struct {
 	Gifts    map[preferenceKey]giftCounts
 }
 type communityProfile struct {
+	Shared bool
 	Joined string
 	Bio    string
 	Color  string
@@ -41,6 +42,20 @@ func (s *socialState) preference(user, name string, args []string, clock ...time
 	}
 	var mask featureMask
 	switch strings.ToLower(args[len(args)-1]) {
+	case "sharing":
+		if name != "optin" && name != "optout" {
+			return "Use ~block @guest profile for individual blocks.", true
+		}
+		p, ok := s.Profiles[user]
+		if !ok {
+			return "Use ~optin profile first.", true
+		}
+		p.Shared = name == "optin"
+		s.Profiles[user] = p
+		if p.Shared {
+			return "Profile shared with unblocked test profiles.", true
+		}
+		return "Profile private. Your card was kept.", true
 	case "profile", "profiles":
 		mask = socialProfiles
 	case "cookie", "cookies":
@@ -105,7 +120,10 @@ func (s *socialState) preference(user, name string, args []string, clock ...time
 			}
 			s.Profiles[user] = communityProfile{Joined: now.UTC().Format(time.DateOnly)}
 		}
-		return "Public profile enabled.", true
+		if s.Profiles[user].Shared {
+			return "Shared profile enabled.", true
+		}
+		return "Private profile enabled. Use ~optin sharing to share it.", true
 	}
 	return "", false
 }
@@ -173,15 +191,22 @@ func (s *socialState) command(user, name string, args []string, now time.Time) s
 		if name == "clearbio" {
 			return "No public introduction."
 		}
-		return "Use ~optin profile to enable a public profile."
+		return "Use ~optin profile to enable a private profile."
 	}
 	switch name {
 	case "profile":
 		card, visible := s.Profiles[target]
-		if !validUser(target) || !visible || s.blocked(user, target, socialProfiles) {
+		if !validUser(target) || !visible || (user != target && !card.Shared) || s.blocked(user, target, socialProfiles) {
 			return "No shared profile."
 		}
 		parts := []string{target, "joined " + card.Joined}
+		if user == target {
+			if card.Shared {
+				parts = append(parts, "shared")
+			} else {
+				parts = append(parts, "private")
+			}
+		}
 		for _, field := range []string{card.Badge, card.Color, card.Bio} {
 			if field != "" {
 				parts = append(parts, field)
@@ -211,7 +236,7 @@ func (s *socialState) command(user, name string, args []string, now time.Time) s
 		return "Unknown profile command."
 	}
 	s.Profiles[user] = p
-	return "Public profile updated."
+	return "Profile updated."
 }
 
 func (s *socialState) cookieCommand(user, name, arg, target string, now time.Time) string {

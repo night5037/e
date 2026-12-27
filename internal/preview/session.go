@@ -37,7 +37,7 @@ import (
 	"github.com/night5037/e/internal/words"
 )
 
-const ChannelVersion = 4
+const ChannelVersion = 5
 
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
@@ -125,7 +125,7 @@ func (s *Session) update(change func(*channelData)) error {
 	if len(next.People)+len(next.Shortcuts)+len(next.Social.Profiles)+len(next.Social.Cookies)+len(next.Social.Blocks)+len(next.Social.Gifts)+len(next.Controls.Custom)+len(next.Controls.Disabled) > 0 || next.Controls.Online {
 		next.Version = max(next.Version, 3)
 	}
-	if len(next.Activity.Days)+len(next.Activity.Blocks) > 0 {
+	if len(next.Social.Profiles)+len(next.Activity.Days)+len(next.Activity.Blocks) > 0 {
 		next.Version = ChannelVersion
 	}
 	after, err := json.Marshal(next)

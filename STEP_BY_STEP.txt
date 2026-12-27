@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 7, Step 072 in the simulator. Live channel verification is pending.
+Phase 8, Step 073 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -187,6 +187,9 @@ C. Project progress
          Either profile can use ~vote 1 or ~vote 2. A new vote replaces the old one.
          Use ~pollstatus, ~endpoll or ~pollresults. Polls expire in five minutes.
 
+073      Use ~optin profile to create a private card. Use ~optin sharing
+         to share it or ~optout sharing to hide it. ~optout profile deletes it.
+         Both test profiles use the same device and transcript.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

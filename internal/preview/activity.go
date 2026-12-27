@@ -12,6 +12,7 @@ type dayTotals struct {
 	Commands       map[string]int
 }
 type activityState struct {
+	Listed map[string]bool
 	Days   map[string]map[string]dayTotals
 	Blocks map[preferenceKey]bool
 }

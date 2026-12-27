@@ -28,6 +28,11 @@ func TestSocialConsentAndErase(t *testing.T) {
 	check("guest", "bio", "offline crew", "updated")
 	check("guest", "profilecolor", "#abc", "Use")
 	check("guest", "profilecolor", "#cc1122", "updated")
+	check("you", "profile", "@guest", "No shared")
+	check("guest", "profile", "", "private")
+	for _, id := range []string{"you", "guest"} {
+		s.preference(id, "optin", []string{"sharing"}, now)
+	}
 	check("you", "profile", "@GUEST", "#CC1122")
 	check("you", "profile", "@guest", "offline crew")
 	check("you", "joindate", "", "2027-02-03")
@@ -100,5 +105,32 @@ func TestSocialPeriodsAndBoundedState(t *testing.T) {
 	s.preference("guest", "optout", []string{"cookies"}, now)
 	if len(s.Gifts) != 0 {
 		t.Fatal("cookie consent revoked with remaining exchanges")
+	}
+}
+
+func TestCardPrivateDefaultAndExplicitSharing(t *testing.T) {
+	s, _ := OpenSession("")
+	now := time.Now()
+	check := func(user, line, want string) {
+		t.Helper()
+		r, d := s.Try(t.Context(), user, line, true, true, now)
+		if !strings.Contains(r+d, want) {
+			t.Fatal(line, r, d, want)
+		}
+	}
+	for _, u := range []string{"you", "guest"} {
+		check(u, "~optin profile", "Private")
+	}
+	check("you", "~bio crew", "updated")
+	check("guest", "~profile @you", "No shared")
+	check("you", "~optin sharing", "shared")
+	check("guest", "~profile @you", "crew")
+	check("you", "~optout sharing", "private")
+	check("you", "~profile", "crew")
+	check("guest", "~profile @you", "No shared")
+	check("you", "~optout profile", "removed")
+	check("you", "~optin profile", "Private")
+	if s.data.Social.Profiles["you"].Bio != "" {
+		t.Fatal("bio retained")
 	}
 }
