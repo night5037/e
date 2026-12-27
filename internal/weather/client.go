@@ -77,6 +77,16 @@ func city(raw string) string {
 		return ""
 	}
 	s := strings.Join(strings.Fields(raw), " ")
+	switch strings.ToLower(strings.ReplaceAll(s, ",", "")) {
+	case "nyc", "ny", "new york", "new york ny", "new york city", "new york city ny":
+		return "New York City"
+	case "la", "l.a.":
+		return "Los Angeles"
+	case "sf":
+		return "San Francisco"
+	case "dc", "d.c.":
+		return "Washington, DC"
+	}
 	if !strings.Contains(s, ",") {
 		if i := strings.LastIndexByte(s, ' '); i > 0 && len(s)-i == 3 {
 			suffix := strings.ToUpper(s[i+1:])
@@ -142,15 +152,19 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 		c.mu.Unlock()
 		return time.Time{}, ErrBusy
 	}
-	c.retry = now.Add(20 * time.Second)
+	c.retry = now.Add(3 * time.Second)
 	c.mu.Unlock()
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
 	defer cancel()
 	var result struct{ Results []place }
-	if err := c.get(ctx, geocode, url.Values{"name": {name}, "count": {"1"}, "language": {"en"}}, &result); err != nil {
+	if err := c.get(ctx, geocode, url.Values{"name": {name}, "count": {"10"}, "language": {"en"}}, &result); err != nil {
 		return time.Time{}, err
 	}
-	if len(result.Results) != 1 {
+	// A state or county can rank above the city itself (notably New York).
+	for len(result.Results) > 0 && !strings.HasPrefix(result.Results[0].Feature, "PPL") {
+		result.Results = result.Results[1:]
+	}
+	if len(result.Results) == 0 {
 		return time.Time{}, ErrUnavailable
 	}
 	p := result.Results[0]

@@ -11,7 +11,7 @@ func zone(name string) *time.Location {
 	if name == "" || name == "Local" || len(name) > 80 || strings.ContainsAny(name, "\\:") || strings.Contains(name, "..") || strings.HasPrefix(name, "/") {
 		return nil
 	}
-	loc, _ := time.LoadLocation(name)
+	loc, _ := time.LoadLocation(ZoneName(name))
 	return loc
 }
 

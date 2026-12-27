@@ -3,17 +3,19 @@ package preview
 import (
 	"context"
 	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/gameinfo"
 	"github.com/night5037/e/internal/lurkology"
+	"github.com/night5037/e/internal/nba"
 	"strings"
 	"sync"
 	"time"
 )
 
-const LookupNames = "weather forecast rain sunset show episode nextair anime manga airing studio gameinfo platforms release developer steamplayers pokemon define synonyms antonyms nba downtime laststream vod streamhistory gamesplayed lastplayed peak hourslive avgviewers streamcount chatactivity uniquechatters chatvolume topemotes events recentevents eventsearch eventday coverage subevents raids announcements giftvolume set seventv bttv ffz recentlyadded removedemotes emote emotes ecount emotesearch emoteid emotelink animated emoteconflicts emoteoftheday globalemotes"
+const LookupNames = "weather forecast rain sunset movie cast director show episode nextair anime manga airing studio gameinfo platforms release developer steamplayers pokemon define synonyms antonyms nba downtime laststream vod streamhistory gamesplayed lastplayed peak hourslive avgviewers streamcount chatactivity uniquechatters chatvolume topemotes events recentevents eventsearch eventday coverage subevents raids announcements giftvolume set seventv bttv ffz recentlyadded removedemotes emote emotes ecount emotesearch emoteid emotelink animated emoteconflicts emoteoftheday globalemotes"
 
 // NewPublicLookup owns only in-memory provider caches. No desktop dispatch,
 // named profiles, credentials, operator controls or disk access.
-func NewPublicLookup() command.Handler {
+func NewPublicLookup(defaultLogin ...string) command.Handler {
 	s, _ := OpenSession("")
 	return func(ctx context.Context, r command.Request) (string, error) {
 		if ctx.Err() != nil {
@@ -24,7 +26,31 @@ func NewPublicLookup() command.Handler {
 		}
 		ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
 		defer cancel()
-		out := s.publicLookup(ctx, r.Command.Name, r.Args)
+		args := r.Args
+		switch r.Command.Name {
+		case "lastplayed":
+			login := Channel
+			if len(defaultLogin) > 0 {
+				login = defaultLogin[0]
+			}
+			terms := strings.Fields(strings.Join(args, " "))
+			if len(terms) > 0 && strings.HasPrefix(terms[0], "@") {
+				login = strings.TrimPrefix(terms[0], "@")
+				terms = terms[1:]
+			} else if len(terms) > 0 && strings.HasPrefix(terms[len(terms)-1], "@") {
+				login = strings.TrimPrefix(terms[len(terms)-1], "@")
+				terms = terms[:len(terms)-1]
+			}
+			if len(terms) == 0 || login == "" {
+				return "Use -lastplayed <category> [@channel].", nil
+			}
+			args = []string{strings.Join(terms, " "), login}
+		case "downtime", "laststream", "vod", "streamhistory", "gamesplayed":
+			if len(args) == 0 && len(defaultLogin) > 0 {
+				args = []string{defaultLogin[0]}
+			}
+		}
+		out := s.publicLookup(ctx, r.Command.Name, args)
 		if out == "" || strings.Contains(strings.ToLower(out), "dashboard") {
 			return "No fresh data for -" + r.Command.Name + ". Check -help " + r.Command.Name + " or try again later.", nil
 		}
@@ -44,6 +70,8 @@ func (s *Session) publicLookup(ctx context.Context, name string, args []string) 
 	switch name {
 	case "weather", "forecast", "rain", "sunset":
 		src, lookup = "weather", s.conditions.Lookup
+	case "movie", "director", "cast":
+		src, lookup = "movie", s.screen.Lookup
 	case "show", "episode", "nextair":
 		src, lookup = "tv", s.screen.Lookup
 	case "anime", "airing", "studio", "manga":
@@ -52,22 +80,24 @@ func (s *Session) publicLookup(ctx context.Context, name string, args []string) 
 			key = "manga:" + key
 		}
 	case "gameinfo", "platforms", "release", "developer", "steamplayers", "pokemon":
-		src, lookup, key = "gameinfo", s.games.Lookup, first
-		if name == "pokemon" {
-			key = "pokemon:" + first
-		}
+		src, lookup, key = "gameinfo", s.games.Lookup, gameinfo.RefreshKey(name, first)
 	case "define", "synonyms", "antonyms":
 		src, lookup = "words", s.words.Lookup
 	case "nba":
-		src, lookup, key = "nba", s.basketball.Lookup, ""
-		if _, err := time.Parse(time.DateOnly, last); err == nil {
-			key = last
+		var err error
+		key, args, err = nba.Query(args, time.Now())
+		if err != nil {
+			return "Try -nba Knicks, -nba tomorrow or -nba NY 12-25-2026."
 		}
+		src, lookup = "nba", s.basketball.Lookup
 	case "downtime", "laststream", "vod", "streamhistory", "gamesplayed", "lastplayed":
-		if name != "lastplayed" && first != "" && !strings.EqualFold(first, Channel) {
-			return "Stream history covers yourragegaming."
-		}
 		src, lookup, key = "history", s.history.Lookup, Channel
+		if name == "lastplayed" && len(args) == 2 {
+			key = last
+		} else if name != "lastplayed" && first != "" {
+			key = strings.TrimPrefix(first, "@")
+			args = []string{key}
+		}
 	case "peak", "hourslive", "avgviewers", "streamcount", "chatactivity", "uniquechatters", "chatvolume", "topemotes":
 		period, problem := lurkology.Query(name, args)
 		if problem != "" {

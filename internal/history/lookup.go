@@ -87,6 +87,13 @@ func (s snapshot) lastPlayed(name string) string {
 
 func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	key := home
+	if name == "lastplayed" && len(args) == 2 {
+		if !login.MatchString(args[1]) {
+			return ErrChannel.Error()
+		}
+		key = strings.ToLower(args[1])
+		args = args[:1]
+	}
 	if name != "lastplayed" && len(args) > 0 && args[0] != "" {
 		if !login.MatchString(args[0]) {
 			return ErrChannel.Error()

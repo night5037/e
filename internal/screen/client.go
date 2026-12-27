@@ -92,7 +92,10 @@ func parse(key string) (query, error) {
 		q.detail = strings.ToUpper(last)
 		words = words[:len(words)-1]
 	}
-	q.title = strings.ToLower(strings.Join(words, " "))
+	q.title = expand(kind, strings.ToLower(strings.Join(words, " ")))
+	if titleKey(q.title) == "" {
+		return query{}, errInput
+	}
 	return q, nil
 }
 func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
@@ -210,7 +213,7 @@ func (c *Client) series(ctx context.Context, q query) (entry, error) {
 	if err != nil {
 		return item, err
 	}
-	if show.ID <= 0 || !strings.EqualFold(show.Name, q.title) || !validText(show.Name) {
+	if show.ID <= 0 || titleKey(show.Name) != titleKey(q.title) || !validText(show.Name) {
 		return item, errUnavailable
 	}
 	item.label = show.Name
@@ -271,7 +274,7 @@ func (c *Client) movie(ctx context.Context, q query) (entry, error) {
 	if err != nil {
 		return item, err
 	}
-	if film.Response != "True" || film.Type != "movie" || !strings.EqualFold(film.Title, q.title) || !year.MatchString(film.Year) || q.detail != "" && q.detail != film.Year || film.Rated == "NC-17" || film.Rated == "X" || !validText(film.Title) {
+	if film.Response != "True" || film.Type != "movie" || titleKey(film.Title) != titleKey(q.title) || !year.MatchString(film.Year) || q.detail != "" && q.detail != film.Year || film.Rated == "NC-17" || film.Rated == "X" || !validText(film.Title) {
 		return item, errUnavailable
 	}
 	item.label = film.Title + " (" + film.Year + ") • OMDb"

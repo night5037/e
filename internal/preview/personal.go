@@ -3,6 +3,7 @@ package preview
 import (
 	"errors"
 	"fmt"
+	"github.com/night5037/e/internal/weather"
 	"strings"
 	"time"
 )
@@ -25,10 +26,11 @@ func (d *channelData) settings(user, name, value string) string {
 	p := d.People[user]
 	switch name {
 	case "timezone":
-		if value == "auto" {
+		value = weather.ZoneName(value)
+		if strings.EqualFold(value, "auto") {
 			value = ""
 		} else if _, err := time.LoadLocation(value); err != nil || len(value) > 80 || value == "Local" {
-			return "Use an IANA zone such as America/New_York or auto."
+			return "Try ET, Pacific, New York, an IANA zone such as Europe/London, or auto."
 		}
 		p.Zone = value
 	case "clockformat":

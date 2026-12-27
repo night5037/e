@@ -25,7 +25,7 @@ const (
 )
 
 var (
-	errDate        = errors.New("choose a date in YYYY-MM-DD format")
+	errDate        = errors.New("choose a date in MM-DD-YYYY format")
 	errBusy        = errors.New("NBA refresh busy or rate limited")
 	errUnavailable = errors.New("NBA scoreboard unavailable")
 	abbreviation   = regexp.MustCompile("^[A-Z0-9]{2,5}$")
@@ -37,7 +37,7 @@ type team struct{ Abbreviation, DisplayName, Name, Location string }
 
 func (t team) matches(filter string) bool {
 	for _, field := range []string{t.Abbreviation, t.DisplayName, t.Name, t.Location} {
-		if strings.EqualFold(field, filter) {
+		if key := teamKey(filter); key != "" && teamKey(field) == key {
 			return true
 		}
 	}
@@ -68,8 +68,16 @@ func New() *Client {
 }
 
 func day(key string, now time.Time) (string, error) {
-	if key == "" {
+	switch strings.ToLower(key) {
+	case "", "today":
 		return now.In(eastern).Format(time.DateOnly), nil
+	case "tomorrow":
+		return now.In(eastern).AddDate(0, 0, 1).Format(time.DateOnly), nil
+	case "yesterday":
+		return now.In(eastern).AddDate(0, 0, -1).Format(time.DateOnly), nil
+	}
+	if d, e := time.Parse("01-02-2006", key); e == nil {
+		key = d.Format(time.DateOnly)
 	}
 	d, err := time.Parse(time.DateOnly, key)
 	if err != nil || d.Year() < 1946 {
@@ -157,7 +165,7 @@ func (c *Client) get(ctx context.Context, key string) ([]game, time.Duration, er
 type competitor struct {
 	HomeAway string
 	Team     team
-	Score    string
+	Score    json.Number
 }
 type event struct {
 	Date   string
@@ -213,7 +221,7 @@ func decode(body []byte, key string) ([]game, error) {
 			case "pre":
 				line += when.Format("3:04 PM ET")
 			case "in", "post":
-				if !score.MatchString(away.Score) || !score.MatchString(home.Score) {
+				if !score.MatchString(away.Score.String()) || !score.MatchString(home.Score.String()) {
 					return nil, errUnavailable
 				}
 				state := "in progress"
@@ -237,32 +245,24 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	if name != "nba" {
 		return ""
 	}
-	const usage = "Use -nba [team] [YYYY-MM-DD]."
-	var filter, key string
-	switch len(args) {
-	case 0:
-	case 1:
-		if _, err := time.Parse(time.DateOnly, args[0]); err == nil {
-			key = args[0]
-		} else {
-			filter = args[0]
-		}
-	case 2:
-		filter, key = args[0], args[1]
-	default:
-		return usage
-	}
-	key, err := day(key, now)
+	const usage = "Use -nba [team] [MM-DD-YYYY]."
+	key, parts, err := Query(args, now)
 	if err != nil {
 		return usage
 	}
+	filter := ""
+	if len(parts) == 2 {
+		filter = parts[0]
+	}
+	d, _ := time.Parse(time.DateOnly, key)
+	display := d.Format("01-02-2006")
 	c.mu.Lock()
 	data, ok := c.cache[key]
 	c.mu.Unlock()
 	if !ok || now.Before(data.at) || now.Sub(data.at) >= freshness {
-		return "Refresh NBA scores for " + key + " ET in the dashboard."
+		return "Refresh NBA scores for " + display + " ET in the dashboard."
 	}
-	prefix := "NBA " + key + " • ESPN snapshot " + data.at.In(eastern).Format("15:04 ET") + " • "
+	prefix := "NBA " + display + " • ESPN snapshot " + data.at.In(eastern).Format("15:04 ET") + " • "
 	var lines []string
 	for _, g := range data.games {
 		if filter == "" || g.away.matches(filter) || g.home.matches(filter) {
@@ -273,7 +273,7 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 		if len(data.games) == 0 {
 			return prefix + "No games listed."
 		}
-		return prefix + "No matching game. Try a team abbreviation or nickname."
+		return prefix + "No matching game listed for this day. Try -nba or -nba Knicks tomorrow."
 	}
 	if len(lines) > 6 {
 		lines = append(lines[:6], fmt.Sprintf("+%d more, filter by team", len(lines)-6))

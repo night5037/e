@@ -58,19 +58,36 @@ func valid(s string, n int) bool {
 }
 
 func title(s string) string {
-	return strings.ToLower(strings.Join(strings.Fields(strings.NewReplacer("™", "", "®", "", "©", "").Replace(s)), " "))
+	s = strings.ToLower(strings.Join(strings.Fields(strings.NewReplacer("™", "", "®", "", "©", "").Replace(s)), " "))
+	if alias, ok := gameAliases[s]; ok {
+		return alias
+	}
+	return s
 }
 
 func classify(raw string) (string, string) {
 	raw = strings.TrimSpace(raw)
-	if !valid(raw, 80) {
+	if !valid(raw, 88) {
 		return "", ""
 	}
 	key := strings.ToLower(raw)
 	if value, ok := strings.CutPrefix(key, "pokemon:"); ok {
+		value = pokemonKey(value)
 		if slug.MatchString(value) {
 			return "pokemon", value
 		}
+		return "", ""
+	}
+	kind := "game"
+	if strings.HasPrefix(key, "players:") {
+		kind = "steamplayers"
+		key = strings.TrimSpace(strings.TrimPrefix(key, "players:"))
+	} else if strings.HasPrefix(key, "game:") {
+		key = strings.TrimSpace(strings.TrimPrefix(key, "game:"))
+	} else if number.MatchString(key) {
+		kind = "steamplayers"
+	}
+	if len(key) > 80 || titleKey(key) == "" {
 		return "", ""
 	}
 	if number.MatchString(key) {
@@ -78,9 +95,9 @@ func classify(raw string) (string, string) {
 		if err != nil || id == 0 || key[0] == '0' {
 			return "", ""
 		}
-		return "steamplayers", key
+		return kind, key
 	}
-	return "game", title(raw)
+	return kind, title(key)
 }
 
 func (c *Client) get(ctx context.Context, endpoint string, out any) error {
@@ -147,7 +164,7 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 		c.mu.Unlock()
 		return time.Time{}, busy
 	}
-	c.retry = now.Add(5 * time.Second)
+	c.retry = now.Add(3 * time.Second)
 	c.mu.Unlock()
 
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Second)
@@ -158,7 +175,11 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 	case "pokemon":
 		err = c.pokemon(ctx, term, &s)
 	case "steamplayers":
-		err = c.players(ctx, term, &s)
+		var id string
+		id, err = c.findApp(ctx, term)
+		if err == nil {
+			err = c.players(ctx, id, &s)
+		}
 	default:
 		err = c.game(ctx, term, &s)
 	}
@@ -238,7 +259,11 @@ func (c *Client) pokemon(ctx context.Context, term string, s *snapshot) error {
 
 // Steam's storefront JSON is best-effort. Never assume the first search hit
 // is the requested game. Check the identity again on the details response.
-func (c *Client) game(ctx context.Context, term string, s *snapshot) error {
+func (c *Client) findApp(ctx context.Context, term string) (string, error) {
+	if number.MatchString(term) {
+		return term, nil
+	}
+
 	var hits struct {
 		Items []struct {
 			Type, Name string
@@ -246,20 +271,27 @@ func (c *Client) game(ctx context.Context, term string, s *snapshot) error {
 		}
 	}
 	if err := c.get(ctx, store+"storesearch/?term="+url.QueryEscape(term)+"&l=english&cc=US", &hits); err != nil {
-		return err
+		return "", err
 	}
 	var id uint32
 	for _, item := range hits.Items {
-		if item.Type != "app" || item.ID == 0 || title(item.Name) != term {
+		if item.Type != "app" || item.ID == 0 || !valid(item.Name, 100) || titleKey(title(item.Name)) != titleKey(term) {
 			continue
 		}
 		if id != 0 && id != item.ID {
-			return unavailable
+			return "", unavailable
 		}
 		id = item.ID
 	}
 	if id == 0 {
-		return unavailable
+		return "", unavailable
+	}
+	return fmt.Sprint(id), nil
+}
+func (c *Client) game(ctx context.Context, term string, s *snapshot) error {
+	key, err := c.findApp(ctx, term)
+	if err != nil {
+		return err
 	}
 	var result map[string]struct {
 		Success bool
@@ -275,13 +307,12 @@ func (c *Client) game(ctx context.Context, term string, s *snapshot) error {
 			} `json:"release_date"`
 		}
 	}
-	key := fmt.Sprint(id)
 	if err := c.get(ctx, store+"appdetails?appids="+key+"&l=english&cc=US", &result); err != nil {
 		return err
 	}
 	row := result[key]
 	d := row.Data
-	if !row.Success || d.Type != "game" || d.AppID != id || !valid(d.Name, 100) || title(d.Name) != term {
+	if !row.Success || d.Type != "game" || fmt.Sprint(d.AppID) != key || !valid(d.Name, 100) || (!number.MatchString(term) && titleKey(title(d.Name)) != titleKey(term)) {
 		return unavailable
 	}
 	prefix := d.Name + " • Steam • "
@@ -334,10 +365,10 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	hint := "the exact Steam title"
 	switch name {
 	case "steamplayers":
-		key = "steamplayers:" + args[0]
+		key = "steamplayers:" + title(args[0])
 		hint = "the numeric Steam AppID"
 	case "pokemon":
-		key = "pokemon:" + strings.ToLower(args[0])
+		key = "pokemon:" + pokemonKey(args[0])
 		hint = "pokemon:name or pokemon:number"
 	case "release":
 		if len(args) == 2 && !strings.EqualFold(args[1], "pc") {

@@ -74,6 +74,29 @@ func New() *Client {
 func valid(s string) bool {
 	return s != "" && len(s) <= 80 && utf8.ValidString(s) && strings.IndexFunc(s, func(r rune) bool { return !unicode.IsPrint(r) || strings.ContainsRune("@<>|", r) }) < 0
 }
+
+var aliases = map[string]string{
+	"jjk": "jujutsu kaisen", "aot": "attack on titan", "snk": "attack on titan", "mha": "my hero academia", "bnha": "my hero academia", "hxh": "hunter x hunter", "dbz": "dragon ball z", "dbs": "dragon ball super", "opm": "one-punch man", "fmab": "fullmetal alchemist: brotherhood", "fma": "fullmetal alchemist", "csm": "chainsaw man", "kny": "demon slayer: kimetsu no yaiba", "demon slayer": "demon slayer: kimetsu no yaiba", "sxf": "spy x family", "spy family": "spy x family", "sao": "sword art online", "nge": "neon genesis evangelion", "op": "one piece", "bl": "blue lock", "tpn": "the promised neverland", "tybw": "bleach: thousand-year blood war", "ds": "demon slayer: kimetsu no yaiba",
+}
+
+func searchTitle(s string) string {
+	value := canonical(s)
+	if title, ok := aliases[strings.ReplaceAll(value, ".", "")]; ok {
+		return title
+	}
+	return value
+}
+func identity(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '×' {
+			return 'x'
+		}
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, s)
+}
 func canonical(s string) string          { return strings.ToLower(strings.Join(strings.Fields(s), " ")) }
 func (e entry) fresh(now time.Time) bool { return !now.Before(e.at) && now.Before(e.at.Add(ttl)) }
 func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
@@ -89,7 +112,8 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 	} else {
 		name = strings.TrimSpace(strings.TrimPrefix(name, "anime:"))
 	}
-	if name == "" {
+	name = searchTitle(name)
+	if identity(name) == "" {
 		return time.Time{}, invalid
 	}
 	key = kind + ":" + name
@@ -103,7 +127,7 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 		c.mu.Unlock()
 		return time.Time{}, busy
 	}
-	c.retry = now.Add(5 * time.Second)
+	c.retry = now.Add(3 * time.Second)
 	c.mu.Unlock()
 
 	// Always bind user input as variables. No search term enters the query text.
@@ -168,7 +192,7 @@ func (c *Client) Refresh(ctx context.Context, key string) (time.Time, error) {
 			continue
 		}
 		for _, n := range []string{m.Title.English, m.Title.Romaji, m.Title.Native} {
-			if valid(n) && canonical(n) == name {
+			if valid(n) && identity(n) == identity(name) {
 				// Prefer a serialized manga over a same-title one-shot,
 				// independent of how the service orders the results.
 				priority := 1
@@ -266,7 +290,7 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 		return ""
 	}
 	c.mu.Lock()
-	e, ok := c.cache[kind+":"+canonical(args[0])]
+	e, ok := c.cache[kind+":"+searchTitle(args[0])]
 	c.mu.Unlock()
 	if !ok || !e.fresh(now) {
 		return "Refresh " + strings.ToLower(kind) + ":title in the AniList dashboard."
