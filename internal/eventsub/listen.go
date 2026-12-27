@@ -187,7 +187,7 @@ func (l *listener) start(parent context.Context, target string) *stream {
 				if f.data.Meta.Kind != "session_welcome" || sess.Status != "connected" || sess.ID == "" || sess.Keepalive < 10 || sess.Keepalive > 600 {
 					return
 				}
-				timeout = time.Duration(sess.Keepalive) * time.Second
+				timeout = time.Duration(sess.Keepalive)*time.Second + 2*time.Second // Allow for network jitter between keepalives.
 				deadline = time.Now().Add(timeout)
 			} else {
 				switch f.data.Meta.Kind {

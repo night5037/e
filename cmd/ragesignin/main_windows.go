@@ -14,6 +14,7 @@ import (
 
 	"github.com/night5037/e/internal/desktop"
 	"github.com/night5037/e/internal/diagnostics"
+	"github.com/night5037/e/internal/live"
 	"github.com/night5037/e/internal/preview"
 	"github.com/night5037/e/internal/twitchauth"
 )
@@ -100,11 +101,11 @@ func run() error {
 		return err
 	}
 	defer clear(key)
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan struct{})
 	host := ln.Addr().String()
-	server := http.Server{ErrorLog: diagnostics.HTTPLog(), Handler: diagnostics.Protect(setup(host, func(client string) error {
+	login := setup(host, func(client string) error {
 		s, err := twitchauth.New(client, botID, filepath.Join(dir, "windows.vault"), key)
 		if err != nil {
 			return err
@@ -120,7 +121,30 @@ func run() error {
 		}
 		_ = s.RefreshEmotes(ctx, filepath.Join(dir, preview.TwitchEmotesFile))
 		return nil
-	})), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Minute, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8192}
+	})
+	panel := &chatPanel{done: done, ctx: ctx, host: host, setup: login, heartbeat: time.Now(), run: func(ctx context.Context, client string, c *live.Chat) error {
+		s, err := twitchauth.New(client, botID, filepath.Join(dir, "windows.vault"), key)
+		if err != nil {
+			return err
+		}
+		return c.Run(ctx, s)
+	}}
+	go func() {
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case now := <-ticker.C:
+				if panel.expire(now) {
+					cancel()
+					return
+				}
+			}
+		}
+	}()
+	server := http.Server{ErrorLog: diagnostics.HTTPLog(), Handler: diagnostics.Protect(panel), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Minute, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 8192}
 	defer server.Close()
 	stopped := make(chan struct{})
 	go func() { defer close(stopped); _ = server.Serve(ln) }()
@@ -135,7 +159,7 @@ func run() error {
 	case <-stopped:
 		return errors.New("Sign-in page stopped unexpectedly.")
 	case <-ctx.Done():
-		return errors.New("Sign-in timed out. Reopen RageGPT Sign In to retry.")
+		return nil
 	}
 }
 func main() {

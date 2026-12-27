@@ -3,13 +3,13 @@ RageGPT | Step-by-step guide
 
 Phase 10, Step 110 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
-offline before you sign in. No Windows app posts to Twitch.
+offline before you sign in. Only the separate live chat controls can start real replies.
 
 A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.19.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.20.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
@@ -80,12 +80,40 @@ account. Reopen the helper if consent took more than three minutes. Ports
 37990 and 37991 must be free. To remove the grant, disconnect the app at
 https://www.twitch.tv/settings/connections and follow docs/DEVELOPMENT.md.
 
+B2. Live Twitch chat test on Windows
+------------------------------------
+1. Complete section B once. Reopen RageGPT-SignIn.exe and choose Open
+   live chat controls. Enter the same public Client ID. Keep your tokens
+   private. No developer console secret is needed.
+2. Leave #ragegpt selected, confirm public replies and choose Start
+   listener and replies. No message is sent on startup.
+3. Keep the control tab open. Wait for Ready after the 30-second warmup.
+   In a different browser profile signed into your personal Twitch account,
+   open https://www.twitch.tv/ragegpt/chat and type ~ping. Expect Pong!
+   The bot ignores its own messages. Wait 10 seconds between ~ping tests.
+4. Try ~help or ~calc 6*7. Live commands are ~ping, ~commands, ~botstatus,
+   ~calculate, ~convert, ~lore, ~dictionary, ~pit, ~throwback, ~thisday,
+   ~era, ~collabs, ~source, ~timeline and ~loresearch. Aliases include
+   ~help, ~calc and ~yrgdict. The default date for ~thisday uses UTC.
+5. Use Stop chat before switching channels. Only use #yourragegaming
+   with channel permission. Select it, type yourragegaming and explicitly
+   confirm public replies. The bot has a regular chatter role.
+6. Use Stop chat then Quit helper when done. Closing the tab requests
+   a stop. Losing the page heartbeat stops chat after about 100 seconds.
+   If the helper is already running, return to http://127.0.0.1:37991/chat.
+   Dashboard pause and quit affect the simulator only. Railway stays offline.
+
+Commands seen counts accepted prefixed messages, including unknown commands.
+Sent counts Twitch confirmations. Failed includes rejected or unconfirmed sends.
+A rejected reply is not automatically repeated. If authorization fails,
+stop and sign in again with the same Client ID and RageGPT account.
+
 C. Project progress
 -------------------
 001-006  Research, command designs, architecture and hosting estimates.
 007-009  Go setup, local dashboard and PostgreSQL timer storage tested.
 010      OAuth and Windows sign-in built. Live sign-in remains unverified.
-011      EventSub tested with local WebSockets. No live chat connection.
+011      EventSub tested with local WebSockets. Live mode requires explicit startup.
 012      Shared parser and routing tested for 256 commands and 52 aliases.
 013      Permissions, blocks, cooldowns and reply queue tested offline.
 014      Local diagnostics and failure recovery tested offline.
@@ -265,7 +293,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.19.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.20.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 
@@ -285,7 +313,7 @@ E. Updating or rolling back on Windows
    consent or alert holds can upgrade channel.local.json to format 2.
    Saved shortcuts, preferences and custom controls can use format 3.
    v0.0.16 reads up to format 4. Saving a profile, stats or suggestions
-   in v0.0.19 uses format 5. Existing cards and activity become private
+   in v0.0.20 uses format 5. Existing cards and activity become private
    on upgrade. Older versions may expose data under their older rules.
    Keep the newer files intact. Recover a separate pre-upgrade backup
    supported by the version you want to run.

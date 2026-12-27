@@ -1,5 +1,9 @@
 # RageGPT release notes
 
+## 0.0.20 · Windows Twitch chat
+
+Open live chat controls in RageGPT-SignIn.exe after signing in. Test 15 live commands in the bot channel with a second account. EventSub handles reconnects and duplicate notifications. Helix replies are threaded and rate limited. The desktop simulator and Railway service remain disconnected from Twitch.
+
 ## 0.0.19 · Community website
 
 - Search 214 preview commands, filter the YRG archive and copy exact emote spellings.

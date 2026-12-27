@@ -2,7 +2,11 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.19 dashboard runs offline and supports 214 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+RageGPT is an independent fan project in early development. The v0.0.20 dashboard runs offline and supports 214 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+
+## Live Twitch chat on Windows
+
+Use **RageGPT-SignIn.exe** to authorize RageGPT. Reopen it and choose **Open live chat controls**. Start in `#ragegpt`, wait for Ready and test `~ping` from a different Twitch account. Use **Stop chat** in the same tab to stop. See [sections B and B2](STEP_BY_STEP.txt) for the 15 live commands and restrictions. The simulator and Railway deployment stay separate. Live delivery still needs a real-account test.
 
 ## Community website
 
@@ -99,7 +103,7 @@ Select **Refresh Lurkology** in the dashboard for a public yourragegaming snapsh
 
 ## Engineering plan
 
-The proposed Go service will connect through Twitch EventSub WebSockets and the Twitch chat API. It should run independently of a desktop session, persist timers across restarts and keep core commands available when an optional provider fails.
+The Windows live chat helper connects through Twitch EventSub WebSockets and the Twitch chat API. It should run independently of a desktop session, persist timers across restarts and keep core commands available when an optional provider fails.
 
 Before sending a reply, the bot should check the channel identity, live state, user preferences and shared send budget. Offline-only features should pause if the stream state is unknown. Administrative settings belong behind authentication.
 

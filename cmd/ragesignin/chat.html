@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RageGPT · Live chat</title><script defer src="/chat.js"></script>
+<style>
+*{box-sizing:border-box}body{background:#0d0d10;color:white;font:16px/1.5 system-ui;margin:0 auto;max-width:630px;padding:24px}
+main{background:#19191e;border:1px solid #34343b;border-radius:18px;padding:clamp(16px,4vw,32px)}
+h1{letter-spacing:-1.5px;margin:4px 0 18px}h2{font-size:19px;margin:8px 0}p,small{color:#c4c4ce}a,b{color:#ff6879}
+input,button,select{background:#101014;border:1px solid #545461;color:white;border-radius:8px;padding:12px;font:inherit;width:100%;margin:6px 0 16px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:8px}
+button{cursor:pointer;background:#cb1936;font-weight:700;border:0}button:disabled{opacity:.5}fieldset{padding:0;border:0;margin:0;min-width:0}
+section{border-top:1px solid #444;padding:14px 0}#stats{font-size:14px}code{color:#ff99a6}
+</style>
+<main><b>RAGEGPT / TWITCH</b><h1>Live chat</h1>
+<p>Use the saved RageGPT login on this PC. <a href="/">Sign in first</a> if needed. This panel runs separately from the simulator.</p>
+<form id="form" method="post" action="/start" autocomplete="off"><fieldset id="settings">
+<label>Public Client ID<input required name="client" maxlength="30" pattern="[A-Za-z0-9]{30}" placeholder="Same ID used for sign-in"></label>
+<label>Reply in<select id="channel" name="channel"><option value="ragegpt">#ragegpt · test here first</option><option value="yourragegaming">#yourragegaming · public channel</option></select></label>
+<label id="verifyLabel" hidden>Only start with channel permission. Type yourragegaming to confirm<input id="verify" name="verify"></label>
+<label><input id="confirm" type="checkbox" required name="confirm" value="yes">Allow public replies in <strong id="target">#ragegpt</strong></label>
+<button>Start listener and replies</button></fieldset></form>
+<section><h2 id="state" role="status">Checking connection…</h2><div id="stats"></div><button type="button" id="stop" hidden>Stop chat</button><p id="error" role="alert"></p>
+<p>Wait for Ready, then type <code>~ping</code> from a different account in the selected chat. RageGPT ignores itself. Use <code>~help</code> for the live list.</p>
+<small>Keep this control tab open. Closing it or losing contact for 100 seconds stops replies. Use Stop chat before switching channels.</small></section>
+<a href="https://www.twitch.tv/ragegpt/chat" target="_blank" rel="noreferrer">Open RageGPT test chat ↗</a><button type="button" id="quit">Quit helper</button></main></html>
