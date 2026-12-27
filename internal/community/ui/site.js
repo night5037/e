@@ -67,6 +67,7 @@ async function signin(){
 signin().catch(()=>el('account').textContent='Sign-in unavailable');
 async function emoteList(attempt=0){
  const data=await api('/api/v1/emotes');
+ showSources(data);
  const query=el('emoteFilter'),filter=el('provider');
  let limit=20;
  function draw(){
@@ -86,7 +87,7 @@ async function emoteList(attempt=0){
  draw();
  if(attempt<2&&!Object.keys(data.Sources).length)setTimeout(()=>emoteList(attempt+1).catch(()=>{}),3500);
 }
-emoteList().catch(()=>el('matches').textContent='Emotes unavailable. Reload to retry.');
+emoteList().catch(()=>{el('providers').textContent='Provider checks unavailable.';el('matches').textContent='Emotes unavailable. Reload to retry.'});
 async function archive(){
  const cards=await api('/api/v1/archive');
  const input=el('searchLore'),mode=el('archiveFilter');
@@ -113,3 +114,22 @@ async function archive(){
  render();
 }
 archive().catch(()=>el('loreCount').textContent='Archive unavailable. Reload to retry.');
+function showSources(data){
+ const panel=el('providers');
+ panel.replaceChildren();
+ if(!Object.keys(data.Sources).length){panel.textContent='Checking emote providers…';return}
+ for(const [name,status] of Object.entries(data.Sources)){
+  const row=node('div');
+  row.append(node('strong',name),node('span',status));panel.append(row);
+ }
+ panel.append(node('small','Snapshot checked '+new Date(data.Checked).toLocaleString()));
+}
+el('recheck').onclick=async()=>{
+ el('recheck').disabled=true;
+ try{
+  const status=await api('/api/v1/status');
+  el('health').textContent='Website online · v'+status.version;
+  await emoteList();
+ }catch{el('health').textContent='Unable to verify service status.'}
+ finally{el('recheck').disabled=false}
+};
