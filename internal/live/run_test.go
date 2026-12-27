@@ -54,7 +54,7 @@ func TestLiveSession(t *testing.T) {
 			}
 			post("42", "-ping", 1)
 			time.Sleep(32 * time.Second)
-			for _, line := range []string{"-reminduser @alex 1m hi", "-cookie @alex", "-ping | -commands", "-unknown", "-ask yrg"} {
+			for _, line := range []string{"-reminduser @alex 1m hi", "-cookie @alex", "-ping | -commands", "-unknown"} {
 				post("42", line, 1)
 			}
 			post(senderID, "-ping", 1)
@@ -72,9 +72,14 @@ func TestLiveSession(t *testing.T) {
 			if len(replies) != 2 || !strings.Contains(replies[1].Text, "9") || c.Status().Sent != 2 {
 				t.Fatal(replies)
 			}
-			post("42", "-help", 1)
+			time.Sleep(6 * time.Second)
+			post("42", "-ask privateword", 1)
+			if len(replies) != 3 || !strings.Contains(replies[2].Text, "-optin ai") || strings.Contains(replies[2].Text, "privateword") {
+				t.Fatal("missing public setup guidance", replies)
+			}
+			post("42", "-ping", 1)
 			stop()
-			if <-done != context.Canceled || len(replies) != 2 {
+			if <-done != context.Canceled || len(replies) != 3 {
 				t.Fatal("pending reply escaped")
 			}
 		})

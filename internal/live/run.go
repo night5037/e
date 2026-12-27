@@ -80,8 +80,8 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 			return "All RageGPT commands → " + preview.CommandDirectory, nil
 		}
 
-		if s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], "-")); ok && allowed(s.Name) {
-			return s.Describe(), nil
+		if s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], "-")); ok {
+			return guidance(s), nil
 		}
 		names := strings.Fields(Names)
 		page, _ := strconv.Atoi(r.Args[0])
@@ -213,6 +213,7 @@ func (c *Chat) run(parent context.Context, listen listenFunc, deliver policy.Sen
 			return context.Cause(ctx)
 		case msg := <-messages:
 			msg.Text = c.people.Expand(msg.UserID, msg.Text)
+			msg.Text = c.guide(ctx, msg)
 			c.seen.Add(1)
 			if msg.UserID == senderID || msg.Received.Before(c.readyAt) {
 				continue

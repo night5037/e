@@ -20,6 +20,7 @@ func gameTable(isQuiz bool) command.Handler {
 	var q quiz.State
 	var seats [2]string
 	var last time.Time
+	var finalScore string
 	return func(ctx context.Context, r command.Request) (string, error) {
 		if ctx.Err() != nil || r.UserID == "" || r.Command.Mode != "Offline" {
 			return "", command.ErrDisabled
@@ -29,6 +30,7 @@ func gameTable(isQuiz bool) command.Handler {
 		}
 		now := time.Now()
 		if now.Sub(last) >= 5*time.Minute {
+			finalScore = ""
 			board = play.State{}
 			q = quiz.State{}
 			seats = [2]string{}
@@ -53,7 +55,16 @@ func gameTable(isQuiz bool) command.Handler {
 		}
 		var out string
 		if isQuiz {
+			active := q.Active(now)
+			if name == "score" && !active && finalScore != "" {
+				return finalScore, nil
+			}
 			out = q.Command(slot, name, r.Args, now)
+			if q.Active(now) {
+				finalScore = ""
+			} else if active {
+				finalScore = strings.NewReplacer("you ", "P1 ", "guest ", "P2 ").Replace(q.Command("you", "score", nil, now))
+			}
 			if !q.Active(now) && !view {
 				seats = [2]string{}
 				q.ResetPoints()

@@ -67,3 +67,49 @@ func TestExpanded(t *testing.T) {
 		t.Fatal("paging")
 	}
 }
+
+func TestViewerHelp(t *testing.T) {
+	c := &Chat{channel: "42"}
+	router, err := command.New(c.handlers())
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := func(line string) string {
+		in := command.Input{UserID: "43", Login: "guest", Text: line}
+		in.Text = c.guide(t.Context(), in)
+		_, out, err := router.Dispatch(t.Context(), in)
+		if err != nil {
+			t.Fatal(line, err)
+		}
+		return out
+	}
+	for line, want := range map[string]string{"-ask secretword": "-optin ai", "-linecount": "-optin stats", "-cookies": "-optin cookies", "-profile": "-optin profile", "-optin": "incoming", "-weather": "-weather ", "-help song": "desktop only", "-help ping": "Cooldown", "-help trivia": "Offline only"} {
+		if got := run(line); !strings.Contains(got, want) || strings.Contains(got, "secretword") {
+			t.Errorf("%s: %s", line, got)
+		}
+	}
+	for _, line := range []string{"-cookie @alex", "-profile @alex", "-reminduser @alex 1m hello", "-ping | -commands", "-unknown"} {
+		if got := c.guide(t.Context(), command.Input{UserID: "43", Text: line}); got != line {
+			t.Errorf("unexpected redirect %s", got)
+		}
+	}
+	run("-optin ai")
+	if got := run("-ask What does YRG mean?"); !strings.Contains(got, "YourRAGE Gang") {
+		t.Error(got)
+	}
+	q := run("-trivia science")
+	a := "Jupiter"
+	if strings.Contains(q, "smallest") {
+		a = "Mercury"
+	}
+	if got := run("-a " + a); !strings.Contains(got, "P1 1") {
+		t.Fatal(q, got)
+	}
+	if got := run("-score"); !strings.Contains(got, "P1 1") {
+		t.Error(got)
+	}
+	run("-trivia science")
+	if got := run("-score"); !strings.Contains(got, "P1 0") {
+		t.Error(got)
+	}
+}
