@@ -9,7 +9,7 @@ import (
 func TestLocalSession(t *testing.T) {
 	t.Setenv("TWITCH_ACCESS_TOKEN", "fake-marker")
 	var out bytes.Buffer
-	if err := run(strings.NewReader("?help cancel\r\n-remind 5m private-note\n-ping\nexit\n-ping\n"), &out); err != nil {
+	if err := run(strings.NewReader("?help cancel\r\n?remind 5m private-note\n?ping\nexit\n?ping\n"), &out); err != nil {
 		t.Fatal(err)
 	}
 	s := out.String()

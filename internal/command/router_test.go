@@ -69,7 +69,7 @@ func TestDispatch(t *testing.T) {
 	if _, _, err := router.Dispatch(ctx, in); !errors.Is(err, context.Canceled) {
 		t.Fatal("ignored cancellation")
 	}
-	for _, line := range []string{"?remind", "?remind 5m", "?remindme 0m private", "?remindme 1m a\n-ping", "?remind\x00 1m a", "?remind 1m " + strings.Repeat("a", 2050), "-rem 1m a", " ?remind 1m a", "\"?remind 1m a\"", "?remind 1m \xff", "?remind 1m a\u2028-ping", "!remind 1m a"} {
+	for _, line := range []string{"?remind", "?remind 5m", "?remindme 0m private", "?remindme 1m a\n?ping", "?remind\x00 1m a", "?remind 1m " + strings.Repeat("a", 2050), "-rem 1m a", " ?remind 1m a", "\"?remind 1m a\"", "?remind 1m \xff", "?remind 1m a\u2028-ping", "!remind 1m a"} {
 		if _, answer, err := router.Dispatch(t.Context(), Input{Text: line}); err == nil || answer != "" {
 			t.Error("unsafe dispatch")
 		}

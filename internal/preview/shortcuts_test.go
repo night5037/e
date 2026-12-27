@@ -73,7 +73,7 @@ func TestShortcutSafety(t *testing.T) {
 	for _, args := range [][]string{
 		{"ping", "status"}, {"HELP", "ping"}, {"7tv", "ping"}, {"Rem", "ping"}, {"a-b", "ping"},
 		{"test", "afk"}, {"test", "optout", "all"}, {"test", "ping", "| ?status"}, {"test", "poll"}, {"test", "status", "@bad-name"},
-		{"test", "test"}, {"test", "alias", "test ping"}, {"test", "ping", "\n-ping"},
+		{"test", "test"}, {"test", "alias", "test ping"}, {"test", "ping", "\n?ping"},
 	} {
 		s.command("you", "alias", args)
 		if len(s) != 0 {

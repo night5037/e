@@ -112,8 +112,8 @@ func OpenSession(path string) (*Session, error) {
 	}
 	for _, shortcuts := range s.data.Shortcuts {
 		for key, target := range shortcuts {
-			if rest, ok := strings.CutPrefix(target, "~"); ok {
-				shortcuts[key] = Prefix + rest
+			if strings.HasPrefix(target, "~") || strings.HasPrefix(target, "-") {
+				shortcuts[key] = Prefix + target[1:]
 			}
 		}
 	}

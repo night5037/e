@@ -130,7 +130,7 @@ jobs:
           candidate=$(sed -n 's/^const Version = "\([0-9.]*\)"$/\1/p' internal/app/app.go)
           curl -fsS "$url/state" | jq -e --arg v "$candidate" '.Version == $v and .Settings.paused'
           post settings/paused/off ''
-          post try '-remind 2h sample' | grep -q 'Reminder #2 set'
+          post try '?remind 2h sample' | grep -q 'Reminder #2 set'
           post settings/paused/on ''
           docker compose -f compose.yaml -f "$old" up -d --no-build --force-recreate
           wait_for_app
@@ -142,15 +142,15 @@ jobs:
           curl -fsS -H 'Host: healthcheck.railway.app' "$url/ready"
           test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: healthcheck.railway.app' "$url/state")" = 403
           test "$(docker compose port ragegpt 37989)" = "127.0.0.1:37989"
-          post try '-reminders' | grep -q '#1 '
+          post try '?reminders' | grep -q '#1 '
           curl -fsS "$url/state" | jq -e '.Monitor.Twitch == "Disabled" and .Monitor.Queue.Scheduled == 1'
           post settings/paused/on ''
           docker compose up -d --force-recreate
           wait_for_app
           curl -fsS "$url/state" | jq -e '.Settings.paused == true'
-          test -z "$(post try '-ping')"
+          test -z "$(post try '?ping')"
           post settings/paused/off ''
-          post try '-reminders' | grep -q '#1 '
+          post try '?reminders' | grep -q '#1 '
           check_exit() {
             local id=$1 expected=$2
             for i in {1..40}; do
@@ -248,13 +248,13 @@ jobs:
               catch { Start-Sleep -Milliseconds 500 }
             }
             if ("v$($state.Version)" -ne $env:VERSION) { throw 'Wrong or missing dashboard version' }
-            $reply = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '-ping'
+            $reply = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '?ping'
             if ($reply -ne 'Pong! Local preview only.') { throw 'Unexpected command output' }
-            $chain = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '-ping | -channelid'
+            $chain = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '?ping | ?channelid'
             if ($chain -notmatch '36926489') { throw 'Command chain failed' }
-            $aliasResult = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '-alias probe ping'
+            $aliasResult = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '?alias probe ping'
             if ($aliasResult -notmatch 'Shortcut saved') { throw 'Saving a shortcut failed' }
-            $probe = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '-probe'
+            $probe = Invoke-RestMethod "$url/try" -Method Post -Headers $headers -ContentType 'text/plain' -Body '?probe'
             if ($probe -ne $reply) { throw 'Shortcut result differs' }
             Invoke-RestMethod "$url/quit" -Method Post -Headers $headers
             if (!$process.WaitForExit(8000) -or $process.ExitCode -ne 0) { throw 'Unclean shutdown' }
