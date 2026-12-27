@@ -53,7 +53,7 @@ func (d *channelData) awards(user, name string, args []string, now time.Time) st
 		return "Choose a test profile."
 	}
 	if _, ok := d.Social.Profiles[user]; name != "milestones" && !ok {
-		return "Use ~optin profile to enable achievements."
+		return "Use -optin profile to enable achievements."
 	}
 	if name == "progress" {
 		title := strings.Join(strings.Fields(strings.Join(args, " ")), " ")
@@ -62,7 +62,7 @@ func (d *channelData) awards(user, name string, args []string, now time.Time) st
 				continue
 			}
 			if m.consent != "" {
-				return "Use ~optin " + m.consent + " to track " + m.title + "."
+				return "Use -optin " + m.consent + " to track " + m.title + "."
 			}
 			status := "In progress"
 			if m.earned() {
@@ -70,7 +70,7 @@ func (d *channelData) awards(user, name string, args []string, now time.Time) st
 			}
 			return fmt.Sprintf("%s • %s • %d/%d %s", m.title, status, min(m.value, m.goal), m.goal, m.criterion)
 		}
-		return "Choose a title from ~milestones."
+		return "Choose a title from -milestones."
 	}
 	var list []string
 	var label string
@@ -84,10 +84,10 @@ func (d *channelData) awards(user, name string, args []string, now time.Time) st
 		label = "Unlocked"
 		list = d.unlocked(user, now)
 		if len(list) == 0 {
-			return "No achievements unlocked. Check ~milestones."
+			return "No achievements unlocked. Check -milestones."
 		}
 	default:
-		return "Use ~milestones, ~achievements or ~progress <title>."
+		return "Use -milestones, -achievements or -progress <title>."
 	}
 	const size = 3
 	pages := (len(list) + size - 1) / size
@@ -104,7 +104,7 @@ func (d *channelData) awards(user, name string, args []string, now time.Time) st
 func (d *channelData) badge(user, title string, now time.Time) string {
 	p, ok := d.Social.Profiles[user]
 	if !validUser(user) || !ok {
-		return "Use ~optin profile first."
+		return "Use -optin profile first."
 	}
 	title = strings.Join(strings.Fields(title), " ")
 	if strings.EqualFold(title, "clear") {
@@ -119,7 +119,7 @@ func (d *channelData) badge(user, title string, now time.Time) string {
 			return "Profile updated • " + earned + "."
 		}
 	}
-	return "Choose an earned title from ~achievements or use ~titlebadge clear."
+	return "Choose an earned title from -achievements or use -titlebadge clear."
 }
 func (d *channelData) validateBadges(now time.Time) {
 	for user, p := range d.Social.Profiles {

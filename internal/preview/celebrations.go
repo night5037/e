@@ -22,7 +22,7 @@ func (c *celebrations) configure(d *channelData, user string, on bool, now time.
 		return "Milestone alerts disabled."
 	}
 	if _, ok := d.Social.Profiles[user]; !ok {
-		return "Use ~optin profile before enabling milestone alerts."
+		return "Use -optin profile before enabling milestone alerts."
 	}
 	if c.Enabled == nil {
 		c.Enabled = map[string]bool{}

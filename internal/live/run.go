@@ -46,14 +46,14 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 	case "ping":
 		return "Pong!", nil
 	case "botstatus":
-		return "RageGPT is connected to Twitch chat. Try ~commands.", nil
+		return "RageGPT is connected to Twitch chat. Try -commands.", nil
 	case "commands":
 		if len(r.Args) > 0 {
-			if s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], "~")); ok && allowed(s.Name) {
+			if s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], "-")); ok && allowed(s.Name) {
 				return s.Describe(), nil
 			}
 		}
-		return "Live commands • ~" + strings.ReplaceAll(Names, " ", " ~"), nil
+		return "Live commands • -" + strings.ReplaceAll(Names, " ", " -"), nil
 	case "calculate", "convert":
 		return utility.Lookup(name, r.Args), nil
 	}

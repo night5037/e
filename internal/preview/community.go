@@ -81,7 +81,7 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 		}
 		p, ok := s.data.withCurrentBadges(now).Social.Profiles[user]
 		if !ok {
-			out.Message = "Use ~optin profile to create your private card."
+			out.Message = "Use -optin profile to create your private card."
 			return out
 		}
 		if action == "saveCard" {

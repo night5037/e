@@ -133,7 +133,7 @@ The lifecycle test receives a command on the old connection during a transfer, t
 - A fresh connection checks the RageGPT and broadcaster identities before dialing. The receiver registers `channel.chat.message` v1 after welcome and verifies the Helix acknowledgement. Authorization failures, permanent subscription errors and revocations stop the receiver. A new session requires successful validation.
 - The reader handles protocol pings through the WebSocket library and monitors Twitch's advertised keepalive deadline. A Twitch-requested handoff keeps the old socket open until the replacement welcome. Only secure reconnect URLs on the EventSub host are accepted.
 - Unexpected losses count as gaps and trigger a fresh subscription with randomized exponential backoff capped at 32 seconds. Messages missed during a gap are unavailable. Never reconstruct commands from logs.
-- Only initial `~` command candidates for the configured channel reach the queue. The filter excludes the bot, ignored IDs, shared-chat source fields, stale messages and mismatched subscriptions. It retains up to 8,192 pairs of delivery and chat IDs for 10 minutes and 30 seconds in memory across reconnects. At capacity it rejects new candidates until entries expire. Process restarts clear this cache.
+- Only initial `-` command candidates for the configured channel reach the queue. The filter excludes the bot, ignored IDs, shared-chat source fields, stale messages and mismatched subscriptions. It retains up to 8,192 pairs of delivery and chat IDs for 10 minutes and 30 seconds in memory across reconnects. At capacity it rejects new candidates until entries expire. Process restarts clear this cache.
 - A full consumer queue drops the new candidate and increments the drop count. Counters contain no raw chat. The listener cannot send replies. Step 12 feeds simulated notifications into the shared command router.
 
 [Twitch WebSocket lifecycle](https://dev.twitch.tv/docs/eventsub/handling-websocket-events/) · [Chat events](https://dev.twitch.tv/docs/eventsub/reference/chat/)
@@ -150,16 +150,16 @@ The [generated catalog](../internal/command/catalog.json) lists 256 commands and
 
 ### Status lifetime
 
-Ordinary chat ends an absence. Use `~rafk` within 60 seconds to restore it before the original deadline. Explicit `~back` and opting out erase recovery data. Quiet mode suppresses automatic away replies and hides status from others. Both quiet mode and statuses live in memory. Blocks, opt-outs and timers use the existing channel file. The browser sends its IANA zone for `~awayuntil HH:MM`. Requests without a zone use UTC. A skipped local time is rejected.
+Ordinary chat ends an absence. Use `-rafk` within 60 seconds to restore it before the original deadline. Explicit `-back` and opting out erase recovery data. Quiet mode suppresses automatic away replies and hides status from others. Both quiet mode and statuses live in memory. Blocks, opt-outs and timers use the existing channel file. The browser sends its IANA zone for `-awayuntil HH:MM`. Requests without a zone use UTC. A skipped local time is rejected.
 
 | Local input | Interpretation |
 | --- | --- |
-| `~HeLp cancel` | Look up the syntax for `~unset`. |
-| `~remindme 1h30m Bring  YRG Merch` | Resolve to `remind` with a duration and one free-text note. |
-| `~cancel abc` | Reject the invalid ID and show `~unset <id>` locally. |
-| `~movie "Blade Runner 2049" 2017` | Keep the title together and parse the year separately. |
-| `~compare @Alex` | Resolve to `compat`. |
-| `~rem 5m hello` | Ignore the reserved, unassigned trigger. |
+| `-HeLp cancel` | Look up the syntax for `-unset`. |
+| `-remindme 1h30m Bring  YRG Merch` | Resolve to `remind` with a duration and one free-text note. |
+| `-cancel abc` | Reject the invalid ID and show `-unset <id>` locally. |
+| `-movie "Blade Runner 2049" 2017` | Keep the title together and parse the year separately. |
+| `-compare @Alex` | Resolve to `compat`. |
+| `-rem 5m hello` | Ignore the reserved, unassigned trigger. |
 
 The parser requires an initial tilde and folds ASCII command names only. It preserves emote case, apostrophes and internal spacing in free text. Double quotes group words at a word boundary. No shell expansion runs. Messages over 2,048 bytes, malformed UTF-8 and multiline inputs are ignored. Positive compound durations use lowercase s, m, h, d or w. The parser validates syntax. Provider checks remain with each handler.
 
@@ -213,7 +213,7 @@ POST /emergency uses the existing local origin and header checks. The shutdown f
 
 Select @you or @guest in the dashboard. Both are simulated, share the transcript and can be selected by anyone with local access. They do not represent authenticated Twitch users. The local tester bypasses live pacing to make repeated tests easy. Help displays the catalog cooldowns. The separate policy tests exercise pacing.
 
-Use `afk`, `reminders` or `all` for preferences. Blocking @guest for afk suppresses notices to that profile. Incoming shared notices require separate consent through `~optin incoming`. Opting out removes pending interactions for that feature. Opting in keeps existing blocks. Away state is in memory.
+Use `afk`, `reminders` or `all` for preferences. Blocking @guest for afk suppresses notices to that profile. Incoming shared notices require separate consent through `-optin incoming`. Opting out removes pending interactions for that feature. Opting in keeps existing blocks. Away state is in memory.
 
 The app stores reminder notes, opaque delivery IDs and preferences in plain text in `channel.local.json` beside the settings. Use only sample data. Temporary recovery sessions skip that file. If the file is unreadable, quit and move it aside before restarting. The app leaves the original untouched. Use a single app instance per configuration directory.
 
@@ -239,7 +239,7 @@ Scheduled counts future timers. Due includes all timers past their due time stil
 
 Calendar commands use the browser zone and default to UTC without a zone header. The scheduler saves absolute deadlines. A daily or weekly series starts tomorrow or next week at the same local time and runs 1–7 times. The first occurrence wins during a repeated hour. A nonexistent time rejects the whole schedule. Missed repeats collapse into one notice. Rescheduling moves the next occurrence only and cannot cross the following deadline. Canceling removes the remaining series.
 
-`~pausealerts` holds delivery for the selected profile. Quiet mode affects away messages only. Snooze works once per ID in the latest delivered batch for ten minutes in memory. A new reminder gets its own ID. Only the recipient can manage incoming timers. Opting out of incoming notices or blocking a sender removes matching queued notices and unconfirmed retries. A next-chat notice becomes due on the recipient’s next ordinary message in the simulator. Commands do not count. Delivery requires that profile’s dashboard to be active.
+`-pausealerts` holds delivery for the selected profile. Quiet mode affects away messages only. Snooze works once per ID in the latest delivered batch for ten minutes in memory. A new reminder gets its own ID. Only the recipient can manage incoming timers. Opting out of incoming notices or blocking a sender removes matching queued notices and unconfirmed retries. A next-chat notice becomes due on the recipient’s next ordinary message in the simulator. Commands do not count. Delivery requires that profile’s dashboard to be active.
 
 ## Phase 4 — Personal settings and community controls
 
@@ -279,7 +279,7 @@ The offline service uses files. For a PostgreSQL release, set RAGEGPT_DATABASE_U
 
 ### Local activity
 
-Only profiles using `~optin stats` collect counts. They must also use `~optin leaderboard` to contribute to shared rankings and recaps. Daily UTC counters retain up to 366 days per active profile. The app stores no message text in these counters. Dates outside the rolling window are ignored and pruned on the next recorded action. Only ordinary messages form the denominator for offline share. An active day has at least one message. Streaks end today. Rank ties share a place. Command totals count canonical invocations producing replies, excluding privacy and statistics. No arguments are recorded. Counts are best effort if local storage fails. Simulated live state comes from Desktop controls. Use `~block @guest stats` to hide activity between profiles, or `~optout stats` to remove counts.
+Only profiles using `-optin stats` collect counts. They must also use `-optin leaderboard` to contribute to shared rankings and recaps. Daily UTC counters retain up to 366 days per active profile. The app stores no message text in these counters. Dates outside the rolling window are ignored and pruned on the next recorded action. Only ordinary messages form the denominator for offline share. An active day has at least one message. Streaks end today. Rank ties share a place. Command totals count canonical invocations producing replies, excluding privacy and statistics. No arguments are recorded. Counts are best effort if local storage fails. Simulated live state comes from Desktop controls. Use `-block @guest stats` to hide activity between profiles, or `-optout stats` to remove counts.
 
 ### Activity and snapshots in v0.0.21
 

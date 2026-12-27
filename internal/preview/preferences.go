@@ -56,7 +56,7 @@ func (p *preferences) command(user, name string, args []string) string {
 		}
 		key.actor = strings.ToLower(args[0][1:])
 		if key.actor == key.target {
-			return "Use ~optout or ~optin for yourself."
+			return "Use -optout or -optin for yourself."
 		}
 	case "optout", "optin":
 		if len(args) != 1 {

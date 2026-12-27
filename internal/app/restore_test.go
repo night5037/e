@@ -43,7 +43,7 @@ func TestIsolatedBackupRestore(t *testing.T) {
 	root := t.TempDir()
 	s := open(root)
 	base := time.Date(2026, 12, 27, 18, 0, 0, 0, time.UTC)
-	for _, line := range []string{"~remind 5s first", "~remind 5m second", "~language es"} {
+	for _, line := range []string{"-remind 5s first", "-remind 5m second", "-language es"} {
 		if reply, diag := s.Try(t.Context(), "you", line, true, true, base); reply == "" || diag != "" {
 			t.Fatalf("%q: %q %q", line, reply, diag)
 		}
@@ -63,7 +63,7 @@ func TestIsolatedBackupRestore(t *testing.T) {
 	}
 	// Change the source after backup to catch accidental use of current data.
 	notices(s, "you", first.ID, now)
-	s.Try(t.Context(), "you", "~language en", true, true, now)
+	s.Try(t.Context(), "you", "-language en", true, true, now)
 	for _, snapshot := range []string{"daily-2026-12-27", "weekly-2026-12-21", "before-v" + Version} {
 		t.Run(snapshot, func(t *testing.T) {
 			src := filepath.Join(root, "backups", snapshot)

@@ -231,7 +231,7 @@ func TestNotificationDispatch(t *testing.T) {
 	h := startLocal(t, 4)
 	c := h.connect(t, endpoint)
 	h.send(t, c, welcome)
-	raw := strings.Replace(notice("alias"), "~Ping", "~remindme 30m Keep  EmoteCase", 1)
+	raw := strings.Replace(notice("alias"), "-Ping", "-remindme 30m Keep  EmoteCase", 1)
 	h.send(t, c, raw)
 	h.send(t, c, raw)
 	handled := make(chan struct{}, 2)

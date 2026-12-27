@@ -139,7 +139,7 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 		return ""
 	}
 	if len(args) != 1 || !validCode.MatchString(args[0]) {
-		return "Usage ~" + name + " <code> (case-sensitive)"
+		return "Usage -" + name + " <code> (case-sensitive)"
 	}
 	code := args[0]
 	c.mu.Lock()

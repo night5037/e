@@ -60,7 +60,7 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 	switch name {
 	case "wordgame", "hangman", "unscramble", "chain", "tictactoe", "connect4":
 		if s.kind != "" {
-			return "A game is running. Use ~gameboard or ~leavegame."
+			return "A game is running. Use -gameboard or -leavegame."
 		}
 		length := 5
 		if name == "wordgame" && len(args) != 0 {
@@ -74,7 +74,7 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 			return s.show()
 		}
 		if name == "chain" {
-			return "Word association • start with ~associate river. Alternate profiles, no repeats. Reach 12 together."
+			return "Word association • start with -associate river. Alternate profiles, no repeats. Reach 12 together."
 		}
 		choices := bank[length]
 		s.clue = choices[rand.IntN(len(choices))]
@@ -89,7 +89,7 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 		return s.show()
 	}
 	if s.kind == "" {
-		return "No active game. Try ~wordgame, ~chain or ~ttt."
+		return "No active game. Try -wordgame, -chain or -ttt."
 	}
 	switch name {
 	case "gameboard":
@@ -132,7 +132,7 @@ func (s *State) Command(user, name string, args []string, now time.Time) string 
 			s.previous = user
 		} else if name == "letter" {
 			if len(input) != 1 {
-				return "Use ~letter with one English letter."
+				return "Use -letter with one English letter."
 			}
 			if !strings.Contains(s.clue.word, input) {
 				s.misses++
@@ -182,19 +182,19 @@ func (s *State) show() string {
 	switch s.kind {
 	case "chain":
 		if s.last == "" {
-			return "Start with ~associate <word>."
+			return "Start with -associate <word>."
 		}
 		next := "guest"
 		if s.previous == "guest" {
 			next = "you"
 		}
-		return fmt.Sprintf("%d/12 • %s • %s next with ~associate <word>", len(s.seen), s.last, next)
+		return fmt.Sprintf("%d/12 • %s • %s next with -associate <word>", len(s.seen), s.last, next)
 	case "wordgame":
-		return fmt.Sprintf("Clue trail • %s • %d letters • %s • ~guess <word>", s.clue.hint, len(s.clue.word), s.mask()) + left
+		return fmt.Sprintf("Clue trail • %s • %d letters • %s • -guess <word>", s.clue.hint, len(s.clue.word), s.mask()) + left
 	case "hangman":
-		return "Letter puzzle • " + s.mask() + " • ~letter <letter> or ~guess <word>" + left
+		return "Letter puzzle • " + s.mask() + " • -letter <letter> or -guess <word>" + left
 	case "unscramble":
-		return "Unscramble " + s.scrambled + " • " + s.clue.hint + " • ~guess <word>" + left
+		return "Unscramble " + s.scrambled + " • " + s.clue.hint + " • -guess <word>" + left
 	}
 	return s.grid()
 }

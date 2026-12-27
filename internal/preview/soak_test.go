@@ -26,7 +26,7 @@ func TestReminderWeek(t *testing.T) {
 		if i%2 != 0 {
 			user, peer = peer, user
 		}
-		reply, _ := s.Try(t.Context(), user, "~remind 5m test", true, true, now)
+		reply, _ := s.Try(t.Context(), user, "-remind 5m test", true, true, now)
 		if reply == "" {
 			t.Fatalf("hour %d: timer rejected", i)
 		}

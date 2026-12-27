@@ -11,7 +11,7 @@ func TestAwayMentionAndReturn(t *testing.T) {
 	now := time.Unix(12345, 0)
 	allow := func(target string) bool { return target == "alex" }
 	a.Set("alex", "afk", "studying", now)
-	for _, text := range []string{"alex", "mail@alex", "@alex123", "@alex_", "~ping @alex", "@"} {
+	for _, text := range []string{"alex", "mail@alex", "@alex123", "@alex_", "-ping @alex", "@"} {
 		if a.chat("sam", text, now, allow) != "" {
 			t.Errorf("matched %q", text)
 		}
@@ -19,7 +19,7 @@ func TestAwayMentionAndReturn(t *testing.T) {
 	if a.chat("sam", "@alex", now, nil) != "" || a.chat("sam", "@alex", now, func(string) bool { return false }) != "" {
 		t.Fatal("ignored privacy rule")
 	}
-	if a.chat("alex", "~ping", now, allow) != "" {
+	if a.chat("alex", "-ping", now, allow) != "" {
 		t.Fatal("command cleared status")
 	}
 	if got := a.chat("sam", "hey @Alex!", now, allow); !strings.Contains(got, "studying") {

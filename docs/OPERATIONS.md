@@ -15,8 +15,8 @@ No Windows login is copied to Railway. Never run two senders for one account.
 ## Install and test on Windows
 
 1. Download the Windows x64 artifact from the successful GitHub Actions run on main. Extract it into a new directory. Retain the previous version.
-2. On a first install, open the versioned dashboard and run ~ping. The local response includes “Local preview only.” Before an upgrade, quit old programs and copy the whole %APPDATA%\RageGPT directory to a private backup location. Protect it like a password.
-3. Follow sections B and B2 of STEP_BY_STEP.txt. Keep the bot signed into the helper and use a different account to send ~ping to #ragegpt. A successful test is a threaded Pong! in Twitch chat and one additional confirmed send. Wait at least ten seconds before repeating ~ping.
+2. On a first install, open the versioned dashboard and run -ping. The local response includes “Local preview only.” Before an upgrade, quit old programs and copy the whole %APPDATA%\RageGPT directory to a private backup location. Protect it like a password.
+3. Follow sections B and B2 of STEP_BY_STEP.txt. Keep the bot signed into the helper and use a different account to send -ping to #ragegpt. A successful test is a threaded Pong! in Twitch chat and one additional confirmed send. Wait at least ten seconds before repeating -ping.
 4. If the listener is already open, visit http://127.0.0.1:37991/chat. Stop it before changing accounts or channels. Keep the tab active during testing. If the browser suspends it for about 100 seconds, chat stops.
 5. Only use another channel with permission. Record the test date, build version, channel and result. Leave out messages, private account data, authorization codes and tokens.
 

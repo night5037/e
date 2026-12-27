@@ -237,7 +237,7 @@ func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	if name != "nba" {
 		return ""
 	}
-	const usage = "Use ~nba [team] [YYYY-MM-DD]."
+	const usage = "Use -nba [team] [YYYY-MM-DD]."
 	var filter, key string
 	switch len(args) {
 	case 0:

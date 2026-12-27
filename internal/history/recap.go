@@ -11,7 +11,7 @@ import (
 // Keep remote strings (even titles and category names) out of the reply.
 func (c *Client) Recap(minutes int, now time.Time) string {
 	if minutes < 0 || minutes > 1440 {
-		return "Use ~catchup with 1–1440 minutes or omit the interval."
+		return "Use -catchup with 1–1440 minutes or omit the interval."
 	}
 	s, ok := c.read(home, now)
 	if !ok {

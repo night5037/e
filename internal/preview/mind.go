@@ -39,7 +39,7 @@ func (s *Session) mention(user, line string, now time.Time) string {
 	}
 	first, q, ok := strings.Cut(line, " ")
 	q = strings.TrimSpace(q)
-	if !ok || !strings.EqualFold(strings.TrimSuffix(strings.TrimSuffix(first, ","), ":"), "@ragegpt") || q == "" || len(q) > 300 || strings.ContainsAny(q, "~|@") {
+	if !ok || !strings.EqualFold(strings.TrimSuffix(strings.TrimSuffix(first, ","), ":"), "@ragegpt") || q == "" || len(q) > 300 || strings.ContainsAny(q, "|@") || strings.HasPrefix(q, Prefix) {
 		return ""
 	}
 	if s.data.Controls.Disabled[s.data.Controls.mode()+"/ai"] {
@@ -65,13 +65,13 @@ func (m *mind) answer(q string, now time.Time) string {
 	return result
 }
 
-var privateText = regexp.MustCompile("(?i)@|https?[:/]|www[.]|[0-9]{6}|[0-9]([ .()-]*[0-9]){6}|password|passcode|token|secret|api[ _-]?key|address|phone|[~|]")
+var privateText = regexp.MustCompile("(?i)@|https?[:/]|www[.]|[0-9]{6}|[0-9]([ .()-]*[0-9]){6}|password|passcode|token|secret|api[ _-]?key|address|phone|[|]")
 var arithmetic = regexp.MustCompile("^[0-9 +*/().-]+$")
 
 func (s *Session) assist(user, name, q string, now time.Time) string {
 	m := s.minds[user]
 	if m == nil {
-		return "Use ~optin ai for local answers. No messages go to an AI provider."
+		return "Use -optin ai for local answers. No messages go to an AI provider."
 	}
 	if !s.reserve(user, now) {
 		return "Assistant limit reached. Try again in a minute."
@@ -87,7 +87,7 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		if q != "" {
 			n, err := strconv.Atoi(q)
 			if err != nil || n < 1 || n > 1440 {
-				return "Use ~catchup with 1–1440 minutes."
+				return "Use -catchup with 1–1440 minutes."
 			}
 			minutes = n
 		}
@@ -104,17 +104,17 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 			if len(keys) == 0 {
 				return "No recent archive topics for this profile."
 			}
-			return "Your recent topics • " + strings.Join(keys, " → ") + " • ~source <key>"
+			return "Your recent topics • " + strings.Join(keys, " → ") + " • -source <key>"
 		}
 		if result := phrasing.Summary(q); result != "" {
 			return result
 		}
-		return "Supply two short public sentences or use ~summarize recent."
+		return "Supply two short public sentences or use -summarize recent."
 	case "rewrite":
 		if v := phrasing.Rewrite(q); v != "" {
 			return v
 		}
-		return "No simpler wording found. Try ~rewrite In order to join, utilize the link."
+		return "No simpler wording found. Try -rewrite In order to join, utilize the link."
 	case "gpt", "explain":
 		term := strings.ToLower(strings.Trim(q, " ?!."))
 		for _, p := range []string{"what is ", "what does ", "a ", "an "} {
@@ -125,7 +125,7 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		case "vod":
 			return "VOD means video on demand. It’s a recording you can watch after a stream."
 		case "afk":
-			return "AFK means away from keyboard. Try ~afk lunch."
+			return "AFK means away from keyboard. Try -afk lunch."
 		case "emote":
 			return "An emote is a chat image triggered by its exact name. Capitalization matters."
 		case "lurk", "lurking":

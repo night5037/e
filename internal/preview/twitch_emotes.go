@@ -77,7 +77,7 @@ func (s *Session) twitchEntries(now time.Time) []TwitchEmoteEntry {
 
 func (s *Session) twitchEmotes(args []string, now time.Time) string {
 	if len(args) > 1 || len(args) == 1 && !strings.EqualFold(args[0], Channel) {
-		return "Usage ~twitchemotes [yourragegaming]"
+		return "Usage -twitchemotes [yourragegaming]"
 	}
 	entries := s.twitchEntries(now)
 	if entries == nil {

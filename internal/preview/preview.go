@@ -81,15 +81,15 @@ func Try(ctx context.Context, line string, ping, commands bool) (reply, diagnost
 		return "", "Usage: " + r.Command.Syntax()
 	case command.ErrPlanned:
 		if r.Command.Stage == api.Preview {
-			return "", "~" + r.Command.Name + " is available in the dashboard."
+			return "", "-" + r.Command.Name + " is available in the dashboard."
 		}
 		noun := "arguments"
 		if len(r.Args) == 1 {
 			noun = "argument"
 		}
-		return "", fmt.Sprintf("~%s | %d %s | Planned, no action taken", r.Command.Name, len(r.Args), noun)
+		return "", fmt.Sprintf("-%s | %d %s | Planned, no action taken", r.Command.Name, len(r.Args), noun)
 	case command.ErrDisabled:
-		return "", "~" + r.Command.Name + " is switched off."
+		return "", "-" + r.Command.Name + " is switched off."
 	default:
 		return answer, ""
 	}

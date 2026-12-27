@@ -19,7 +19,7 @@ func TestSnapshotRecovery(t *testing.T) {
 	}
 	a := application{channel: s, path: filepath.Join(dir, settingsName), settings: config.Default()}
 	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
-	if reply, _ := s.Try(t.Context(), "you", "~remind 30s recover-me", true, true, now); !strings.Contains(reply, "#1") {
+	if reply, _ := s.Try(t.Context(), "you", "-remind 30s recover-me", true, true, now); !strings.Contains(reply, "#1") {
 		t.Fatal(reply)
 	}
 	a.settings.Paused = true
@@ -27,7 +27,7 @@ func TestSnapshotRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.settings.Paused = false
-	s.Try(t.Context(), "you", "~unset 1", true, true, now)
+	s.Try(t.Context(), "you", "-unset 1", true, true, now)
 	if err = a.backup(now.Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}

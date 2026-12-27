@@ -27,16 +27,16 @@ async function directory(){
  for(const c of [...new Set(commands.map(x=>x.category))].sort())category.add(new Option(c,c));
  let page=0;
  function render(){
- const q=query.value.trim().toLowerCase().replace(/^~/,'');
+ const q=query.value.trim().toLowerCase().replace(/^-/,'');
  const rows=commands.filter(c=>(!category.value||c.category===category.value)&&[c.command,...(c.aliases||[]),c.purpose,c.category].join(' ').toLowerCase().includes(q));
  const start=page*9;
  el('found').textContent=rows.length?'Showing '+(start+1)+'–'+Math.min(rows.length,start+9)+' of '+rows.length:'No matches. Try another term or category.';
  el('results').replaceChildren();
  for(const c of rows.slice(start,start+9)){
  const card=node('article'), key=node('div','','key');
- key.append(node('h3','~'+c.command),node('span',c.category));
+ key.append(node('h3','-'+c.command),node('span',c.category));
  card.append(key,node('p',c.purpose));
- if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'~'+a).join(' · ')));
+ if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'-'+a).join(' · ')));
  card.append(node('small',c.mode+' · '+c.access),copyButton(c.example));el('results').append(card);
  }
  el('page').textContent=rows.length?(page+1)+' / '+Math.ceil(rows.length/9):'0 / 0';

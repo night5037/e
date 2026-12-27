@@ -60,7 +60,7 @@ func TestDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	delete(handlers, "remind")
-	in := Input{ID: "chat", DeliveryID: "event", UserID: "42", Text: "~ReMiNdME 1h30m Bring  YRG Merch"}
+	in := Input{ID: "chat", DeliveryID: "event", UserID: "42", Text: "-ReMiNdME 1h30m Bring  YRG Merch"}
 	if _, reply, err := router.Dispatch(t.Context(), in); reply != "handled" || err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestDispatch(t *testing.T) {
 	if _, _, err := router.Dispatch(ctx, in); !errors.Is(err, context.Canceled) {
 		t.Fatal("ignored cancellation")
 	}
-	for _, line := range []string{"~remind", "~remind 5m", "~remindme 0m private", "~remindme 1m a\n~ping", "~remind\x00 1m a", "~remind 1m " + strings.Repeat("a", 2050), "~rem 1m a", " ~remind 1m a", "\"~remind 1m a\"", "~remind 1m \xff", "~remind 1m a\u2028~ping", "!remind 1m a"} {
+	for _, line := range []string{"-remind", "-remind 5m", "-remindme 0m private", "-remindme 1m a\n-ping", "-remind\x00 1m a", "-remind 1m " + strings.Repeat("a", 2050), "-rem 1m a", " -remind 1m a", "\"-remind 1m a\"", "-remind 1m \xff", "-remind 1m a\u2028-ping", "!remind 1m a"} {
 		if _, answer, err := router.Dispatch(t.Context(), Input{Text: line}); err == nil || answer != "" {
 			t.Error("unsafe dispatch")
 		}
@@ -77,7 +77,7 @@ func TestDispatch(t *testing.T) {
 	if calls != 1 {
 		t.Fatal("duplicate or invalid handler invocation")
 	}
-	if _, _, err := router.Dispatch(t.Context(), Input{Text: "~poll question A B"}); err != ErrPlanned {
+	if _, _, err := router.Dispatch(t.Context(), Input{Text: "-poll question A B"}); err != ErrPlanned {
 		t.Fatal("catalog enabled owner command")
 	}
 	for _, k := range []string{"remindme", "rem", "unknown", "REMIND"} {
@@ -123,7 +123,7 @@ func TestTextDirectory(t *testing.T) {
 	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
 	i := 0
 	for j, line := range lines {
-		if len(line) < 6 || line[3:6] != "  ~" {
+		if len(line) < 6 || line[3:6] != "  -" {
 			continue
 		}
 		if i >= len(index.entries) {
@@ -138,7 +138,7 @@ func TestTextDirectory(t *testing.T) {
 			aliases = strings.Join(strings.Fields(lines[j+1])[1:], " ")
 		}
 		if aliases != "" || len(s.Aliases) > 0 {
-			if aliases != "~"+strings.Join(s.Aliases, ", ~") {
+			if aliases != "-"+strings.Join(s.Aliases, ", -") {
 				t.Errorf("aliases for %s differ: %q", s.Name, aliases)
 			}
 		}

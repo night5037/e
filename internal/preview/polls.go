@@ -44,7 +44,7 @@ func (p *pollState) command(user, name string, args []string, now time.Time) str
 			return "A poll is already open."
 		}
 		if len(args) != 3 {
-			return "Use ~poll question choice1 choice2."
+			return "Use -poll question choice1 choice2."
 		}
 		for i, s := range args {
 			if !safeAwayNote(s) || strings.TrimSpace(s) == "" || utf8.RuneCountInString(s) > 100 || (i > 0 && utf8.RuneCountInString(s) > 45) {
@@ -58,7 +58,7 @@ func (p *pollState) command(user, name string, args []string, now time.Time) str
 	}
 	b := p.active
 	if b == nil {
-		return "No open poll. Try ~pollresults."
+		return "No open poll. Try -pollresults."
 	}
 	switch name {
 	case "endpoll":
@@ -66,7 +66,7 @@ func (p *pollState) command(user, name string, args []string, now time.Time) str
 		return p.results
 	case "vote":
 		if len(args) != 1 || args[0] != "1" && args[0] != "2" {
-			return "Use ~vote 1 or ~vote 2."
+			return "Use -vote 1 or -vote 2."
 		}
 		_, exists := b.votes[user]
 		b.votes[user] = int(args[0][0] - '1')
@@ -75,7 +75,7 @@ func (p *pollState) command(user, name string, args []string, now time.Time) str
 		}
 		return "Vote counted."
 	}
-	return fmt.Sprintf("%s • 1 %s • 2 %s • ~vote 1 or ~vote 2 • %s left", b.question, b.choices[0], b.choices[1], b.end.Sub(now).Round(time.Second))
+	return fmt.Sprintf("%s • 1 %s • 2 %s • -vote 1 or -vote 2 • %s left", b.question, b.choices[0], b.choices[1], b.end.Sub(now).Round(time.Second))
 }
 
 func (s *Session) EnableDesktopPolls() { s.desktopPolls = true }

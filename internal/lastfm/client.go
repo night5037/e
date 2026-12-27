@@ -82,7 +82,7 @@ func (c *Client) Lookup(user, name string, args []string, now time.Time, blocked
 	p := c.users[user]
 	if name == "linklastfm" {
 		if p != nil && p.name != "" {
-			return "Last.fm linked for this session. Use ~unlinkfm to disconnect."
+			return "Last.fm linked for this session. Use -unlinkfm to disconnect."
 		}
 		return "Open Last.fm in desktop controls to authorize this test profile. Never paste credentials in chat."
 	}

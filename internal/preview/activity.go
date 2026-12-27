@@ -37,10 +37,10 @@ func (a *activityState) preference(user, name string, args []string) (string, bo
 			return "Removed from activity rankings and recaps. Your private stats were kept.", true
 		}
 		if name != "optin" {
-			return "Use ~block @guest stats to restrict access.", true
+			return "Use -block @guest stats to restrict access.", true
 		}
 		if a.Days[user] == nil {
-			return "Use ~optin stats first.", true
+			return "Use -optin stats first.", true
 		}
 		if a.Listed == nil {
 			a.Listed = map[string]bool{}
@@ -63,7 +63,7 @@ func (a *activityState) preference(user, name string, args []string) (string, bo
 		if a.Days[user] == nil {
 			a.Days[user] = map[string]dayTotals{}
 		}
-		return "Stats enabled. Use ~optin leaderboard separately for rankings and recaps.", true
+		return "Stats enabled. Use -optin leaderboard separately for rankings and recaps.", true
 	case "optout":
 		delete(a.Days, user)
 		delete(a.Listed, user)
@@ -172,7 +172,7 @@ func rankCounts(counts map[string]int, limit int) []string {
 
 func (a activityState) lookup(user, name string, args []string, now time.Time) string {
 	if a.Days[user] == nil {
-		return "Use ~optin stats to count local activity."
+		return "Use -optin stats to count local activity."
 	}
 	now = now.UTC()
 	target := user
@@ -227,7 +227,7 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 	case "commandstats":
 		var top []string
 		for _, key := range rankCounts(t.commands, 3) {
-			top = append(top, fmt.Sprintf("~%s %d", key, t.commands[key]))
+			top = append(top, fmt.Sprintf("-%s %d", key, t.commands[key]))
 		}
 		if len(top) == 0 {
 			return label + "No recorded commands."
@@ -235,7 +235,7 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 		return label + strings.Join(top, " • ")
 	}
 	if !a.Listed[user] {
-		return "Use ~optin leaderboard to participate in rankings."
+		return "Use -optin leaderboard to participate in rankings."
 	}
 	counts := map[string]int{}
 	unit := "messages"

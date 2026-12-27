@@ -79,7 +79,7 @@ func (t *timerState) schedule(user, name string, args []string, now time.Time) s
 				continue
 			}
 			if r.OnChat {
-				return "Cancel a next-chat reminder with ~unset."
+				return "Cancel a next-chat reminder with -unset."
 			}
 			at := now.Add(delay)
 			if len(r.Future) > 0 && !at.Before(r.Future[0]) {
@@ -118,7 +118,7 @@ func (d *channelData) accepts(target, sender string) bool {
 func (d *channelData) shared(user, name string, args []string, now time.Time) string {
 	target := strings.ToLower(strings.TrimPrefix(args[0], "@"))
 	if !d.accepts(target, user) {
-		return "Unavailable. The other profile must allow reminders and use ~optin incoming."
+		return "Unavailable. The other profile must allow reminders and use -optin incoming."
 	}
 	note := args[len(args)-1]
 	if !safeAwayNote(note) {

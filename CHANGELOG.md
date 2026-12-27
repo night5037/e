@@ -11,7 +11,7 @@ Open live chat controls in RageGPT-SignIn.exe after signing in. Test 15 live com
 ## 0.0.19 · Community website
 
 - Search 214 preview commands, filter the YRG archive and copy exact emote spellings.
-- Check ~botstatus and ~changelog. Toggle local assistant consent separately for each simulator profile.
+- Check -botstatus and -changelog. Toggle local assistant consent separately for each simulator profile.
 - The public website has its own listener. Member features require a configured Twitch callback. Temporary content is cleared by a restart.
 - Chat posting stays disabled. No website login grants access to the desktop or channel controls.
 

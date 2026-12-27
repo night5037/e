@@ -10,7 +10,7 @@ import (
 )
 
 func filterFixture(now time.Time) string {
-	return fmt.Sprintf(`{"metadata":{"message_id":"delivery","message_type":"notification","message_timestamp":"%s","subscription_type":"channel.chat.message","subscription_version":"1"},"payload":{"subscription":{"id":"sub","status":"enabled","type":"channel.chat.message","version":"1","condition":{"broadcaster_user_id":"%s","user_id":"%s"}},"event":{"broadcaster_user_id":"%s","chatter_user_id":"12345","message_id":"chat","source_broadcaster_user_id":null,"message":{"text":"~Ping"}}}}`, now.Format(time.RFC3339Nano), preview.BroadcasterID, BotID, preview.BroadcasterID)
+	return fmt.Sprintf(`{"metadata":{"message_id":"delivery","message_type":"notification","message_timestamp":"%s","subscription_type":"channel.chat.message","subscription_version":"1"},"payload":{"subscription":{"id":"sub","status":"enabled","type":"channel.chat.message","version":"1","condition":{"broadcaster_user_id":"%s","user_id":"%s"}},"event":{"broadcaster_user_id":"%s","chatter_user_id":"12345","message_id":"chat","source_broadcaster_user_id":null,"message":{"text":"-Ping"}}}}`, now.Format(time.RFC3339Nano), preview.BroadcasterID, BotID, preview.BroadcasterID)
 }
 
 func TestFilterRejects(t *testing.T) {
@@ -26,7 +26,7 @@ func TestFilterRejects(t *testing.T) {
 		{`"event":{"broadcaster_user_id":"` + preview.BroadcasterID, `"event":{"broadcaster_user_id":"999`},
 		{"12345", BotID}, {"12345", "123"}, {"12345", "012345"}, {"12345", "unknown"}, {"12345", "0"},
 		{"null", `"987"`}, {"null", `null,"source_message_id":"shared"`}, {`"chat"`, `""`},
-		{"~Ping", "hi ~ping"}, {"~Ping", " ~ping"}, {"~Ping", "~ ping"}, {"~Ping", "~"}, {"~Ping", `~ping\n`}, {"~Ping", "~" + strings.Repeat("a", 2048)},
+		{"-Ping", "hi -ping"}, {"-Ping", " -ping"}, {"-Ping", "- ping"}, {"-Ping", "-"}, {"-Ping", `-ping\n`}, {"-Ping", "-" + strings.Repeat("a", 2048)},
 	} {
 		bad = append(bad, strings.Replace(good, p[0], p[1], 1))
 	}
@@ -39,7 +39,7 @@ func TestFilterRejects(t *testing.T) {
 	if _, ok := f.accept([]byte(good), "other", now); ok {
 		t.Fatal("subscription mismatch")
 	}
-	if got, ok := f.accept([]byte(good), "sub", now); !ok || got != (Message{Received: now, ID: "chat", DeliveryID: "delivery", UserID: "12345", Text: "~Ping"}) {
+	if got, ok := f.accept([]byte(good), "sub", now); !ok || got != (Message{Received: now, ID: "chat", DeliveryID: "delivery", UserID: "12345", Text: "-Ping"}) {
 		t.Fatal("valid notification rejected or corrupted")
 	}
 }
@@ -89,7 +89,7 @@ func TestOwnChannelFilter(t *testing.T) {
 			t.Fatal("cross-channel or self message")
 		}
 	}
-	if msg, ok := f.accept([]byte(own), "sub", now); !ok || msg.Text != "~Ping" {
+	if msg, ok := f.accept([]byte(own), "sub", now); !ok || msg.Text != "-Ping" {
 		t.Fatal("second account command missing")
 	}
 }

@@ -10,33 +10,33 @@ A. Try commands on Windows
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
    Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.21.exe.
-2. Your default browser opens the local dashboard. Type ~ping and press
+2. Your default browser opens the local dashboard. Type -ping and press
    Enter. Expect "Pong! Local preview only."
-3. Try ~help cancel. It should show the syntax for ~unset <id>.
+3. Try -help cancel. It should show the syntax for -unset <id>.
 4. Choose Show all to browse 256 commands. Search for book to see the
-   ~book entry. The default list shows the 214 implemented commands.
-5. As @you, try ~remindme 10s stretch. Wait up to 15 seconds with the
+   -book entry. The default list shows the 214 implemented commands.
+5. As @you, try -remindme 10s stretch. Wait up to 15 seconds with the
    dashboard visible. Use sample text. Notes and preferences save locally
    in channel.local.json. Both simulated users share the screen.
-   Try ~afk dinner, switch to @guest and type @you. Switch back to @you
-   and say hello, then type ~rafk within 60 seconds to restore the status.
-   Try ~block @guest afk and ~unblock @guest afk with a new away status.
-   Use ~optout reminders to cancel your timers and ~optin reminders to reset.
-   Select Status in the category filter. As @you, try ~brb food for a
-   15-minute break. As @guest, check ~status @you. Back as @you, try
-   ~awayuntil 17:30 class using your browser's time zone. Try ~quiet 1h
-   to hide the status, ~resume to share it again and ~return to clear it.
+   Try -afk dinner, switch to @guest and type @you. Switch back to @you
+   and say hello, then type -rafk within 60 seconds to restore the status.
+   Try -block @guest afk and -unblock @guest afk with a new away status.
+   Use -optout reminders to cancel your timers and -optin reminders to reset.
+   Select Status in the category filter. As @you, try -brb food for a
+   15-minute break. As @guest, check -status @you. Back as @you, try
+   -awayuntil 17:30 class using your browser's time zone. Try -quiet 1h
+   to hide the status, -resume to share it again and -return to clear it.
    Explicit returns cannot be undone. Restart clears away and quiet state.
-   Choose Reminders in the category filter. Try ~repeatreminder 1d 3 walk
-   for three daily alerts or ~remindat 2030-02-10 18:00 practice for a
-   future local time. Check ~nextreminder. Use your own ID in place of 42
-   in ~reschedule 42 20m or ~unset 42. Try ~pausealerts 5m and ~unpausealerts.
-   To test a chat event, select @guest and run ~optin incoming. Switch to
-   @you and run ~nextchat @guest check schedule or ~reminduser @guest 10s hi.
+   Choose Reminders in the category filter. Try -repeatreminder 1d 3 walk
+   for three daily alerts or -remindat 2030-02-10 18:00 practice for a
+   future local time. Check -nextreminder. Use your own ID in place of 42
+   in -reschedule 42 20m or -unset 42. Try -pausealerts 5m and -unpausealerts.
+   To test a chat event, select @guest and run -optin incoming. Switch to
+   @you and run -nextchat @guest check schedule or -reminduser @guest 10s hi.
    Return to @guest and type hello. Keep the dashboard visible for delivery.
-   Use ~snooze 42 10m within ten minutes of the latest batch. A snoozed
-   notice gets a new ID. Finish with ~optout incoming as @guest.
-6. Switch off Command help and try both ~commands and ~help. Both use the
+   Use -snooze 42 10m within ten minutes of the latest batch. A snoozed
+   notice gets a new ID. Finish with -optout incoming as @guest.
+6. Switch off Command help and try both -commands and -help. Both use the
    same switch. Turn it back on, then test Pause preview and Resume preview.
 7. Select Implemented to see the 214 local handlers. Tests and replies
    count local activity across tabs until the app exits. Twitch stays offline.
@@ -70,9 +70,9 @@ B. Authorize the bot when you are back at your PC
    this Windows profile. Signing in does not connect the preview to chat.
 8. Optional public data refresh. Reopen RageGPT-SignIn.exe, enter the same
    Client ID and select Refresh channel data. The helper uses the existing
-   grant. Open the local dashboard and try ~si, ~uptime, ~title, ~game,
-   ~viewers, ~tags, ~streamlanguage, ~chatmode, ~slowmode, ~followmode
-   and ~channelage. These commands read a dated yourragegaming snapshot
+   grant. Open the local dashboard and try -si, -uptime, -title, -game,
+   -viewers, -tags, -streamlanguage, -chatmode, -slowmode, -followmode
+   and -channelage. These commands read a dated yourragegaming snapshot
    for 15 minutes. Repeat the refresh manually for newer results.
 
 If sign-in fails, confirm the exact redirect URL, public app type and bot
@@ -89,12 +89,12 @@ B2. Live Twitch chat test on Windows
    listener and replies. No message is sent on startup.
 3. Keep the control tab open. Wait for Ready after the 30-second warmup.
    In a different browser profile signed into your personal Twitch account,
-   open https://www.twitch.tv/ragegpt/chat and type ~ping. Expect Pong!
-   The bot ignores its own messages. Wait 10 seconds between ~ping tests.
-4. Try ~help or ~calc 6*7. Live commands are ~ping, ~commands, ~botstatus,
-   ~calculate, ~convert, ~lore, ~dictionary, ~pit, ~throwback, ~thisday,
-   ~era, ~collabs, ~source, ~timeline and ~loresearch. Aliases include
-   ~help, ~calc and ~yrgdict. The default date for ~thisday uses UTC.
+   open https://www.twitch.tv/ragegpt/chat and type -ping. Expect Pong!
+   The bot ignores its own messages. Wait 10 seconds between -ping tests.
+4. Try -help or -calc 6*7. Live commands are -ping, -commands, -botstatus,
+   -calculate, -convert, -lore, -dictionary, -pit, -throwback, -thisday,
+   -era, -collabs, -source, -timeline and -loresearch. Aliases include
+   -help, -calc and -yrgdict. The default date for -thisday uses UTC.
 5. Use Stop chat before switching channels. Only use #yourragegaming
    with channel permission. Select it, type yourragegaming and explicitly
    confirm public replies. The bot has a regular chatter role.
@@ -150,30 +150,30 @@ C. Project progress
 033      Separate simulated live and offline command groups.
 034      Two or three read-only commands joined with |.
 035      Choose 7d, 30d, 90d, 1y or all and click Refresh Lurkology.
-         Try ~peak 7d, ~chatvolume 7d and ~uniquechatters 7d. Default 7d.
-         ~chatactivity reports the latest indexed minute. Snapshots expire
+         Try -peak 7d, -chatvolume 7d and -uniquechatters 7d. Default 7d.
+         -chatactivity reports the latest indexed minute. Snapshots expire
          after 15 minutes. A partial page gives a minimum stream count.
 036      Open Public data sources and refresh Jaylen for a UTC year.
-         Try ~events, ~recentevents, ~giftvolume, ~subevents and ~announcements.
+         Try -events, -recentevents, -giftvolume, -subevents and -announcements.
 
-037      Refresh PotatBotat with ID 25, then try ~emote Kappa.
+037      Refresh PotatBotat with ID 25, then try -emote Kappa.
 038      Select a Jaylen date or page and check indexed event coverage
 039      Load stream history, durations, recent titles and category changes
 040      Compare 7 or 30 completed UTC days after refreshing both channels.
          Use Show history to see recent title changes or compare with YRG.
-041      Refresh Lurkology and try ~topemotes 7d for the top five codes.
-042      Use ~optin stats to record daily simulator totals. Try ~activity 7d,
-         ~linecount, ~offlinerscore and ~commandstats. Use ~optout stats
+041      Refresh Lurkology and try -topemotes 7d for the top five codes.
+042      Use -optin stats to record daily simulator totals. Try -activity 7d,
+         -linecount, -offlinerscore and -commandstats. Use -optout stats
          to erase totals. Only plain messages count toward offline share.
 043      View monthly stream starts in the profile or browser time zone.
 044      Inspect indexed records and history gaps before comparing channels.
 045      Refresh 7TV twice to see observed set additions and removals.
-046      Refresh BetterTTV and use ~bttv for channel and shared emotes.
-047      Refresh FFZ and use ~ffz to check room availability.
-048      Use Refresh channel data in Sign In and check ~twitchemotes.
-049      Try ~emotesearch Rage, ~ecount, ~animated, ~emoteconflicts,
-         ~eotd and ~globalemotes 7tv. Exact codes preserve case.
-         Usage comes from ~topemotes. Changes reflect 7TV snapshots only.
+046      Refresh BetterTTV and use -bttv for channel and shared emotes.
+047      Refresh FFZ and use -ffz to check room availability.
+048      Use Refresh channel data in Sign In and check -twitchemotes.
+049      Try -emotesearch Rage, -ecount, -animated, -emoteconflicts,
+         -eotd and -globalemotes 7tv. Exact codes preserve case.
+         Usage comes from -topemotes. Changes reflect 7TV snapshots only.
 
 050      Open RageGPT-Images.exe separately. Restart to revoke the token.
 051      Open http://127.0.0.1:37991 on the same computer and paste the token.
@@ -186,80 +186,80 @@ C. Project progress
 058      Open /paste on the image server. Choose 10 minutes, 1 hour or 24 hours.
 059      Set RAGEGPT_LASTFM_KEY and RAGEGPT_LASTFM_SECRET locally before launch.
          Select a profile, open Last.fm and start, approve and confirm.
-         Use ~unlinkfm to disconnect locally. Restart also clears links.
+         Use -unlinkfm to disconnect locally. Restart also clears links.
 060      Both profiles can choose Share music and refresh top artists.
-         Try ~compat @guest. Shared names divided by unique names across
+         Try -compat @guest. Shared names divided by unique names across
          both lists gives the percentage. Last.fm uses a 3-month window.
-061      Refresh Recent tracks for ~song, ~recenttracks and ~scrobbles.
-         Refresh the same artist for each volunteer, then use ~wk artist.
+061      Refresh Recent tracks for -song, -recenttracks and -scrobbles.
+         Refresh the same artist for each volunteer, then use -wk artist.
          Select a period for top tracks or albums. Enter artist / track for
          a track lookup. Each refresh replaces that selection for 15 minutes.
-062      Refresh NBA scores by Eastern date. Use ~nba Heat 2025-01-15
+062      Refresh NBA scores by Eastern date. Use -nba Heat 2025-01-15
          after loading that date, or leave the date blank for today.
-063      Refresh Miami FL and try ~weather Miami FL or ~rain Miami FL.
-         ~time America/New_York and ~weekday 2027-01-01 work offline.
+063      Refresh Miami FL and try -weather Miami FL or -rain Miami FL.
+         -time America/New_York and -weekday 2027-01-01 work offline.
 064      Refresh a Steam title, numeric App ID or pokemon:pikachu.
-         Try ~gameinfo Portal, ~steamplayers 730 or ~dex 25.
+         Try -gameinfo Portal, -steamplayers 730 or -dex 25.
 065      Refresh Cowboy Bebop or manga:Death Note in AniList, then try
-         ~anime Cowboy Bebop, ~studio Cowboy Bebop or ~manga Death Note.
-066      Refresh Under the Dome S01E01 and try ~episode Under the Dome S01E01.
+         -anime Cowboy Bebop, -studio Cowboy Bebop or -manga Death Note.
+066      Refresh Under the Dome S01E01 and try -episode Under the Dome S01E01.
          Films require RAGEGPT_OMDB_API_KEY before startup. Refresh Inception 2010
-         and try ~movie Inception 2010 or ~director Inception 2010.
-067      Refresh a word and use ~define orbit. Translation requires a local
+         and try -movie Inception 2010 or -director Inception 2010.
+067      Refresh a word and use -define orbit. Translation requires a local
          LibreTranslate server and RAGEGPT_LOCAL_TRANSLATE=1. Enter es Hello
-         in Local translation first, then type ~tr es Hello within five minutes.
-068      Try ~convert 10 km mi or ~calc (8+4)*3. Arithmetic supports decimal
+         in Local translation first, then type -tr es Hello within five minutes.
+068      Try -convert 10 km mi or -calc (8+4)*3. Arithmetic supports decimal
          numbers, parentheses and the four basic operations.
-069      In Offline mode start ~trivia science. Use ~a answer, ~hint,
-         ~score or ~skip. Both test profiles must vote to reveal by skipping.
-070      Start ~ttt or ~connect4, switch profiles and type ~play. Alternate
-         ~place B2 or ~drop 3. Use ~gameboard or ~leavegame. Also try
-         ~wordgame, ~hangman, ~unscramble or ~chain. Games expire after
+069      In Offline mode start -trivia science. Use -a answer, -hint,
+         -score or -skip. Both test profiles must vote to reveal by skipping.
+070      Start -ttt or -connect4, switch profiles and type -play. Alternate
+         -place B2 or -drop 3. Use -gameboard or -leavegame. Also try
+         -wordgame, -hangman, -unscramble or -chain. Games expire after
          ten minutes without activity.
-071      Use ~daily on each participating profile. A new question is chosen
+071      Use -daily on each participating profile. A new question is chosen
          at midnight UTC. No automatic chat messages. Scores reset on restart.
-072      As @you in the offline desktop preview, run ~poll "Next meetup?" Friday Saturday.
-         Either profile can use ~vote 1 or ~vote 2. A new vote replaces the old one.
-         Use ~pollstatus, ~endpoll or ~pollresults. Polls expire in five minutes.
+072      As @you in the offline desktop preview, run -poll "Next meetup?" Friday Saturday.
+         Either profile can use -vote 1 or -vote 2. A new vote replaces the old one.
+         Use -pollstatus, -endpoll or -pollresults. Polls expire in five minutes.
 
-073      Use ~optin profile to create a private card. Use ~optin sharing
-         to share it or ~optout sharing to hide it. ~optout profile deletes it.
+073      Use -optin profile to create a private card. Use -optin sharing
+         to share it or -optout sharing to hide it. -optout profile deletes it.
          Both test profiles use the same device and transcript.
 074      Open Community, load your card, pick a banner and accent color,
          and save a short bio and favorite emote code. Emote codes are labels.
-075      Try ~milestones, ~achievements and ~progress Regular. Equip an
-         earned badge using ~titlebadge First Word or ~titlebadge clear.
-076      Try ~activity 7d or Community → View breakdown. Requested UTC
+075      Try -milestones, -achievements and -progress Regular. Equip an
+         earned badge using -titlebadge First Word or -titlebadge clear.
+076      Try -activity 7d or Community → View breakdown. Requested UTC
          dates and first and last observed dates are shown separately.
-077      ~optin leaderboard includes retained totals in rankings and recaps.
-         ~optout leaderboard removes them. ~optout stats erases them.
+077      -optin leaderboard includes retained totals in rankings and recaps.
+         -optout leaderboard removes them. -optout stats erases them.
 078      Choose Community month for a UTC recap of participating profiles.
          Blocked profiles are excluded. A blank month selects the current month.
-079      Try ~wrapped or ~wrapped 2026 for your own messages, commands,
+079      Try -wrapped or -wrapped 2026 for your own messages, commands,
          streak and busiest month. Community Wrapped uses participating totals.
          Only the latest 366 UTC dates are available, including today.
 080      Enable milestone alerts in Community to show new verified titles in
          the shared simulator. Existing titles are skipped. Disable to stop.
-081      Use ~suggest Add a monthly meetup, then open Community → View
+081      Use -suggest Add a monthly meetup, then open Community → View
          suggestions. @you reviews pending submissions by number. Vote or undo
-         your vote on approved ideas. ~board shows the latest approved notice.
+         your vote on approved ideas. -board shows the latest approved notice.
 
 082      Compare offline retrieval models in docs/ASSISTANT.md.
-083      Try ~lore yrg, ~dictionary gyatt, ~loresearch term and ~source faze.
+083      Try -lore yrg, -dictionary gyatt, -loresearch term and -source faze.
 084      Check the assistant identity and sourced responses with TestVoice.
-085      Try ~pit, ~yrgdict yourra1Huh and ~ogcheck 2018 followed by ~a Fortnite.
-086      Enable ~optin ai for this session. ~optout ai or profile deletion clears it.
+085      Try -pit, -yrgdict yourra1Huh and -ogcheck 2018 followed by -a Fortnite.
+086      Enable -optin ai for this session. -optout ai or profile deletion clears it.
 087      Try @RageGPT what does YRG mean? then @RageGPT source?
-088      Try ~gpt What is a VOD?, ~ask yrg, ~explain afk and ~rewrite Utilize the link.
-089      Use ~summarize recent or supply two public sentences. Chat logs stay out.
-090      Refresh stream history. Compare ~catchup with ~catchup 15.
-091      Try ~timeline flight, ~thisday 01-11, ~era 2023, ~throwback 2018 and ~collabs Kai.
-092      Try ~factcheck Rage invented gyatt and ~factcheck Rage joined FaZe in 2023.
+088      Try -gpt What is a VOD?, -ask yrg, -explain afk and -rewrite Utilize the link.
+089      Use -summarize recent or supply two public sentences. Chat logs stay out.
+090      Refresh stream history. Compare -catchup with -catchup 15.
+091      Try -timeline flight, -thisday 01-11, -era 2023, -throwback 2018 and -collabs Kai.
+092      Try -factcheck Rage invented gyatt and -factcheck Rage joined FaZe in 2023.
 093      Limit assistant use to 12 requests per profile in a rolling minute.
 094      Check docs/ASSISTANT.md for supported requests and the limits of this simulator.
 095      See internal/community/ui/mark.svg for the red community mark.
 096      Run go run ./cmd/ragesite and open http://127.0.0.1:38090.
-097      Filter Commands by AI or search ~ogcheck. Copy a sample into the desktop simulator.
+097      Filter Commands by AI or search -ogcheck. Copy a sample into the desktop simulator.
 098      Use Sign in with Twitch only after the HTTPS callback is registered.
 099      Open My space and save a bookmark. Leaderboard sharing starts off.
 100      Compare the member count and retained bookmarks across the UTC window.
@@ -271,7 +271,7 @@ C. Project progress
 106      Use the Local assistant switch in the desktop dashboard and change test profiles.
 107      Review docs/WEBSITE.md for public routes, hosting and callback setup.
 108      Use Check again under Status to see recent emote provider coverage.
-109      Try ~botstatus and ~changelog or open Help and updates on the website.
+109      Try -botstatus and -changelog or open Help and updates on the website.
 110      Run scripts/check_site.py against the standalone website to repeat browser checks.
 111      Audit all 308 command triggers and restrict live dispatch to 18 approved triggers.
 112      Honor dated provider retry windows and test timeouts, errors, quotas and stale snapshots.
@@ -288,21 +288,21 @@ C. Project progress
 123      Verify the private v0.0.21 deployment and retain the previous Railway revision for rollback.
 Try the new features
 --------------------
-* Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
+* Use -tz America/New_York, -clockformat 12h and -reminders. Use -tz auto
   to resume browser time for new schedules. Existing deadlines stay fixed.
-  Try ~lang es or ~lang en for core tester labels and common replies.
-  ~compact on shortens help and ping. ~silent on hides routine usage hints.
-  ~unping on removes @ signs from command replies.
-* Use ~alias pending reminders, then ~pending, ~aliases and ~unalias pending.
-  Try ~ping | ~channelid | ~nextreminder. Chains cannot change data.
-* Run ~optin profile and ~optin cookies on both profiles separately. Use
-  ~bio Here for chat, ~optin sharing, ~profile @guest, ~cookie @guest and ~cookiestats.
-  Try ~block @guest cookies or ~optout profile. Use sample text only.
+  Try -lang es or -lang en for core tester labels and common replies.
+  -compact on shortens help and ping. -silent on hides routine usage hints.
+  -unping on removes @ signs from command replies.
+* Use -alias pending reminders, then -pending, -aliases and -unalias pending.
+  Try -ping | -channelid | -nextreminder. Chains cannot change data.
+* Run -optin profile and -optin cookies on both profiles separately. Use
+  -bio Here for chat, -optin sharing, -profile @guest, -cookie @guest and -cookiestats.
+  Try -block @guest cookies or -optout profile. Use sample text only.
 * Open Desktop controls. Export the selected test profile or type DELETE
   followed by its login to erase it. Previous backups, downloads and other
   tabs are separate. Anyone at this PC can select either simulated user.
 * Set a custom command named welcome with text Hello {user} in {channel}.
-  Try ~welcome. Switch the simulated stream to Live, disable a group and
+  Try -welcome. Switch the simulated stream to Live, disable a group and
   return to Offline. These controls never switch the real Twitch stream.
 
 Full roadmap, steps 001 through 123
@@ -327,7 +327,7 @@ E. Updating or rolling back on Windows
    under %APPDATA%\RageGPT. Leave the sign-in vault in place.
 3. Extract the next ZIP into a separate folder. Check RELEASE.txt for its
    version and commit. Open the versioned EXE, confirm the dashboard version,
-   pause state and ~reminders. Use sample data for command tests.
+   pause state and -reminders. Use sample data for command tests.
 4. For a tested compatible rollback, quit first and open the previous EXE.
    The rollback baseline v0.0.9 reads format 1 only. Recurring schedules, incoming
    consent or alert holds can upgrade channel.local.json to format 2.

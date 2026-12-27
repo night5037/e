@@ -35,7 +35,7 @@ python3 scripts/soak.py /tmp/ragegpt-preview --seconds 300
 
 ## Outstanding before a public release
 
-- Confirm a genuine Twitch account login, a single threaded response to ~ping in #ragegpt, reconnection and a clean stop. No real messages were sent during this review.
+- Confirm a genuine Twitch account login, a single threaded response to -ping in #ragegpt, reconnection and a clean stop. No real messages were sent during this review.
 - The Windows helper requires an open control tab. Railway hosts the private preview with Twitch disabled. A five-minute run cannot establish 24/7 availability.
 - 214 commands have preview handlers. The remaining 42 directory entries are planned or under access review. Simulator profiles cannot safely represent real Twitch viewers.
 - Website sign-in requires a registered callback and a live account check. No public domain was enabled. Member data and pictures are temporary. Same-volume backups cannot recover a lost volume.

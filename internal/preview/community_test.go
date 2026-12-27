@@ -18,7 +18,7 @@ func TestCommunityCard(t *testing.T) {
 	if card("hello").Card != nil {
 		t.Fatal("missing consent")
 	}
-	s.Try(t.Context(), "you", "~optin profile", true, true, now)
+	s.Try(t.Context(), "you", "-optin profile", true, true, now)
 	if c := card("crew"); c.Card == nil || c.Card.Shared {
 		t.Fatal(c)
 	}
@@ -29,7 +29,7 @@ func TestCommunityCard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, _ := s.Try(t.Context(), "you", "~profile", true, true, now)
+	r, _ := s.Try(t.Context(), "you", "-profile", true, true, now)
 	for _, want := range []string{"#AC1234", "Midnight", "Kappa", "crew", "private"} {
 		if !strings.Contains(r, want) {
 			t.Fatal(r)
@@ -49,7 +49,7 @@ func TestLegacyProfileDefaultsPrivate(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, tc := range [][3]string{{"you", "~profile", "Legacy"}, {"guest", "~profile @you", "No shared"}, {"guest", "~linecount @you", "No shared"}, {"you", "~linecount", "5 messages"}, {"you", "~profilecolor #118833", "updated"}} {
+		for _, tc := range [][3]string{{"you", "-profile", "Legacy"}, {"guest", "-profile @you", "No shared"}, {"guest", "-linecount @you", "No shared"}, {"you", "-linecount", "5 messages"}, {"you", "-profilecolor #118833", "updated"}} {
 			r, d := s.Try(t.Context(), tc[0], tc[1], true, true, now)
 			if !strings.Contains(r, tc[2]) {
 				t.Fatal(tc, r, d)

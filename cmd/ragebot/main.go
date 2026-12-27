@@ -20,7 +20,7 @@ import (
 
 func run(in io.Reader, out io.Writer) error {
 	fmt.Fprintf(out, "RageGPT  •  OFFLINE PREVIEW  •  %s (%s)\n", preview.Channel, preview.BroadcasterID)
-	fmt.Fprintln(out, "Try ~ping, ~help or ~help remind. Type exit to close. No Twitch connection.")
+	fmt.Fprintln(out, "Try -ping, -help or -help remind. Type exit to close. No Twitch connection.")
 	scanner := bufio.NewScanner(in)
 	for scanner.Scan() {
 		line := scanner.Text()

@@ -328,7 +328,7 @@ func list(values []string, field string) string {
 // Lookup is read-only. Only a manual Refresh may contact a provider.
 func (c *Client) Lookup(name string, args []string, now time.Time) string {
 	if len(args) < 1 || len(args) > 2 || len(args) == 2 && name != "release" {
-		return "Check ~help " + name + "."
+		return "Check -help " + name + "."
 	}
 	key := "game:" + title(args[0])
 	hint := "the exact Steam title"

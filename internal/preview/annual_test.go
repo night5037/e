@@ -50,7 +50,7 @@ func TestAnnualRecap(t *testing.T) {
 		t.Fatal(got)
 	}
 	delete(a.Days, "you")
-	if got = a.annual("you", "2024", false, now); !strings.Contains(got, "~optin stats") {
+	if got = a.annual("you", "2024", false, now); !strings.Contains(got, "-optin stats") {
 		t.Fatal(got)
 	}
 }

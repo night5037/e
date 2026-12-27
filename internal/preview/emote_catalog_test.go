@@ -22,7 +22,7 @@ func TestMergedSets(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	for _, cmd := range []string{"~emotes", "~ecount", "~animated", "~emoteconflicts", "~eotd", "~emotesearch ABC", "~globalemotes 7tv"} {
+	for _, cmd := range []string{"-emotes", "-ecount", "-animated", "-emoteconflicts", "-eotd", "-emotesearch ABC", "-globalemotes 7tv"} {
 		r, d := s.Try(t.Context(), "you", cmd, true, true, now)
 		if !strings.Contains(r, "Refresh") {
 			t.Fatal(cmd, r, d)

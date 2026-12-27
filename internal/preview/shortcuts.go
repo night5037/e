@@ -57,12 +57,12 @@ func (s *shortcutState) command(user, name string, args []string) string {
 	if name == "aliases" {
 		page := 1
 		if len(args) > 1 {
-			return "Usage: ~aliases [page]"
+			return "Usage: -aliases [page]"
 		}
 		if len(args) == 1 {
 			n, err := strconv.Atoi(args[0])
 			if err != nil || n < 1 {
-				return "Usage: ~aliases [page]"
+				return "Usage: -aliases [page]"
 			}
 			page = n
 		}
@@ -96,13 +96,13 @@ func (s *shortcutState) command(user, name string, args []string) string {
 		return "Shortcut removed."
 	}
 	if name != "alias" || len(args) < 2 || len(args) > 3 {
-		return "Usage: ~alias <shortcut> <command> [args]"
+		return "Usage: -alias <shortcut> <command> [args]"
 	}
 	if _, exists := command.Lookup(key); exists || key == "rem" {
 		return "That name is reserved."
 	}
 	if _, exists := mine[key]; !exists && len(mine) >= shortcutLimit {
-		return "Shortcut limit reached. Remove one with ~unalias."
+		return "Shortcut limit reached. Remove one with -unalias."
 	}
 	target := Prefix + strings.TrimPrefix(args[1], Prefix)
 	suffix := ""

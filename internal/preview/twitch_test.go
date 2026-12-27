@@ -12,15 +12,15 @@ import (
 
 func TestOfflineTwitchUtilities(t *testing.T) {
 	for _, tc := range []struct{ line, want string }{
-		{"~channel", "https://www.twitch.tv/yourragegaming"},
-		{"~CHANNEL Some_User42", "https://www.twitch.tv/some_user42"},
-		{"~schedule", "https://www.twitch.tv/yourragegaming/schedule"},
-		{"~schedule Some_User42", "https://www.twitch.tv/some_user42/schedule"},
-		{"~vods", "https://www.twitch.tv/yourragegaming/videos?filter=archives&sort=time"},
-		{"~vods Some_User42", "https://www.twitch.tv/some_user42/videos?filter=archives&sort=time"},
-		{"~channelid", "yourragegaming • 36926489"},
-		{"~channelid YourRageGaming", "yourragegaming • 36926489"},
-		{"~channelid SomeoneElse", "Only the configured channel ID is available offline."},
+		{"-channel", "https://www.twitch.tv/yourragegaming"},
+		{"-CHANNEL Some_User42", "https://www.twitch.tv/some_user42"},
+		{"-schedule", "https://www.twitch.tv/yourragegaming/schedule"},
+		{"-schedule Some_User42", "https://www.twitch.tv/some_user42/schedule"},
+		{"-vods", "https://www.twitch.tv/yourragegaming/videos?filter=archives&sort=time"},
+		{"-vods Some_User42", "https://www.twitch.tv/some_user42/videos?filter=archives&sort=time"},
+		{"-channelid", "yourragegaming • 36926489"},
+		{"-channelid YourRageGaming", "yourragegaming • 36926489"},
+		{"-channelid SomeoneElse", "Only the configured channel ID is available offline."},
 	} {
 		r, err := command.Parse(command.Input{Text: tc.line})
 		if err != nil {
@@ -56,13 +56,13 @@ func TestPublicSnapshot(t *testing.T) {
 	if err := config.WriteLocal(filepath.Join(dir, SnapshotFile), d); err != nil {
 		t.Fatal(err)
 	}
-	for line, want := range map[string]string{"~si": "Holiday", "~uptime": "2h", "~viewers": "123", "~category": "Just Chatting", "~channelage": "2016", "~slowmode": "5s", "~followmode": "unknown", "~tags": "a, b, c, d, e", "~streamlanguage": "en", "~title guest": "only"} {
+	for line, want := range map[string]string{"-si": "Holiday", "-uptime": "2h", "-viewers": "123", "-category": "Just Chatting", "-channelage": "2016", "-slowmode": "5s", "-followmode": "unknown", "-tags": "a, b, c, d, e", "-streamlanguage": "en", "-title guest": "only"} {
 		got, _ := s.Try(t.Context(), "guest", line, true, true, now)
 		if !strings.Contains(got, want) {
 			t.Fatal(line, got)
 		}
 	}
-	got, _ := s.Try(t.Context(), "guest", "~title", true, true, now.Add(16*time.Minute))
+	got, _ := s.Try(t.Context(), "guest", "-title", true, true, now.Add(16*time.Minute))
 	if strings.Contains(got, "Holiday") || !strings.Contains(got, "Refresh") {
 		t.Fatal("stale data", got)
 	}

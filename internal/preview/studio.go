@@ -25,7 +25,7 @@ var customKey = regexp.MustCompile("^[a-z][a-z0-9]{0,23}$")
 var templateVars = strings.NewReplacer("{user}", "user", "{channel}", "channel", "{mode}", "mode")
 
 func (s *Session) Configure(action, key, value, mode string) error {
-	key = strings.ToLower(strings.TrimPrefix(key, "~"))
+	key = strings.ToLower(strings.TrimPrefix(key, "-"))
 	var invalid bool
 	err := s.update(func(d *channelData) {
 		c := &d.Controls
@@ -48,7 +48,7 @@ func (s *Session) Configure(action, key, value, mode string) error {
 			}
 			value = strings.TrimSpace(value)
 			_, exists := c.Custom[key]
-			if !exists && len(c.Custom) >= 25 || mode != "Both" && mode != "Live" && mode != "Offline" || value == "" || !safeAwayNote(value) || utf8.RuneCountInString(value) > 180 || strings.ContainsAny(templateVars.Replace(value), "{}|") || strings.HasPrefix(value, "~") {
+			if !exists && len(c.Custom) >= 25 || mode != "Both" && mode != "Live" && mode != "Offline" || value == "" || !safeAwayNote(value) || utf8.RuneCountInString(value) > 180 || strings.ContainsAny(templateVars.Replace(value), "{}|") || strings.HasPrefix(value, "-") {
 				invalid = true
 				return
 			}

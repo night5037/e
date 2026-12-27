@@ -41,12 +41,12 @@ func (s *State) draw() string {
 }
 func (s *State) grid() string {
 	if s.guest == "" {
-		return s.kind + " • " + s.host + " opened a lobby. Other profile joins with ~play."
+		return s.kind + " • " + s.host + " opened a lobby. Other profile joins with -play."
 	}
 	user, mark := s.turn()
-	action := "~place B2"
+	action := "-place B2"
 	if s.kind == "connect4" {
-		action = "~drop 1–7"
+		action = "-drop 1–7"
 	}
 	return s.draw() + " • " + user + " (" + string(mark) + ") • " + action
 }
@@ -62,7 +62,7 @@ func (s *State) move(user, name, input string, now time.Time) string {
 	var x, y int
 	if name == "place" {
 		if len(input) != 2 || input[0] < 'a' || input[0] > 'c' || input[1] < '1' || input[1] > '3' {
-			return "Use ~place A1 through C3."
+			return "Use -place A1 through C3."
 		}
 		x, y = int(input[0]-'a'), int(input[1]-'1')
 		if s.cells[y][x] != 0 {

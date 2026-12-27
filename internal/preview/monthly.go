@@ -93,7 +93,7 @@ func (r recap) summary(label, coverage string, community bool) []string {
 
 func (a activityState) monthly(user, month string, now time.Time) string {
 	if !validUser(user) || a.Days[user] == nil {
-		return "Use ~optin stats first."
+		return "Use -optin stats first."
 	}
 	if month == "" {
 		month = now.UTC().Format("2006-01")

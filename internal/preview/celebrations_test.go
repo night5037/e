@@ -80,20 +80,20 @@ func TestAlertCommandPath(t *testing.T) {
 	s, _ := OpenSession("")
 	now := time.Now()
 	run := func(line string) string { r, d := s.Try(t.Context(), "you", line, true, true, now); return r + d }
-	run("~optin profile")
-	run("~optin stats")
+	run("-optin profile")
+	run("-optin stats")
 	s.Community("you", "alertsOn", "", "", "", "", now)
 	if !strings.Contains(run("hello"), "First Word") || strings.Contains(run("again"), "First Word") {
 		t.Fatal("alert count")
 	}
-	if !strings.Contains(run("~titlebadge First Word"), "updated") {
+	if !strings.Contains(run("-titlebadge First Word"), "updated") {
 		t.Fatal("earned title")
 	}
-	run("~optout stats")
+	run("-optout stats")
 	if s.data.Social.Profiles["you"].Badge != "" || len(s.data.Alerts.Seen["you"]) > 0 {
 		t.Fatal("retained award")
 	}
-	run("~optout profile")
+	run("-optout profile")
 	if s.data.Alerts.Enabled["you"] {
 		t.Fatal("retained alert preference")
 	}

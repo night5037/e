@@ -45,11 +45,11 @@ func (s *socialState) preference(user, name string, args []string, clock ...time
 	switch strings.ToLower(args[len(args)-1]) {
 	case "sharing":
 		if name != "optin" && name != "optout" {
-			return "Use ~block @guest profile for individual blocks.", true
+			return "Use -block @guest profile for individual blocks.", true
 		}
 		p, ok := s.Profiles[user]
 		if !ok {
-			return "Use ~optin profile first.", true
+			return "Use -optin profile first.", true
 		}
 		p.Shared = name == "optin"
 		s.Profiles[user] = p
@@ -124,7 +124,7 @@ func (s *socialState) preference(user, name string, args []string, clock ...time
 		if s.Profiles[user].Shared {
 			return "Shared profile enabled.", true
 		}
-		return "Private profile enabled. Use ~optin sharing to share it.", true
+		return "Private profile enabled. Use -optin sharing to share it.", true
 	}
 	return "", false
 }
@@ -192,7 +192,7 @@ func (s *socialState) command(user, name string, args []string, now time.Time) s
 		if name == "clearbio" {
 			return "No public introduction."
 		}
-		return "Use ~optin profile to enable a private profile."
+		return "Use -optin profile to enable a private profile."
 	}
 	switch name {
 	case "profile":
@@ -242,7 +242,7 @@ func (s *socialState) command(user, name string, args []string, now time.Time) s
 
 func (s *socialState) cookieCommand(user, name, arg, target string, now time.Time) string {
 	if name != "cookiejar" && !s.Cookies[user] {
-		return "Use ~optin cookies to enable gifts and visible totals."
+		return "Use -optin cookies to enable gifts and visible totals."
 	}
 	if name == "cookie" || name == "cookies" {
 		if !validUser(target) || !s.Cookies[target] || s.blocked(user, target, socialCookies) {
