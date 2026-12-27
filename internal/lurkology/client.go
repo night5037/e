@@ -44,12 +44,16 @@ func (c *Client) get(ctx context.Context, route string, out any) bool {
 	}
 	defer res.Body.Close()
 	if res.StatusCode == 429 {
-		seconds, err := strconv.ParseInt(res.Header.Get("Retry-After"), 10, 32)
-		if err != nil || seconds < 1 {
-			seconds = 60
+		now := time.Now()
+		raw := res.Header.Get("Retry-After")
+		until := now.Add(time.Minute)
+		if seconds, err := strconv.ParseInt(raw, 10, 32); err == nil && seconds > 0 {
+			until = now.Add(time.Duration(seconds) * time.Second)
+		} else if d, err := http.ParseTime(raw); err == nil && d.After(now) {
+			until = d
 		}
 		c.mu.Lock()
-		if until := time.Now().Add(time.Duration(seconds) * time.Second); until.After(c.retry) {
+		if until.After(c.retry) {
 			c.retry = until
 		}
 		c.mu.Unlock()
@@ -70,7 +74,7 @@ func (c *Client) Refresh(ctx context.Context, period string) (Snapshot, error) {
 	c.mu.Lock()
 	now := time.Now().UTC()
 	cached := c.cache[period]
-	if !cached.Fetched.IsZero() && now.Sub(cached.Fetched) < 2*time.Minute {
+	if !cached.Fetched.IsZero() && !now.Before(cached.Fetched) && now.Sub(cached.Fetched) < 2*time.Minute {
 		c.mu.Unlock()
 		return cached, nil
 	}
