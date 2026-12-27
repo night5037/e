@@ -44,3 +44,11 @@ Leaderboard totals count consenting collectors. Artist comparisons require
 mutual consent. Pictures have separate deletion controls and expire after
 15 minutes, 1 hour or 24 hours. They cannot be shared publicly. A restart
 removes sessions and all temporary member content. Use only sample data.
+
+## Browser checks
+
+Start the standalone site. In a second terminal with Python Playwright and
+Chromium installed, run `python scripts/check_site.py`. Set CHROMIUM if using
+a custom executable. This checks the skip link, keyboard focus, filter results
+and horizontal fit from 320 to 1440 pixels. It is a smoke test. Full assistive
+technology testing and a live Twitch account test remain outstanding.

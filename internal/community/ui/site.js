@@ -14,8 +14,8 @@ function copyButton(value){
  b.setAttribute('aria-label','Copy '+value);
  b.append(label);
  b.onclick=async()=>{
-  try{await navigator.clipboard.writeText(value);label.textContent='Copied';}
-  catch{label.textContent='Select text to copy';}
+  try{await navigator.clipboard.writeText(value);label.textContent='Copied';el('copyResult').textContent='Copied '+value;}
+  catch{label.textContent='Select text to copy';el('copyResult').textContent='Copy failed. Select the text manually.';}
   setTimeout(()=>label.textContent='Copy',2000);
  };
  return b;
@@ -76,7 +76,7 @@ async function emoteList(attempt=0){
   el('matches').textContent=rows.length+' matches · Select a spelling to copy';
   el('names').replaceChildren();
   for(const e of rows.slice(0,limit)){
-   const slot=node('div'),source=node('a',e.Provider+' ↗');
+   const slot=node('div'),source=node('a',e.Provider+' ↗︎');
    if(e.URL.startsWith('https://')){source.href=e.URL;source.rel='noreferrer'}
    slot.append(copyButton(e.Name),source);el('names').append(slot);
   }
@@ -102,7 +102,7 @@ async function archive(){
   el('lore').replaceChildren();
   el('loreCount').textContent=found.length+' matches';
   for(const c of found.slice(0,all?found.length:3)){
-   const card=node('article'),a=node('a','View source ↗');
+   const card=node('article'),a=node('a','View source ↗︎');
    a.href=c.URL;a.rel='noreferrer';
    card.append(node('h3',c.Key),node('small',c.Date||'Undated'),node('p',c.Text),a);
    el('lore').append(card);
