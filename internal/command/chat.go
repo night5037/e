@@ -1,0 +1,129 @@
+package command
+
+import (
+	"regexp"
+	"strings"
+	"time"
+	"unicode"
+	"unicode/utf8"
+)
+
+var dateUS = regexp.MustCompile(`^\d\d-\d\d-\d{4}$`)
+var dateISO = regexp.MustCompile(`https?://\S+|\b\d{4}-\d\d-\d\d\b`)
+
+func DisplayDates(line string) string {
+	return dateISO.ReplaceAllStringFunc(line, func(v string) string {
+		if len(v) != 10 {
+			return v
+		}
+		if t, e := time.Parse(time.DateOnly, v); e == nil {
+			return t.Format("01-02-2006")
+		}
+		return v
+	})
+}
+func LiveSpec(s Spec) Spec {
+	s.UserSeconds = 3
+	s.GlobalSeconds = min(3, s.GlobalSeconds)
+	switch s.Name {
+	case "cookie":
+		s.Pattern = "[@user]"
+		s.UserSeconds = 0
+		s.GlobalSeconds = 0
+		s.Mode = "Both"
+		s.Purpose = "Open a daily fortune or use -giftcookie @user to give it away."
+	case "remind":
+		s.Aliases = append(s.Aliases, "reminder")
+		s.Purpose = "Use -reminder [@user] [duration] note. Without a duration, deliver on the next chat."
+	case "quiet":
+		s.Aliases = append(s.Aliases, "mute")
+	case "offlinerscore":
+		s.Aliases = append(s.Aliases, "os")
+	case "linklastfm":
+		s.Pattern = "<username>"
+		s.Purpose = "Select a public Last.fm profile for your music lookups."
+	}
+	return s
+}
+func LiveParse(in Input) (Request, error) {
+	raw := in.Text
+	if len(raw) > 2048 || !utf8.ValidString(raw) || strings.IndexFunc(raw, func(r rune) bool { return (r != '\t' && unicode.IsControl(r)) || r == '\u2028' || r == '\u2029' }) >= 0 {
+		return Request{}, ErrUnknown
+	}
+	fields := strings.Fields(raw)
+	if len(fields) == 0 || !strings.HasPrefix(raw, "-") {
+		return Request{}, ErrUnknown
+	}
+	trigger := strings.ToLower(fields[0])
+	switch trigger {
+	case "-os":
+		fields[0] = "-offlinerscore"
+	case "-mute":
+		fields[0] = "-quiet"
+	case "-reminder":
+		fields[0] = "-remind"
+	}
+	spec, ok := Lookup(fields[0][1:])
+	if !ok {
+		return Request{}, ErrUnknown
+	}
+	spec = LiveSpec(spec)
+	fail := func() (Request, error) { return Request{Command: spec}, ErrUsage }
+	args := fields[1:]
+	if spec.Pattern == "[channel]" && len(args) > 0 {
+		args[0] = strings.TrimPrefix(args[0], "@")
+	}
+	if spec.Name == "unset" && len(args) > 0 {
+		args[0] = strings.TrimPrefix(args[0], "#")
+	}
+	if strings.Contains(spec.Pattern, "date") || spec.Name == "thisday" {
+		for i, v := range args {
+			if dateUS.MatchString(v) {
+				t, e := time.Parse("01-02-2006", v)
+				if e != nil {
+					return fail()
+				}
+				args[i] = t.Format(time.DateOnly)
+				if spec.Name == "thisday" {
+					args[i] = v[:5]
+				}
+			}
+		}
+	}
+	if spec.Name == "cookie" && len(args) == 0 && trigger == "-giftcookie" {
+		return fail()
+	}
+	if spec.Name == "cookie" && len(args) > 0 && !strings.HasPrefix(args[0], "@") {
+		args[0] = "@" + args[0]
+	}
+	if spec.Name == "remind" && len(args) > 0 {
+		if strings.HasPrefix(args[0], "@") {
+			if len(args) == 1 || len(args) == 2 && validDelay(args[1]) {
+				args = append(args, "Reminder")
+			}
+			name := "nextchat"
+			if validDelay(args[1]) {
+				name = "reminduser"
+			}
+			spec, _ = Lookup(name)
+			spec = LiveSpec(spec)
+		} else if !validDelay(args[0]) {
+			if argDuration.MatchString(args[0]) || args[0] == "0s" {
+				return fail()
+			}
+			spec.Pattern = "<note>"
+		}
+	}
+	if spec.Name == "timezone" || spec.Name == "steamplayers" || spec.Name == "pokemon" {
+		spec.Pattern = "<text>"
+	}
+	a, ok := parseArgs(spec.Name, spec.Pattern, strings.Join(args, " "))
+	if !ok {
+		return fail()
+	}
+	if spec.Name == "remind" && len(a) == 1 {
+		a = []string{"0s", a[0]}
+	}
+	return Request{ID: in.ID, Login: in.Login, DeliveryID: in.DeliveryID, UserID: in.UserID, Command: spec, Args: a}, nil
+}
+func NewLive(h map[string]Handler) (Router, error) { r, e := New(h); r.live = true; return r, e }

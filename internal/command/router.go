@@ -201,7 +201,10 @@ func Parse(in Input) (Request, error) {
 }
 
 type Handler func(context.Context, Request) (string, error)
-type Router struct{ handlers map[string]Handler }
+type Router struct {
+	handlers map[string]Handler
+	live     bool
+}
 
 // New requires canonical registration so aliases can never bypass a switch.
 func New(handlers map[string]Handler) (Router, error) {
@@ -218,7 +221,11 @@ func New(handlers map[string]Handler) (Router, error) {
 
 // Resolve does not invoke the handler. Chat workers must authorize first.
 func (r Router) Resolve(in Input) (Request, Handler, error) {
-	req, err := Parse(in)
+	parse := Parse
+	if r.live {
+		parse = LiveParse
+	}
+	req, err := parse(in)
 	if err != nil {
 		return req, nil, err
 	}
