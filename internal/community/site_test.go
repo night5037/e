@@ -29,3 +29,29 @@ func TestDirectory(t *testing.T) {
 		}
 	}
 }
+
+func TestPublicBoundary(t *testing.T) {
+	h := Handler(Config{Origin: "https://example.org", Version: "demo"})
+	for _, path := range []string{"/api/v1/archive", "/api/v1/commands", "/api/v1/status"} {
+		for _, method := range []string{"GET", "POST"} {
+			req := httptest.NewRequest(method, "https://example.org"+path, nil)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, req)
+			if method == "GET" && (w.Code != 200 || !json.Valid(w.Body.Bytes())) || method == "POST" && w.Code != 405 {
+				t.Fatal(method, path, w.Code)
+			}
+		}
+	}
+	for _, path := range []string{"/member/data", "/pictures/", "/auth/login", "/try", "/settings/help/on", "/operator", "/diagnostics", "/state", "/quit"} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "https://example.org"+path, nil))
+		if w.Code < 300 {
+			t.Fatal(path, w.Code)
+		}
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "https://wrong.example/", nil))
+	if w.Code != 403 {
+		t.Fatal("host mismatch")
+	}
+}

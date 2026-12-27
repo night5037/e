@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 10, Step 106 in the simulator. Live channel verification is pending.
+Phase 10, Step 107 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -234,6 +234,7 @@ C. Project progress
 104      Filter Emotes by provider and copy a case-sensitive name.
 105      Search Archive for Flight or select Dictionary to see reviewed terms.
 106      Use the Local assistant switch in the desktop dashboard and change test profiles.
+107      Review docs/WEBSITE.md for public routes, hosting and callback setup.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
