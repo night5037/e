@@ -212,7 +212,7 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 		if t.lines == 0 {
 			return "No eligible local messages."
 		}
-		return label + fmt.Sprintf("%s • %.1f%% offline (%d/%d)", target, 100*float64(t.offline)/float64(t.lines), t.offline, t.lines)
+		return label + fmt.Sprintf("%s • %.1f%% offline (%d/%d) • %d offline • %d live", target, 100*float64(t.offline)/float64(t.lines), t.offline, t.lines, t.offline, t.lines-t.offline)
 	case "activity":
 		if t.first == "" {
 			return label + "No recorded activity."

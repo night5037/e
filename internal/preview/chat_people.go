@@ -19,36 +19,53 @@ var chatLogin = regexp.MustCompile(`^[a-z0-9_]{1,25}$`)
 
 func communityUser(user string) bool { return validUser(user) || chatKey.MatchString(user) }
 
-// No files or shared desktop profiles. Only authenticated IDs are state keys.
+// Only authenticated IDs are state keys. No shared desktop profiles.
 // Logins are display labels, never authorization credentials.
 type ChatPeople struct {
-	parents map[int64]parentNote
-	mu      sync.Mutex
-	session Session
-	labels  map[string]string
-	enabled func(string) bool
+	choices    map[string]map[string]bool
+	parents    map[int64]parentNote
+	awayTimers map[string]awayTimer
+	returns    []returnNotice
+	cookies    map[string]cookieWallet
+	cookiePath string
+	mu         sync.Mutex
+	session    Session
+	labels     map[string]string
+	enabled    func(string) bool
 }
 
 func NewChatPeople(enabled func(string) bool) *ChatPeople {
 	return &ChatPeople{labels: map[string]string{}, enabled: enabled, session: Session{history: history.New(), minds: map[string]*mind{}}}
 }
-func (p *ChatPeople) Observe(id string, ordinary bool, cmd, mode string, now time.Time) {
+func (p *ChatPeople) Observe(id string, ordinary bool, cmd, mode string, now time.Time, messageID ...string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	u := "uid_" + id
 	s := &p.session
+	p.defaults(u, now)
 	if ordinary {
-		if s.data.Timers.Incoming[u] {
-			for i, r := range s.data.Timers.Pending {
-				if r.User == u && r.OnChat {
-					s.data.Timers.Pending[i].At = now
-					s.data.Timers.Pending[i].OnChat = false
+		parent := ""
+		if len(messageID) > 0 {
+			parent = messageID[0]
+		}
+		changed := false
+		for i, r := range s.data.Timers.Pending {
+			if r.User == u && r.OnChat && (r.Sender == "" || s.data.Timers.Incoming[u]) {
+				s.data.Timers.Pending[i].At = now
+				s.data.Timers.Pending[i].OnChat = false
+				if item, ok := p.parents[r.ID]; ok && parent != "" {
+					item.parent = parent
+					p.parents[r.ID] = item
 				}
+				changed = true
 			}
+		}
+		if changed {
 			s.data.Timers.sort()
 		}
-		if e := s.away.entries[u]; e != nil && e.returnedAt.IsZero() {
-			e.returnedAt = now
+		p.returnFromAway(u, parent, now)
+		if cmd == "return-only" {
+			return
 		}
 	}
 	days := s.data.Activity.Days[u]
@@ -107,8 +124,23 @@ func (p *ChatPeople) Allowed(ctx context.Context, a, b, name string, opt bool) (
 	defer p.mu.Unlock()
 	s := &p.session
 	u, v := "uid_"+a, "uid_"+b
+	now := time.Now().UTC()
+	p.defaults(u, now)
+	if v != u {
+		p.defaults(v, now)
+	}
+	switch name {
+	case "optin", "optout", "forgetme", "block", "unblock", "privacy", "commands", "unlinklastfm", "unset":
+		return a == b, nil
+	}
+	if p.choices[u] == nil || p.choices[u][name] || p.choices[v][name] {
+		return false, nil
+	}
 	if !p.enabled(name) {
 		return false, nil
+	}
+	if spec, ok := command.Lookup(name); ok && spec.Category == "Music" {
+		return true, nil
 	}
 	if name == "status" {
 		return s.data.Prefs.allowed(v, u, "afk"), nil
@@ -118,6 +150,9 @@ func (p *ChatPeople) Allowed(ctx context.Context, a, b, name string, opt bool) (
 	}
 	switch name {
 	case "nextchat", "reminduser":
+		if a == b {
+			return s.data.Prefs.allowed(u, u, "reminders"), nil
+		}
 		return s.data.accepts(v, u), nil
 	case "gpt", "ask", "explain", "rewrite", "factcheck", "catchup", "summarize":
 		return a == b && s.minds[u] != nil, nil
@@ -160,7 +195,19 @@ func (p *ChatPeople) Handle(ctx context.Context, r command.Request) (string, err
 	} else if p.labels[u] == "" {
 		p.labels[u] = "viewer"
 	}
-	out := p.execute(u, r, time.Now().UTC())
+	now := time.Now().UTC()
+	p.defaults(u, now)
+	if r.SubjectID != "" && r.SubjectID != r.UserID && len(r.Args) > 0 {
+		v := "uid_" + r.SubjectID
+		p.defaults(v, now)
+		if len(p.labels) < 4096 && strings.HasPrefix(r.Args[0], "@") {
+			label := strings.ToLower(strings.TrimPrefix(r.Args[0], "@"))
+			if chatLogin.MatchString(label) {
+				p.labels[v] = label
+			}
+		}
+	}
+	out := p.execute(u, r, now)
 	out = renderKey.ReplaceAllStringFunc(out, func(k string) string {
 		if v := p.labels[k]; v != "" {
 			return v
@@ -198,6 +245,11 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 			return "Choose ai, profile, sharing, cookies, stats, leaderboard or afk."
 		}
 		group := strings.ToLower(args[len(args)-1])
+		if n == "optin" || n == "optout" {
+			if out, handled := p.choose(u, n, group, now); handled {
+				return out
+			}
+		}
 		if group == "incoming" && (n == "optin" || n == "optout") {
 			if n == "optout" {
 				delete(d.Timers.Incoming, u)
@@ -245,6 +297,8 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		}
 		return d.Prefs.command(u, n, args)
 	case "forgetme":
+		p.clearAway(u, now)
+		cookieErr := p.clearCookies(u, true)
 		p.clearTimers(u)
 		d.Activity.forget(u)
 		d.Social.forget(u)
@@ -260,30 +314,44 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 			}
 		}
 		delete(p.labels, u)
+		p.choices[u] = map[string]bool{}
+		for _, spec := range command.Specs() {
+			if p.enabled(spec.Name) {
+				p.choices[u][spec.Name] = true
+			}
+		}
+		if cookieErr != nil {
+			return "Session cleared. Cookie deletion failed. Retry -forgetme."
+		}
 		return "Your session profile, opt-ins, shortcuts and away data were cleared. Twitch chat history is separate."
 	case "mydata":
-		return "This session keeps preferences and features you enable in memory. Use -forgetme to erase them. Never post secrets in chat."
+		return "Profiles and activity are public by default. Use -optout all to disable features or -forgetme to erase your session and cookie counts. The server can retain daily cookie cooldowns across restarts."
 	case "timezone", "compact", "language", "silent", "unping":
 		return d.settings(u, n, first)
 	case "status":
 		return s.away.Status(u, v, now, d.Prefs.allowed(v, u, "afk"))
 	case "back":
-		return s.away.Back(u, now)
+		out := s.away.Back(u, now)
+		p.clearAway(u, now)
+		return out
 	case "quiet":
-		return s.away.Quiet(u, first, now)
+		p.pruneReturns(u, now)
+		return strings.ReplaceAll(s.away.Quiet(u, first, now), "-quiet", "-mute")
 	case "resume":
 		return s.away.Resume(u, now)
 	case "afk", "gn", "brb", "rafk", "awayuntil":
 		if !d.Prefs.allowed(u, u, "afk") {
 			return "Use -optin afk first."
 		}
-		if n == "brb" {
-			return s.away.BRB(u, first, now)
-		}
 		if n == "awayuntil" {
-			return s.away.Until(u, first, strings.Join(args[1:], " "), local)
+			old := s.away.entries[u]
+			out := s.away.Until(u, first, strings.Join(args[1:], " "), local)
+			if s.away.entries[u] != nil && old != s.away.entries[u] {
+				p.startAway(u, r.ID, now)
+			}
+			return out
 		}
-		return s.away.Set(u, n, first, now)
+		return p.setAway(u, n, first, r.ID, now)
 	case "alias", "aliases", "unalias":
 		if n == "alias" && len(args) > 1 {
 			spec, ok := command.Lookup(strings.TrimPrefix(args[1], Prefix))
@@ -296,8 +364,8 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		if n == "profile" && !d.Social.Profiles[v].Shared {
 			return "Use -optin sharing before showing a public profile."
 		}
-		if n == "cookie" && len(d.Social.Gifts) >= 10000 {
-			return "Cookie table full."
+		if n == "cookie" || n == "cookies" || n == "cookiestats" {
+			return p.fortune(u, v, n, len(args) > 0, now)
 		}
 		return d.Social.command(u, n, args, now)
 	case "titlebadge":

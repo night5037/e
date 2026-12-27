@@ -12,9 +12,9 @@ import (
 const TimerNames = "remind reminders unset remindat snooze reschedule repeatreminder reminduser nextchat nextreminder pausealerts unpausealerts clockformat"
 
 type parentNote struct {
-	parent string
-	recent localReminder
-	until  time.Time
+	parent, command string
+	recent          localReminder
+	until           time.Time
 }
 
 func (p *ChatPeople) pruneTimers(now time.Time) {
@@ -53,12 +53,26 @@ func (p *ChatPeople) timer(u, v string, r command.Request, args []string, now ti
 		if !safeAwayNote(note) || privateText.MatchString(note) || len([]rune(note)) > 220 {
 			return "Use a short public note without links, mentions or private information."
 		}
-		if n == "reminduser" || n == "nextchat" {
+		if (n == "remind" && args[0] == "0s") || (n == "nextchat" && v == u) {
+			out = t.add(localReminder{User: u, Note: note, OnChat: true})
+		} else if n == "reminduser" && v == u {
+			out = t.command(u, "remind", args[1:], now)
+		} else if n == "reminduser" || n == "nextchat" {
 			args[0] = "@" + v
 			out = d.shared(u, n, args, now)
 		} else {
 			out = t.command(u, n, args, now)
 		}
+	case "unset":
+		id, _ := strconv.ParseInt(args[0], 10, 64)
+		for i, item := range t.Pending {
+			if item.ID == id && (item.Sender == u || item.User == u) {
+				t.Pending = slices.Delete(t.Pending, i, i+1)
+				delete(p.parents, id)
+				return fmt.Sprintf("Reminder #%d canceled.", id)
+			}
+		}
+		return "No matching pending reminder."
 	case "snooze":
 		id, _ := strconv.ParseInt(args[0], 10, 64)
 		item := p.parents[id]
@@ -76,8 +90,8 @@ func (p *ChatPeople) timer(u, v string, r command.Request, args []string, now ti
 		out = t.command(u, n, args, now)
 	}
 	if t.Last != before {
-		p.parents[t.Last] = parentNote{parent: r.ID}
-		out += " Public • until bot restart."
+		p.parents[t.Last] = parentNote{parent: r.ID, command: n}
+		out += fmt.Sprintf(" Cancel with -unset %d • Public until restart.", t.Last)
 	}
 	return out
 }
@@ -98,6 +112,15 @@ func (p *ChatPeople) NextDue(now time.Time) (string, string) {
 	defer p.mu.Unlock()
 	d := &p.session.data
 	t := &d.Timers
+	p.pruneReturns("", now)
+	for len(p.returns) > 0 {
+		notice := p.returns[0]
+		p.returns = slices.Delete(p.returns, 0, 1)
+		e := p.session.away.entries[notice.user]
+		if e != nil && !e.returnedAt.IsZero() && !p.session.away.quietUntil[notice.user].After(now) && d.Prefs.allowed(notice.user, notice.user, "afk") {
+			return notice.parent, notice.text
+		}
+	}
 	if len(p.parents) == 0 {
 		return "", ""
 	}
@@ -107,7 +130,7 @@ func (p *ChatPeople) NextDue(now time.Time) (string, string) {
 			continue
 		}
 		item := p.parents[r.ID]
-		if item.parent == "" || !d.Prefs.allowed(r.User, r.User, "reminders") || r.Sender != "" && !d.accepts(r.User, r.Sender) {
+		if item.parent == "" || p.choices[r.User][item.command] || p.choices[r.Sender][item.command] || !d.Prefs.allowed(r.User, r.User, "reminders") || r.Sender != "" && !d.accepts(r.User, r.Sender) {
 			t.Pending = slices.Delete(t.Pending, i, i+1)
 			delete(p.parents, r.ID)
 			return "", ""

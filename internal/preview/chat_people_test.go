@@ -30,6 +30,7 @@ func TestTwitchIdentityIsolation(t *testing.T) {
 		run(id, "optin cookies", id)
 	}
 	run("42", "bio testing", "42")
+	run("42", "optout sharing", "42")
 	if strings.Contains(run("43", "profile @user42", "42"), "testing") {
 		t.Fatal("private profile visible")
 	}

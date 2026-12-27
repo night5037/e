@@ -147,7 +147,11 @@ func (s *Session) reserve(user string, now time.Time) bool {
 		s.assistantUsage = map[string][]time.Time{}
 	}
 	times := slices.DeleteFunc(s.assistantUsage[user], func(t time.Time) bool { return now.Sub(t) >= time.Minute })
-	if len(times) >= 12 {
+	limit := 12
+	if chatKey.MatchString(user) {
+		limit = 20
+	}
+	if len(times) >= limit {
 		return false
 	}
 	s.assistantUsage[user] = append(times, now)
