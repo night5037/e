@@ -26,7 +26,7 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 			out.Message = "Profiles are disabled."
 			return out
 		}
-		p, ok := s.data.Social.Profiles[user]
+		p, ok := s.data.withCurrentBadges(now).Social.Profiles[user]
 		if !ok {
 			out.Message = "Use ~optin profile to create your private card."
 			return out

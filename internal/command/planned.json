@@ -1,7 +1,4 @@
 [
-  {"number": 60, "category": "Achievements", "command": "achievements", "aliases": [], "arguments": "[page]", "purpose": "Show your unlocked community milestones.", "stage": "Planned", "mode": "Both", "access": "Opt-in", "global_s": 3, "user_s": 15},
-  {"number": 61, "category": "Achievements", "command": "progress", "aliases": [], "arguments": "<achievement>", "purpose": "Check progress toward a listed milestone.", "stage": "Planned", "mode": "Both", "access": "Opt-in", "global_s": 3, "user_s": 15},
-  {"number": 62, "category": "Achievements", "command": "milestones", "aliases": [], "arguments": "[page]", "purpose": "List public achievement criteria.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 5, "user_s": 20},
   {"number": 68, "category": "Community", "command": "suggest", "aliases": [], "arguments": "<idea>", "purpose": "Send a public idea to the bot owner's review queue.", "stage": "Planned", "mode": "Offline", "access": "Anyone", "global_s": 5, "user_s": 120},
   {"number": 69, "category": "Community", "command": "withdraw", "aliases": [], "arguments": "<id>", "purpose": "Remove your own pending suggestion.", "stage": "Planned", "mode": "Both", "access": "Self", "global_s": 2, "user_s": 10},
   {"number": 70, "category": "Community", "command": "noticeboard", "aliases": ["board"], "arguments": "", "purpose": "Show the latest approved community notice.", "stage": "Planned", "mode": "Both", "access": "Anyone", "global_s": 10, "user_s": 30},

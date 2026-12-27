@@ -2,6 +2,7 @@
 package commands
 
 import (
+	"github.com/night5037/e/internal/commands/achievements"
 	"github.com/night5037/e/internal/commands/aliases"
 	"github.com/night5037/e/internal/commands/anime"
 	"github.com/night5037/e/internal/commands/api"
@@ -30,6 +31,9 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		achievements.Achievements{},
+		achievements.Progress{},
+		achievements.Milestones{},
 		polls.Poll{},
 		polls.Vote{},
 		polls.PollStatus{},

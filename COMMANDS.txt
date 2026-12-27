@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 188 commands run locally as @you or @guest.
-Planned   47 entries have syntax checks only. Chat is offline.
+Preview   These 191 commands run locally as @you or @guest.
+Planned   44 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -287,7 +287,7 @@ PROFILES
 
 043  ~titlebadge <title>    [Preview]
      Equip an earned profile title.
-     Example  ~titlebadge Night Owl
+     Example  ~titlebadge Regular
      Access   Opt-in
 
 044  ~joindate    [Preview]
@@ -381,17 +381,17 @@ COOKIES
 ACHIEVEMENTS
 ============
 
-060  ~achievements [page]    [Planned]
+060  ~achievements [page]    [Preview]
      Show your unlocked community milestones.
      Example  ~achievements 1
      Access   Opt-in
 
-061  ~progress <achievement>    [Planned]
+061  ~progress <achievement>    [Preview]
      Check progress toward a listed milestone.
      Example  ~progress Regular
      Access   Opt-in
 
-062  ~milestones [page]    [Planned]
+062  ~milestones [page]    [Preview]
      List public achievement criteria.
      Example  ~milestones 1
 

@@ -125,6 +125,7 @@ func (s *Session) Forget(user, confirmation string) error {
 		delete(d.People, user)
 		d.Shortcuts.forget(user)
 		d.Social.forget(user)
+		d.validateBadges(time.Now())
 		d.Activity.forget(user)
 		for k := range d.Prefs.Denied {
 			if k.target == user {

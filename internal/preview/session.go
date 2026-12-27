@@ -178,7 +178,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return Try(ctx, line, ping, commands)
 	}
 	shared := spec.Access == api.OptIn && (name == "reminduser" || name == "nextchat")
-	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats || spec.Category == api.CategoryMusic)
+	social := spec.Access == api.OptIn && (spec.Category == api.CategoryCookies || spec.Category == api.CategoryProfiles || spec.Category == api.CategoryStats || spec.Category == api.CategoryMusic || spec.Category == api.CategoryAchievements)
 	ownerPoll := s.desktopPolls && user == "you" && spec.Access == api.Owner && spec.Category == api.CategoryPolls
 	if !ownerPoll && spec.Access != api.Anyone && spec.Access != api.Self && !shared && !social || !s.data.Controls.available(spec) {
 		return "", "Unavailable in this preview."
@@ -194,6 +194,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Awards:  func() string { return s.data.awards(user, name, r.Args, now) },
 		Polls:   func() string { return s.polls.command(user, name, r.Args, now) },
 		Games:   func() string { return s.table.Command(user, name, r.Args, now) },
 		Quiz:    func() string { return s.quiz.Command(user, name, r.Args, now) },
@@ -230,7 +231,14 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		Privacy: func() (string, string) { return privacyInfo(name), "" },
 		Twitch:  func() (string, string) { return s.twitch(user, name, r.Args, now), "" },
 		Social: func() (string, string) {
-			if name == "cookie" || name == "bio" || name == "clearbio" || name == "titlebadge" || name == "profilecolor" {
+			if name == "titlebadge" {
+				return s.commitAction(func(d *channelData) string { return d.badge(user, r.Args[0], now) })
+			}
+			if name == "profile" {
+				d := s.data.withCurrentBadges(now)
+				return d.Social.command(user, name, r.Args, now), ""
+			}
+			if name == "cookie" || name == "bio" || name == "clearbio" || name == "profilecolor" {
 				return s.commitAction(func(d *channelData) string { return d.Social.command(user, name, r.Args, now) })
 			}
 			return s.data.Social.command(user, name, r.Args, now), ""
@@ -266,6 +274,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 				return "", "Choose @you or @guest in this test channel."
 			}
 			reply, diag := s.commitAction(func(d *channelData) string {
+				defer d.validateBadges(now)
 				if answer, handled := d.Activity.preference(user, name, r.Args); handled {
 					return answer
 				}

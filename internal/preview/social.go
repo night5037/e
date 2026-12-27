@@ -137,7 +137,7 @@ func (s *socialState) removeCookies(user string) {
 		}
 	}
 	for id, p := range s.Profiles {
-		if p.Badge != "" && s.sent(id) == 0 {
+		if p.Badge == "Cookie Giver" && s.sent(id) == 0 {
 			p.Badge = ""
 			s.Profiles[id] = p
 		}
