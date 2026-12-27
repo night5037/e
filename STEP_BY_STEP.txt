@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 8, Step 077 in the simulator. Live channel verification is pending.
+Phase 8, Step 078 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -198,6 +198,8 @@ C. Project progress
          dates and first and last observed dates are shown separately.
 077      ~optin leaderboard includes retained totals in rankings and recaps.
          ~optout leaderboard removes them. ~optout stats erases them.
+078      Choose Community month for a UTC recap of participating profiles.
+         Blocked profiles are excluded. A blank month selects the current month.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

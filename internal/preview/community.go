@@ -20,13 +20,30 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 		out.Message = "Select a test profile."
 		return out
 	}
+	commit := func(fn func(*channelData) string) string {
+		reply, diag := s.commitAction(fn)
+		if diag != "" {
+			return diag
+		}
+		return reply
+	}
+	if (action == "monthly" || action == "join") && s.data.Controls.Disabled[s.data.Controls.mode()+"/stats"] {
+		out.Message = "Stats disabled."
+		return out
+	}
 	switch action {
+	case "monthly":
+		if !s.data.Activity.Listed[user] {
+			out.Message = "Join rankings to view the community recap."
+			return out
+		}
+		out.Message = s.data.Activity.monthly(user, value, now)
 	case "join", "leave":
 		name := "optout"
 		if action == "join" {
 			name = "optin"
 		}
-		out.Message, _ = s.commitAction(func(d *channelData) string {
+		out.Message = commit(func(d *channelData) string {
 			msg, _ := d.Activity.preference(user, name, []string{"leaderboard"})
 			return msg
 		})
