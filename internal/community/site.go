@@ -10,7 +10,10 @@ import (
 	"strings"
 )
 
-type Config struct{ Origin, ClientID, OwnerID, Version string }
+type Config struct {
+	Origin, ClientID, OwnerID, Version string
+	ChatStatus                         func() string
+}
 
 func jsonReply(w http.ResponseWriter, v any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -41,7 +44,11 @@ func Handler(cfg Config) http.Handler {
 		})
 	}
 	mux.HandleFunc("GET /api/v1/status", func(w http.ResponseWriter, r *http.Request) {
-		jsonReply(w, map[string]string{"version": cfg.Version, "site": "Online", "twitch": "Disabled"})
+		state := "Disabled"
+		if cfg.ChatStatus != nil {
+			state = cfg.ChatStatus()
+		}
+		jsonReply(w, map[string]string{"version": cfg.Version, "site": "Online", "twitch": state})
 	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")

@@ -28,7 +28,7 @@ import (
 //go:embed ui/*
 var assets embed.FS
 
-const Version = "0.0.21"
+const Version = "0.0.22"
 const marker = "ragegpt-local-preview/" + Version
 
 var ErrSettings = errors.New("cannot load config.local.json")
@@ -422,6 +422,9 @@ func serve(ctx context.Context, path string, cfg config.Config, open func(string
 // RunContainer is for the isolated Docker network only. The published host
 // and browser Origin stay fixed even though Docker forwards over a bridge.
 func RunContainer(ctx context.Context, dir string) error {
+	return RunContainerReady(ctx, dir, func(string) error { return nil })
+}
+func RunContainerReady(ctx context.Context, dir string, ready func(string) error) error {
 	path := filepath.Join(dir, "config.local.json")
 	cfg, err := config.Load(path)
 	if err != nil || cfg.Port != 37989 {
@@ -439,7 +442,7 @@ func RunContainer(ctx context.Context, dir string) error {
 	if err != nil {
 		return ErrBusy
 	}
-	return serveListener(ctx, path, cfg, func(string) error { return nil }, ln, "127.0.0.1:"+strconv.Itoa(port), true)
+	return serveListener(ctx, path, cfg, ready, ln, "127.0.0.1:"+strconv.Itoa(port), true)
 }
 
 func serveListener(ctx context.Context, path string, cfg config.Config, open func(string) error, ln net.Listener, host string, backups bool) error {

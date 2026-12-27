@@ -43,4 +43,10 @@
 !internal/history/*.go
 !internal/potat/*.go
 !internal/jaylen/*.go
+!cmd/rageserver/bot_linux.go
+!internal/eventsub/*.go
+!internal/policy/*.go
+!internal/live/*.go
+!internal/twitchauth/*.go
+!internal/cloudlogin/*.go
 **/*_test.go

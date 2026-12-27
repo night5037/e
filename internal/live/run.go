@@ -19,7 +19,7 @@ import (
 	"github.com/night5037/e/internal/yrg"
 )
 
-const Names = "ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch"
+const Names = "ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
 
 var liveHandlers map[string]command.Handler
 
@@ -41,6 +41,9 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 	name := r.Command.Name
 	if !allowed(name) || r.Command.Access != "Anyone" || r.Command.Mode != "Both" {
 		return "", command.ErrDisabled
+	}
+	if strings.Contains(" "+PublicNames+" ", " "+name+" ") {
+		return publicAnswer(ctx, r)
 	}
 	switch name {
 	case "ping":

@@ -1,0 +1,92 @@
+package main
+
+import (
+	"context"
+	"encoding/hex"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sync"
+	_ "time/tzdata"
+
+	"github.com/night5037/e/internal/cloudlogin"
+	"github.com/night5037/e/internal/community"
+	"github.com/night5037/e/internal/eventsub"
+	"github.com/night5037/e/internal/live"
+	"github.com/night5037/e/internal/preview"
+	"github.com/night5037/e/internal/twitchauth"
+)
+
+// Only the public site and a key-gated Twitch consent flow share this port.
+func website(ctx context.Context, cfg community.Config, dir string, wg *sync.WaitGroup) http.Handler {
+	if os.Getenv("RAGEGPT_CHAT_CHANNEL") != preview.Channel {
+		return community.Handler(cfg)
+	}
+	client, secret := os.Getenv("RAGEGPT_BOT_CLIENT_ID"), os.Getenv("RAGEGPT_BOT_CONNECT_KEY")
+	key, err := hex.DecodeString(os.Getenv("RAGEGPT_BOT_VAULT_KEY"))
+	path := filepath.Join(dir, "bot.vault")
+	auth, e := twitchauth.New(client, eventsub.BotID, path, key)
+	if err != nil || e != nil || !auth.CloudConfigured(cfg.Origin, client) || !regexp.MustCompile("^[A-Za-z0-9_-]{32,128}$").MatchString(secret) {
+		return community.Handler(cfg)
+	}
+	var mu sync.Mutex
+	var running *live.Chat
+	state := "Awaiting authorization"
+	cfg.ChatStatus = func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		if running != nil {
+			return running.Status().State
+		}
+		return state
+	}
+	requests := make(chan *live.Chat, 1)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case c := <-requests:
+				_ = c.Run(ctx, auth)
+				mu.Lock()
+				running = nil
+				state = "Stopped · check authorization"
+				mu.Unlock()
+			}
+		}
+	}()
+	start := func() {
+		mu.Lock()
+		defer mu.Unlock()
+		if running != nil || ctx.Err() != nil {
+			return
+		}
+		c, err := live.New(preview.BroadcasterID)
+		if err != nil {
+			return
+		}
+		running = c
+		requests <- c
+	}
+	mux := http.NewServeMux()
+	login := http.NewServeMux()
+	cloudlogin.Register(login, cfg.Origin, secret, client, auth, start)
+	mux.HandleFunc("/bot/", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		busy := running != nil
+		mu.Unlock()
+		if busy {
+			http.Error(w, "Chat already started.", http.StatusConflict)
+			return
+		}
+		login.ServeHTTP(w, r)
+	})
+	mux.Handle("/", community.Handler(cfg))
+	if info, err := os.Lstat(path); err == nil && info.Mode().IsRegular() {
+		start()
+	}
+	return mux
+}

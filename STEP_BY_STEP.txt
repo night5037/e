@@ -1,15 +1,15 @@
 RageGPT | Step-by-step guide
 ============================
-
+Phase 11 follow-up. Windows replies confirmed by the operator. Cloud sign-in required.
 Phase 11, Step 123 in the private preview. Live Twitch verification is pending.
 No download is needed to review the project. You can test the dashboard
-offline before you sign in. Only the separate live chat controls can start real replies.
+offline before you sign in. See B3 for cloud replies.
 
 A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.21.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.22.exe.
 2. Your default browser opens the local dashboard. Type -ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try -help cancel. It should show the syntax for -unset <id>.
@@ -93,20 +93,39 @@ B2. Live Twitch chat test on Windows
    The bot ignores its own messages. Wait 10 seconds between -ping tests.
 4. Try -help or -calc 6*7. Live commands are -ping, -commands, -botstatus,
    -calculate, -convert, -lore, -dictionary, -pit, -throwback, -thisday,
-   -era, -collabs, -source, -timeline and -loresearch. Aliases include
-   -help, -calc and -yrgdict. The default date for -thisday uses UTC.
+   -era, -collabs, -source, -timeline, -loresearch, -time, -timeconvert, -until, -weekday, -channel,
+   -schedule, -channelid, -vods, -privacy and -changelog. Aliases include
+   -help, -calc, -localtime, -tzconvert and -yrgdict. The default date for -thisday uses UTC.
 5. Use Stop chat before switching channels. Only use #yourragegaming
    with channel permission. Select it, type yourragegaming and explicitly
    confirm public replies. The bot has a regular chatter role.
 6. Use Stop chat then Quit helper when done. Closing the tab requests
    a stop. Losing the page heartbeat stops chat after about 100 seconds.
    If the helper is already running, return to http://127.0.0.1:37991/chat.
-   Dashboard pause and quit affect the simulator only. Railway stays offline.
+   Dashboard pause and quit affect the simulator only.
 
 Commands seen counts accepted prefixed messages, including unknown commands.
 Sent counts Twitch confirmations. Failed includes rejected or unconfirmed sends.
 A rejected reply is not automatically repeated. If authorization fails,
 stop and sign in again with the same Client ID and RageGPT account.
+B3. Run on Railway with permission in #yourragegaming
+-----------------------------------------------------
+1. Stop chat in the Windows helper and quit it. Keep other senders off.
+2. In https://dev.twitch.tv/console/apps manage the RageGPT public app.
+   Add and save this exact redirect alongside your existing local redirect
+   https://ragegpt-production.up.railway.app/bot/callback
+3. In Railway open the service Variables. Copy RAGEGPT_BOT_CONNECT_KEY
+   privately. Never share this key. Leave RAGEGPT_BOT_VAULT_KEY alone.
+4. Visit https://ragegpt-production.up.railway.app/bot/connect while
+   signed in as RageGPT, enter the operator key, confirm and authorize.
+   Check https://ragegpt-production.up.railway.app/#status after 31 seconds.
+   Choose Recheck. Once Ready, test -ping from a different account.
+5. The encrypted grant lives on /data. Keep one replica and one volume.
+   To stop cloud replies set RAGEGPT_CHAT_CHANNEL to off and deploy.
+   Confirm Disabled before running Windows. To resume set it back to
+   yourragegaming and deploy. Revoke access on Twitch if needed.
+   Hosting depends on available Railway credits and service uptime.
+
 
 Recovery quick reference
 ------------------------
@@ -285,7 +304,7 @@ C. Project progress
 120      Run 300 monitored cycles with forced recovery and add memory and latency measurements.
 121      Document Windows setup, incident handling, retention and rollback in docs/OPERATIONS.md.
 122      Record test results and remaining launch requirements in docs/READINESS.md.
-123      Verify the private v0.0.21 deployment and retain the previous Railway revision for rollback.
+123      Verify the private v0.0.22 deployment and retain the previous Railway revision for rollback.
 Try the new features
 --------------------
 * Use -tz America/New_York, -clockformat 12h and -reminders. Use -tz auto
@@ -313,7 +332,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.21.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.22.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 
@@ -333,7 +352,7 @@ E. Updating or rolling back on Windows
    consent or alert holds can upgrade channel.local.json to format 2.
    Saved shortcuts, preferences and custom controls can use format 3.
    v0.0.16 reads up to format 4. Saving a profile, stats or suggestions
-   in v0.0.21 uses format 5. Existing cards and activity become private
+   in v0.0.22 uses format 5. Existing cards and activity become private
    on upgrade. Older versions may expose data under their older rules.
    Keep the newer files intact. Recover a separate pre-upgrade backup
    supported by the version you want to run.

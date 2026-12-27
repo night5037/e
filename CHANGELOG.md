@@ -1,5 +1,9 @@
 # RageGPT release notes
 
+## 0.0.22 · Dash commands and cloud sign-in
+
+Use -ping on Windows and Twitch. Existing saved shortcuts migrate automatically. Ten more commands bring the live list to 25. The community site shows live availability and a separate cloud authorization flow starts one sender for yourragegaming. See section B3 in STEP_BY_STEP.txt.
+
 ## 0.0.21 · Production readiness checks
 
 Improved busy chat handling, reduced dashboard polling allocations, added idle profile expiry and honored dated Lurkology retry windows. See the [readiness report](docs/READINESS.md) and [operator guide](docs/OPERATIONS.md). Live Twitch testing is still pending.

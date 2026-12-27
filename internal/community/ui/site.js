@@ -5,7 +5,7 @@ async function api(url,method='GET'){
  if(!response.ok) throw Error('Request unavailable');
  return response.status===204?null:response.json();
 }
-api('/api/v1/status').then(s=>el('health').textContent='Website online · v'+s.version).catch(()=>el('health').textContent='Unable to check website status.');
+api('/api/v1/status').then(s=>el('health').textContent='Website online · v'+s.version+' · Twitch chat · '+s.twitch).catch(()=>el('health').textContent='Unable to check website status.');
 function node(tag,text,cls){
  const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n;
 }
@@ -37,7 +37,7 @@ async function directory(){
  key.append(node('h3','-'+c.command),node('span',c.category));
  card.append(key,node('p',c.purpose));
  if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'-'+a).join(' · ')));
- card.append(node('small',c.mode+' · '+c.access),copyButton(c.example));el('results').append(card);
+ card.append(node('small',(c.live?'Twitch + desktop':'Desktop')+' · '+c.mode+' · '+c.access),copyButton(c.example));el('results').append(card);
  }
  el('page').textContent=rows.length?(page+1)+' / '+Math.ceil(rows.length/9):'0 / 0';
  el('prev').disabled=!page;el('next').disabled=start+9>=rows.length;
@@ -128,7 +128,7 @@ el('recheck').onclick=async()=>{
  el('recheck').disabled=true;
  try{
   const status=await api('/api/v1/status');
-  el('health').textContent='Website online · v'+status.version;
+  el('health').textContent='Website online · v'+status.version+' · Twitch chat · '+status.twitch;
   await emoteList();
  }catch{el('health').textContent='Unable to verify service status.'}
  finally{el('recheck').disabled=false}

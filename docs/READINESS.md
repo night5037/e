@@ -1,4 +1,4 @@
-# Phase 11 · v0.0.21 release candidate
+# Phase 11 · v0.0.22 release candidate
 
 The candidate is eligible for private simulator deployment after the candidate passes CI. Public Twitch production sign-off remains pending. The v1.0.0 target is reserved for a validated release.
 
@@ -6,7 +6,7 @@ The candidate is eligible for private simulator deployment after the candidate p
 
 | Step | Evidence |
 | --- | --- |
-| 111 | TestProductionRoutes checks all 256 canonical names and 52 aliases against the registry, including permission and mode. Only 15 commands and 3 aliases route to live handlers. TestEveryDashboardTrigger checks the local preview. |
+| 111 | TestProductionRoutes checks all 256 canonical names and 52 aliases against the registry, including permission and mode. Only 25 commands and 5 aliases route to live handlers. TestEveryDashboardTrigger checks the local preview. |
 | 112 | TestRefreshFailureMatrix exercises Lurkology timeouts, invalid responses, access denial, HTTP 429 with a dated retry window, outages and expired data. Other provider suites use their own fixtures. No production provider availability is implied. |
 | 113 | The [PostgreSQL CI run](https://github.com/night5037/e/actions/runs/52102271022) exercised a failed migration batch, clean retry, changed replay input and duplicate receipt rejection. The deployed simulator uses JSON files. |
 | 114 | Idle member profiles now expire without another page request. Fake-clock tests cover renewal, erasure and recreation. Operator backups can still contain deleted data. |
@@ -35,12 +35,12 @@ python3 scripts/soak.py /tmp/ragegpt-preview --seconds 300
 
 ## Outstanding before a public release
 
-- Confirm a genuine Twitch account login, a single threaded response to -ping in #ragegpt, reconnection and a clean stop. No real messages were sent during this review.
-- The Windows helper requires an open control tab. Railway hosts the private preview with Twitch disabled. A five-minute run cannot establish 24/7 availability.
+- The operator confirmed Twitch replies on Windows. Verify the new dash prefix, reconnect and stop on Railway after authorization.
+- The Windows helper requires an open control tab. Railway runs a separate sender after authorization. A five-minute run cannot establish 24/7 availability.
 - 214 commands have preview handlers. The remaining 42 directory entries are planned or under access review. Simulator profiles cannot safely represent real Twitch viewers.
-- Website sign-in requires a registered callback and a live account check. No public domain was enabled. Member data and pictures are temporary. Same-volume backups cannot recover a lost volume.
+- Website sign-in requires a registered callback and a live account check. The public domain targets only the community listener. Member data and pictures are temporary. Same-volume backups cannot recover a lost volume.
 
-## Private deployment record
+## Historical private deployment record for v0.0.21
 
 All five required [candidate CI jobs](https://github.com/night5037/e/actions/runs/52102802409) passed. The tag-only prerelease job was skipped. The candidate soak ran 300 cycles over 300.2 seconds. Median local cycle time was 3.73 ms, p95 was 20.63 ms and the slowest was 42 ms. Linux resident memory began at 13,928 KiB, peaked at 16,612 KiB and finished at 16,300 KiB. Both forced-exit recovery checks passed. The full loopback check produced one threaded Pong! for two copies of the same notification.
 
