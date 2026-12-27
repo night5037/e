@@ -84,3 +84,23 @@ func TestPrivateTopics(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestSharedBudget(t *testing.T) {
+	s, _ := OpenSession("")
+	n := time.Now()
+	run := func(q string) string { r, _ := s.Try(context.Background(), "you", q, true, true, n); return r }
+	run("~optin ai")
+	for range 6 {
+		run("~ask yrg")
+		run("@RageGPT yrg")
+	}
+	run("~optout ai")
+	run("~optin ai")
+	if run("@RageGPT yrg") != "" || !strings.Contains(run("~ask yrg"), "limit") {
+		t.Fatal("limit bypass")
+	}
+	n = n.Add(time.Minute)
+	if !strings.Contains(run("~ask yrg"), "Gang") {
+		t.Fatal("not reset")
+	}
+}

@@ -158,6 +158,7 @@ func (s *Session) Forget(user, confirmation string) error {
 	}
 	s.music.Unlink(user)
 	delete(s.minds, user)
+	delete(s.assistantUsage, user)
 	s.away.clear(user)
 	delete(s.away.quietUntil, user)
 	for _, e := range s.away.entries {

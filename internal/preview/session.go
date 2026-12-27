@@ -43,30 +43,31 @@ const ChannelVersion = 5
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
-	minds        map[string]*mind
-	polls        pollState
-	desktopPolls bool
-	table        play.State
-	quiz         quiz.State
-	translator   *translation.Client
-	words        *words.Client
-	screen       *screen.Client
-	anime        *anime.Client
-	games        *gameinfo.Client
-	conditions   *weather.Client
-	basketball   *nba.Client
-	music        *lastfm.Client
-	franker      *ffz.Client
-	better       *bttv.Client
-	seven        *seventv.Client
-	history      *history.Client
-	potat        *potat.Client
-	events       *jaylen.Client
-	analytics    *lurkology.Client
-	path         string
-	away         awayState
-	data         channelData
-	recent       map[string][]localReminder
+	assistantUsage map[string][]time.Time
+	minds          map[string]*mind
+	polls          pollState
+	desktopPolls   bool
+	table          play.State
+	quiz           quiz.State
+	translator     *translation.Client
+	words          *words.Client
+	screen         *screen.Client
+	anime          *anime.Client
+	games          *gameinfo.Client
+	conditions     *weather.Client
+	basketball     *nba.Client
+	music          *lastfm.Client
+	franker        *ffz.Client
+	better         *bttv.Client
+	seven          *seventv.Client
+	history        *history.Client
+	potat          *potat.Client
+	events         *jaylen.Client
+	analytics      *lurkology.Client
+	path           string
+	away           awayState
+	data           channelData
+	recent         map[string][]localReminder
 }
 
 type channelData struct {

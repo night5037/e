@@ -45,6 +45,9 @@ func (s *Session) mention(user, line string, now time.Time) string {
 	if s.data.Controls.Disabled[s.data.Controls.mode()+"/ai"] {
 		return ""
 	}
+	if privateText.MatchString(q) || !s.reserve(user, now) {
+		return ""
+	}
 	return m.answer(q, now)
 }
 func (m *mind) answer(q string, now time.Time) string {
@@ -62,13 +65,16 @@ func (m *mind) answer(q string, now time.Time) string {
 	return result
 }
 
-var privateText = regexp.MustCompile("(?i)@|https?[:/]|www[.]|[0-9]{6}|password|passcode|token|secret|api[ _-]?key|address|phone|[~|]")
+var privateText = regexp.MustCompile("(?i)@|https?[:/]|www[.]|[0-9]{6}|[0-9]([ .()-]*[0-9]){6}|password|passcode|token|secret|api[ _-]?key|address|phone|[~|]")
 var arithmetic = regexp.MustCompile("^[0-9 +*/().-]+$")
 
 func (s *Session) assist(user, name, q string, now time.Time) string {
 	m := s.minds[user]
 	if m == nil {
 		return "Use ~optin ai for local answers. No messages go to an AI provider."
+	}
+	if !s.reserve(user, now) {
+		return "Assistant limit reached. Try again in a minute."
 	}
 	if len(q) > 500 || privateText.MatchString(q) {
 		return "Use short public text without links, handles or credentials."
@@ -132,4 +138,18 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		}
 	}
 	return m.answer(q, now)
+}
+
+// Sliding per-profile limit shared by mentions and explicit requests.
+// Toggling consent cannot refill it. No request text is logged.
+func (s *Session) reserve(user string, now time.Time) bool {
+	if s.assistantUsage == nil {
+		s.assistantUsage = map[string][]time.Time{}
+	}
+	times := slices.DeleteFunc(s.assistantUsage[user], func(t time.Time) bool { return now.Sub(t) >= time.Minute })
+	if len(times) >= 12 {
+		return false
+	}
+	s.assistantUsage[user] = append(times, now)
+	return true
 }
