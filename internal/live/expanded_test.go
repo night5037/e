@@ -55,6 +55,14 @@ func TestExpanded(t *testing.T) {
 	if !strings.Contains(run("44", "place 2"), "Both seats") {
 		t.Fatal("seat stolen")
 	}
+	for _, cmd := range []string{"commands", "help"} {
+		if got := run("42", cmd); !strings.HasSuffix(got, "https://ragegpt-production.up.railway.app/?view=all#commands") {
+			t.Fatalf("%s: %s", cmd, got)
+		}
+	}
+	if !strings.Contains(run("42", "help ping"), "-ping") {
+		t.Fatal("command lookup")
+	}
 	if !strings.Contains(run("42", "commands 2"), "2/") {
 		t.Fatal("paging")
 	}

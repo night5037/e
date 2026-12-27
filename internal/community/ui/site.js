@@ -26,16 +26,22 @@ async function directory(){
  const scope=el('scope');
  el('availability').textContent=commands.filter(c=>c.live).length+' Twitch · '+commands.length+' desktop';
  for(const c of [...new Set(commands.map(x=>x.category))].sort())category.add(new Option(c,c));
+ const full=new URLSearchParams(location.search).get('view')==='all';
+ const size=full?Math.max(1,commands.length):9;
+ if(full){
+  scope.value='all';
+  el('prev').parentElement.style.display='none';
+ }
  let page=0;
  function render(){
  const q=query.value.trim().toLowerCase().replace(/^-/,'');
  const available=commands.filter(c=>scope.value==='all'||(scope.value==='live')===c.live);
  el('total').textContent=available.length;
  const rows=available.filter(c=>(!category.value||c.category===category.value)&&[c.command,...(c.aliases||[]),c.purpose,c.category].join(' ').toLowerCase().includes(q));
- const start=page*9;
- el('found').textContent=rows.length?'Showing '+(start+1)+'–'+Math.min(rows.length,start+9)+' of '+rows.length:'No matches. Try another term or category.';
+ const start=page*size;
+ el('found').textContent=rows.length?'Showing '+(start+1)+'–'+Math.min(rows.length,start+size)+' of '+rows.length:'No matches. Try another term or category.';
  el('results').replaceChildren();
- for(const c of rows.slice(start,start+9)){
+ for(const c of rows.slice(start,start+size)){
  const card=node('article'), key=node('div','','key');
  key.append(node('h3','-'+c.command),node('span',c.category));
  card.append(key,node('p',c.purpose));
@@ -46,8 +52,8 @@ async function directory(){
  }
  card.append(node('small',(c.live?'Twitch + desktop':'Desktop')+' · '+c.mode+' · '+c.access),copyButton(c.example));el('results').append(card);
  }
- el('page').textContent=rows.length?(page+1)+' / '+Math.ceil(rows.length/9):'0 / 0';
- el('prev').disabled=!page;el('next').disabled=start+9>=rows.length;
+ el('page').textContent=rows.length?(page+1)+' / '+Math.ceil(rows.length/size):'0 / 0';
+ el('prev').disabled=!page;el('next').disabled=start+size>=rows.length;
  }
  query.oninput=category.onchange=scope.onchange=()=>{page=0;render()};
  for(const [key,offset] of [['prev',-1],['next',1]])el(key).onclick=()=>{page+=offset;render();query.focus()};

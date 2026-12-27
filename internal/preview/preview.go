@@ -12,9 +12,10 @@ import (
 )
 
 const (
-	Channel       = "yourragegaming"
-	BroadcasterID = "36926489"
-	Prefix        = command.Prefix
+	CommandDirectory = "https://ragegpt-production.up.railway.app/?view=all#commands"
+	Channel          = "yourragegaming"
+	BroadcasterID    = "36926489"
+	Prefix           = command.Prefix
 )
 
 func Catalog() []string   { return command.Directory(true) }
@@ -22,7 +23,7 @@ func Directory() []string { return command.Directory(false) }
 
 func describe(r command.Request, console bool) string {
 	if len(r.Args) == 0 {
-		return "Dashboard commands — " + strings.Join(command.ActiveNames(), " ")
+		return "Dashboard commands • Try -help -optin for details • " + CommandDirectory
 	}
 	s, ok := command.Lookup(strings.TrimPrefix(r.Args[0], Prefix))
 	if !ok {
