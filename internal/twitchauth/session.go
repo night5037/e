@@ -304,7 +304,9 @@ func (s *Session) ResolveLogin(ctx context.Context, login string) (string, error
 	if !regexp.MustCompile("^[a-z0-9_]{1,25}$").MatchString(login) {
 		return "", ErrIdentity
 	}
-	_, access, _, err := s.ChatCredentials(ctx, s.bot)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	access, _, err := s.checkLocked(ctx)
 	if err != nil {
 		return "", err
 	}

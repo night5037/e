@@ -92,8 +92,10 @@ func (r *Rotation) Browse(name, q string) string {
 				}
 				if len(near) > 0 {
 					if len(hits) == 1 {
-						near[0].Text = "Nearby • " + near[0].Text
-						hits = append(hits, near[0])
+						for _, c := range near[:min(6, len(near))] {
+							c.Text = "Nearby • " + c.Text
+							hits = append(hits, c)
+						}
 					} else {
 						hits = near[:min(6, len(near))]
 					}
@@ -148,6 +150,7 @@ func (r *Rotation) Browse(name, q string) string {
 	r.cursors[key] = (start + step) % len(hits)
 	r.mu.Unlock()
 	if name == "thisday" && strings.HasPrefix(header, "On ") {
+		hits = []Card{hits[0], hits[1+start%(len(hits)-1)]}
 		start = 0
 	}
 	out := header

@@ -93,3 +93,24 @@ func TestOwnChannelFilter(t *testing.T) {
 		t.Fatal("second account command missing")
 	}
 }
+
+func TestOrdinaryObservationDeduplicated(t *testing.T) {
+	now := time.Now().UTC()
+	f := newFilter(nil)
+	count := 0
+	f.ordinary = func(id string, stamp time.Time) {
+		if id != "12345" || !stamp.Equal(now) {
+			t.Fatal("identity")
+		}
+		count++
+	}
+	raw := []byte(strings.Replace(filterFixture(now), "-Ping", "ordinary", 1))
+	for range 2 {
+		if _, ok := f.accept(raw, "sub", now); ok {
+			t.Fatal("ordinary line reached router")
+		}
+	}
+	if count != 1 {
+		t.Fatal(count)
+	}
+}

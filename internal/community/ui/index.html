@@ -12,8 +12,8 @@
 <div class="actions"><a class="cta" href="#commands">Browse commands ↘︎</a><a href="https://www.twitch.tv/yourragegaming">Twitch ↗︎</a></div></div>
 <img class="hero" src="/hero.svg" alt=""></section>
 <section class="block" id="commands">
-<div class="head"><h2>Commands <small id="total"></small></h2><span class="pill">Twitch + desktop</span></div>
-<div class="filters"><input type="search" aria-label="Search commands" id="query" placeholder="Search by command, alias or keyword…" maxlength="80"><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
+<div class="head"><h2>Commands <small id="total"></small></h2><span class="pill" id="availability">Twitch + desktop</span></div>
+<div class="filters"><input type="search" aria-label="Search commands" id="query" placeholder="Search by command, alias or keyword…" maxlength="80"><select id="category" aria-label="Filter by category"><option value="">All categories</option></select><select id="scope" aria-label="Filter by availability"><option value="live">Twitch commands</option><option value="all">All implemented</option><option value="desktop">Desktop only</option></select></div>
 <p role="status" id="found"></p><div class="cards" id="results"></div>
 <div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </section>

@@ -159,7 +159,9 @@ func (c *Chat) Run(ctx context.Context, auth *twitchauth.Session) error {
 	defer stop()
 	c.auth.Store(auth)
 	defer c.auth.Store(nil)
-	go c.cache.watch(ctx, auth)
+	finished := make(chan struct{})
+	go func() { defer close(finished); c.cache.watch(ctx, auth) }()
+	defer func() { stop(); <-finished }()
 	client := &http.Client{}
 	var id, access string
 	var expires time.Time

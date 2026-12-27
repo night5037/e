@@ -21,6 +21,12 @@ with sync_playwright() as p:
     page.keyboard.press("Tab")
     expect(page.locator("#query")).to_be_focused()
 
+    expect(page.locator("#total")).to_have_text("195")
+    page.select_option("#scope", "desktop")
+    expect(page.locator("#total")).to_have_text("24")
+    page.select_option("#scope", "all")
+    expect(page.locator("#total")).to_have_text("219")
+    page.select_option("#scope", "live")
     page.fill("#searchLore", "flight")
     expect(page.locator("#lore article")).to_have_count(3)
     page.select_option("#archiveFilter", "term")

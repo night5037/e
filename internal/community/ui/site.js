@@ -23,12 +23,15 @@ function copyButton(value){
 async function directory(){
  const commands=await api('/api/v1/commands');
  const query=el('query'), category=el('category');
- el('total').textContent=commands.length;
+ const scope=el('scope');
+ el('availability').textContent=commands.filter(c=>c.live).length+' Twitch · '+commands.length+' desktop';
  for(const c of [...new Set(commands.map(x=>x.category))].sort())category.add(new Option(c,c));
  let page=0;
  function render(){
  const q=query.value.trim().toLowerCase().replace(/^-/,'');
- const rows=commands.filter(c=>(!category.value||c.category===category.value)&&[c.command,...(c.aliases||[]),c.purpose,c.category].join(' ').toLowerCase().includes(q));
+ const available=commands.filter(c=>scope.value==='all'||(scope.value==='live')===c.live);
+ el('total').textContent=available.length;
+ const rows=available.filter(c=>(!category.value||c.category===category.value)&&[c.command,...(c.aliases||[]),c.purpose,c.category].join(' ').toLowerCase().includes(q));
  const start=page*9;
  el('found').textContent=rows.length?'Showing '+(start+1)+'–'+Math.min(rows.length,start+9)+' of '+rows.length:'No matches. Try another term or category.';
  el('results').replaceChildren();
@@ -37,12 +40,16 @@ async function directory(){
  key.append(node('h3','-'+c.command),node('span',c.category));
  card.append(key,node('p',c.purpose));
  if(c.aliases?.length)card.append(node('small',c.aliases.map(a=>'-'+a).join(' · ')));
+ if(c.live&&c.access==='Opt-in'){
+ const feature=({AI:'ai',Profiles:'profile',Achievements:'profile',Cookies:'cookies',Stats:'stats',Reminders:'incoming'})[c.category];
+ if(feature)card.append(node('small','Enable with -optin '+feature+(feature==='incoming'?' on the receiving account':'')));
+ }
  card.append(node('small',(c.live?'Twitch + desktop':'Desktop')+' · '+c.mode+' · '+c.access),copyButton(c.example));el('results').append(card);
  }
  el('page').textContent=rows.length?(page+1)+' / '+Math.ceil(rows.length/9):'0 / 0';
  el('prev').disabled=!page;el('next').disabled=start+9>=rows.length;
  }
- query.oninput=category.onchange=()=>{page=0;render()};
+ query.oninput=category.onchange=scope.onchange=()=>{page=0;render()};
  for(const [key,offset] of [['prev',-1],['next',1]])el(key).onclick=()=>{page+=offset;render();query.focus()};
  render();
 }
@@ -104,7 +111,7 @@ async function archive(){
   for(const c of found.slice(0,all?found.length:3)){
    const card=node('article'),a=node('a','View source ↗︎');
    a.href=c.URL;a.rel='noreferrer';
-   card.append(node('h3',c.Key),node('small',c.Date||'Undated'),node('p',c.Text),a);
+   card.append(node('h3',c.Key),node('small',c.Date||'Undated'),node('p',c.Text),a,copyButton('-source '+c.Key));
    el('lore').append(card);
   }
   el('loreMore').hidden=all||found.length<=3;
