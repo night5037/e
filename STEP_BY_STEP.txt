@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 11, Step 119 in the simulator. Live channel verification is pending.
+Phase 11, Step 120 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Only the separate live chat controls can start real replies.
 
@@ -9,7 +9,7 @@ A. Try commands on Windows
 --------------------------
 1. Download the Windows x64 artifact from a successful main run at
    https://github.com/night5037/e/actions/workflows/ci.yml
-   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.20.exe.
+   Extract the ZIP. Quit any older dashboard, then open RageGPT-v0.0.21.exe.
 2. Your default browser opens the local dashboard. Type ~ping and press
    Enter. Expect "Pong! Local preview only."
 3. Try ~help cancel. It should show the syntax for ~unset <id>.
@@ -275,6 +275,7 @@ C. Project progress
 117      Verify restart and failed upgrade guards and reject queued replies across reconnects.
 118      Restore daily, weekly and release backups into isolated test directories.
 119      Verify web owner and viewer boundaries, consent, logout and private data isolation.
+120      Run 300 monitored cycles with forced recovery and add memory and latency measurements.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto
@@ -302,7 +303,7 @@ D. Optional developer build on Windows x64
 Install Go 1.27 or later. Download and extract the source from GitHub.
 Open PowerShell in the extracted folder containing go.mod. Run each line.
 
-go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.20.exe ./cmd/ragebot
+go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-v0.0.21.exe ./cmd/ragebot
 go build -trimpath -buildvcs=false -ldflags="-H=windowsgui" -o RageGPT-SignIn.exe ./cmd/ragesignin
 go test ./internal/command ./internal/preview ./internal/eventsub
 
@@ -322,7 +323,7 @@ E. Updating or rolling back on Windows
    consent or alert holds can upgrade channel.local.json to format 2.
    Saved shortcuts, preferences and custom controls can use format 3.
    v0.0.16 reads up to format 4. Saving a profile, stats or suggestions
-   in v0.0.20 uses format 5. Existing cards and activity become private
+   in v0.0.21 uses format 5. Existing cards and activity become private
    on upgrade. Older versions may expose data under their older rules.
    Keep the newer files intact. Recover a separate pre-upgrade backup
    supported by the version you want to run.

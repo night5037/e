@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import statistics
 import subprocess
 import tempfile
 import time
@@ -51,6 +52,9 @@ with tempfile.TemporaryDirectory() as root:
         began = time.monotonic()
         count = 0
         slowest = 0
+        durations = []
+        rss = []
+        status_file = Path(f"/proc/{proc.pid}/status")
         while time.monotonic() - began < args.seconds:
             tick = time.monotonic()
             call("ready")
@@ -60,11 +64,22 @@ with tempfile.TemporaryDirectory() as root:
             require(state["Tests"] == state["Replies"] == count, "lost or duplicate reply")
             require(state["Monitor"]["Service"] == "Ready" and
                     state["Monitor"]["Twitch"] == "Disabled", "unexpected status")
-            slowest = max(slowest, time.monotonic() - tick)
+            elapsed = time.monotonic() - tick
+            durations.append(elapsed)
+            slowest = max(slowest, elapsed)
+            if status_file.is_file():
+                for line in status_file.read_text().splitlines():
+                    if line.startswith("VmRSS:"):
+                        rss.append(int(line.split()[1]))
             if count % 60 == 0:
                 print(count, "successful cycles", flush=True)
             time.sleep(max(0, tick + 1 - time.monotonic()))
         print(f"{time.monotonic()-began:.1f}s, {count} cycles, slowest {slowest:.3f}s", flush=True)
+        ordered = sorted(durations)
+        print(f"Median {statistics.median(ordered)*1000:.2f} ms, "
+              f"p95 {ordered[(95*len(ordered)-1)//100]*1000:.2f} ms")
+        if rss:
+            print(f"Resident memory (KiB) first {rss[0]}, last {rss[-1]}, peak {max(rss)}")
         require("#1" in call("try", "~remind 1s recovery-sample"), "timer creation")
         call("settings/paused/on", "")
         proc.kill()
