@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 11, Step 122 in the simulator. Live channel verification is pending.
+Phase 11, Step 123 in the private preview. Live Twitch verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Only the separate live chat controls can start real replies.
 
@@ -285,6 +285,7 @@ C. Project progress
 120      Run 300 monitored cycles with forced recovery and add memory and latency measurements.
 121      Document Windows setup, incident handling, retention and rollback in docs/OPERATIONS.md.
 122      Record test results and remaining launch requirements in docs/READINESS.md.
+123      Verify the private v0.0.21 deployment and retain the previous Railway revision for rollback.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

@@ -39,3 +39,11 @@ python3 scripts/soak.py /tmp/ragegpt-preview --seconds 300
 - The Windows helper requires an open control tab. Railway hosts the private preview with Twitch disabled. A five-minute run cannot establish 24/7 availability.
 - 214 commands have preview handlers. The remaining 42 directory entries are planned or under access review. Simulator profiles cannot safely represent real Twitch viewers.
 - Website sign-in requires a registered callback and a live account check. No public domain was enabled. Member data and pictures are temporary. Same-volume backups cannot recover a lost volume.
+
+## Private deployment record
+
+All five required [candidate CI jobs](https://github.com/night5037/e/actions/runs/52102802409) passed. The tag-only prerelease job was skipped. The candidate soak ran 300 cycles over 300.2 seconds. Median local cycle time was 3.73 ms, p95 was 20.63 ms and the slowest was 42 ms. Linux resident memory began at 13,928 KiB, peaked at 16,612 KiB and finished at 16,300 KiB. Both forced-exit recovery checks passed. The full loopback check produced one threaded Pong! for two copies of the same notification.
+
+Railway reported SUCCESS on revision `95d027595144aa7046d2b1fc2350d05441045d29`. Startup logs confirmed Service=Ready, Twitch=Disabled, the schema 5 checkpoint and a verified before-v0.0.21 backup. No domain was added.
+
+The previous private preview ran revision `a6e780edfe903d919f2650cac5d45a62a92f5284` (v0.0.19). Keep that source revision for rollback. Preserve the current volume before switching revisions. If the older build cannot read the current data, follow the [isolated restore procedure](DOCKER.md) using a separate copy of the matching backup. No actual production data was rolled back.
