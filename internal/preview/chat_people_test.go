@@ -60,3 +60,43 @@ func TestTwitchIdentityIsolation(t *testing.T) {
 		t.Fatal("forget failed")
 	}
 }
+func TestPacedNotices(t *testing.T) {
+	p := NewChatPeople(func(n string) bool { return true })
+	run := func(id, line, target string) string {
+		r, e := command.Parse(command.Input{ID: "parent", UserID: id, Login: "user" + id, Text: "-" + line})
+		if e != nil {
+			t.Fatal(line, e)
+		}
+		r.SubjectID = target
+		out, e := p.Handle(t.Context(), r)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return out
+	}
+	run("42", "remind 1m stretch", "42")
+	now := time.Now()
+	if id, _ := p.NextDue(now); id != "" {
+		t.Fatal("early")
+	}
+	if id, text := p.NextDue(now.Add(2 * time.Minute)); id != "parent" || !strings.Contains(text, "stretch") {
+		t.Fatal(id, text)
+	}
+	if id, _ := p.NextDue(now.Add(2 * time.Minute)); id != "" {
+		t.Fatal("duplicate")
+	}
+	run("43", "optin incoming", "43")
+	run("42", "nextchat @user43 hello", "43")
+	if id, _ := p.NextDue(now.Add(time.Second)); id != "" {
+		t.Fatal("before chat")
+	}
+	p.Observe("43", true, "", "Offline", now)
+	if _, text := p.NextDue(now.Add(time.Second)); !strings.Contains(text, "user43") || !strings.Contains(text, "hello") {
+		t.Fatal(text)
+	}
+	run("42", "reminduser @user43 1m hello", "43")
+	run("43", "optout incoming", "43")
+	if id, _ := p.NextDue(now.Add(time.Hour)); id != "" {
+		t.Fatal("after opt out")
+	}
+}

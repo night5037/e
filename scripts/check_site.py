@@ -22,10 +22,10 @@ with sync_playwright() as p:
     expect(page.locator("#query")).to_be_focused()
 
     page.fill("#searchLore", "flight")
-    expect(page.locator("#lore article")).to_have_count(2)
+    expect(page.locator("#lore article")).to_have_count(3)
     page.select_option("#archiveFilter", "term")
     page.fill("#searchLore", "gyatt")
-    expect(page.locator("#lore h3")).to_have_text("gyatt")
+    expect(page.locator("#lore h3").first).to_have_text("gyatt")
     page.select_option("#provider", "Twitch archive")
     page.fill("#emoteFilter", "yourra1huh")
     expect(page.locator("#names button")).to_have_count(1)

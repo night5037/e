@@ -8,7 +8,7 @@ func (Lore) Spec() api.Spec {
 	return api.Spec{
 		Number: 201, Category: api.CategoryYRG,
 		Name: "lore", Aliases: []string{},
-		Pattern: "<topic>",
+		Pattern: "[topic]",
 		Purpose: "Explain a sourced community reference.",
 		Mode:    api.Both, Access: api.Anyone,
 		GlobalSeconds: 5, UserSeconds: 15,

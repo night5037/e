@@ -21,7 +21,7 @@ import (
 	"github.com/night5037/e/internal/yrg"
 )
 
-const BasicNames = "ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
+const BasicNames = "iceberg vaulted ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
 
 const Names = BasicNames + " " + StreamNames + " " + preview.LookupNames + " " + QuizNames + " " + BoardNames + " " + PollNames + " " + preview.PeopleNames
 
@@ -35,7 +35,7 @@ func (c *Chat) handlers() map[string]command.Handler {
 		c.people = preview.NewChatPeople(allowed)
 	}
 	handlers := map[string]command.Handler{}
-	for list, h := range map[string]command.Handler{preview.PeopleNames: c.people.Handle, BasicNames: answer, StreamNames: c.cache.answer, preview.LookupNames: preview.NewPublicLookup(), QuizNames: gameTable(true), BoardNames: gameTable(false), PollNames: preview.NewChatPolls(c.channel)} {
+	for list, h := range map[string]command.Handler{preview.PeopleNames: c.people.Handle, BasicNames: c.respond, StreamNames: c.cache.answer, preview.LookupNames: preview.NewPublicLookup(), QuizNames: gameTable(true), BoardNames: gameTable(false), PollNames: preview.NewChatPolls(c.channel)} {
 		for _, name := range strings.Fields(list) {
 			handlers[name] = func(ctx context.Context, r command.Request) (string, error) {
 				if r.Command.Name != name || ctx.Err() != nil {
@@ -55,6 +55,13 @@ func (c *Chat) handlers() map[string]command.Handler {
 	return handlers
 }
 
+func (c *Chat) respond(ctx context.Context, r command.Request) (string, error) {
+	switch r.Command.Name {
+	case "iceberg", "vaulted", "lore", "dictionary", "pit", "throwback", "thisday":
+		return c.archive.Browse(r.Command.Name, strings.Join(r.Args, " ")), nil
+	}
+	return answer(ctx, r)
+}
 func answer(ctx context.Context, r command.Request) (string, error) {
 	name := r.Command.Name
 	if !allowed(name) || r.Command.Access != "Anyone" || r.Command.Mode != "Both" {
@@ -95,6 +102,7 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 }
 
 type Chat struct {
+	archive yrg.Rotation
 	people  *preview.ChatPeople
 	auth    atomic.Pointer[twitchauth.Session]
 	cache   channelCache
@@ -118,7 +126,7 @@ func New(channel string) (*Chat, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.worker, err = policy.New(router, policy.Controls{OwnerID: channel, ChannelID: channel, Preferences: c.people, ResolveLogin: func(ctx context.Context, login string) (string, error) {
+	c.worker, err = policy.New(router, policy.Controls{NextDue: c.people.NextDue, OwnerID: channel, ChannelID: channel, Preferences: c.people, ResolveLogin: func(ctx context.Context, login string) (string, error) {
 		if s := c.auth.Load(); s != nil {
 			return s.ResolveLogin(ctx, login)
 		}

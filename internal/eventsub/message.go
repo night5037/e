@@ -60,7 +60,8 @@ type replayRecord struct {
 // One sequential reader owns the filter for the entire reconnect loop.
 // Retain only message identifiers, never the command text or chatter history.
 type filter struct {
-	ordinary func(string, time.Time)
+	seenLines map[string]time.Time
+	ordinary  func(string, time.Time)
 
 	channelID                  string
 	ignored, deliveries, chats map[string]bool
@@ -113,7 +114,20 @@ func (f *filter) accept(raw []byte, subscriptionID string, now time.Time) (Messa
 	}
 	if !strings.HasPrefix(text, preview.Prefix) {
 		if f.ordinary != nil && strings.TrimSpace(text) != "" && now.Sub(m.Stamp) < 15*time.Second {
-			f.ordinary(e.User, m.Stamp)
+			if f.seenLines == nil {
+				f.seenLines = make(map[string]time.Time)
+			}
+			if len(f.seenLines) >= 8192 {
+				for id, until := range f.seenLines {
+					if now.After(until) {
+						delete(f.seenLines, id)
+					}
+				}
+			}
+			if _, ok := f.seenLines[e.ID]; !ok && len(f.seenLines) < 8192 {
+				f.seenLines[e.ID] = now.Add(20 * time.Second)
+				f.ordinary(e.User, m.Stamp)
+			}
 		}
 		return Message{}, false
 	}

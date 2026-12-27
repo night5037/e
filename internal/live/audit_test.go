@@ -54,7 +54,7 @@ func TestProductionRoutes(t *testing.T) {
 			}
 		}
 	}
-	if counts["triggers"] != 308 || counts["live"] != 204 || len(liveHandlers) != 177 {
+	if counts["triggers"] != 308 || counts["live"] != 227 || len(liveHandlers) != 195 {
 		t.Fatal(counts, len(liveHandlers))
 	}
 }

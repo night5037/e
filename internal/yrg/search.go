@@ -7,13 +7,18 @@ import (
 )
 
 func Find(q string) []Card {
-	topics := make([]retrieval.Topic, len(Cards))
-	for i, c := range Cards {
+	for _, c := range Archive {
+		if strings.EqualFold(c.Key, q) && c.Key != "" && strings.Contains(c.Key, "-") {
+			return []Card{c}
+		}
+	}
+	topics := make([]retrieval.Topic, len(Archive))
+	for i, c := range Archive {
 		topics[i] = retrieval.Topic{Key: c.Key, Tags: c.Tags + " " + c.Date}
 	}
 	var hits []Card
 	for _, i := range retrieval.Rank(q, topics) {
-		hits = append(hits, Cards[i])
+		hits = append(hits, Archive[i])
 	}
 	return hits
 }
@@ -31,10 +36,18 @@ func Lookup(name, q string) string {
 	if name == "throwback" || name == "thisday" || name == "era" || name == "timeline" || name == "collabs" {
 		return history(name, q)
 	}
+	if name == "source" {
+		for _, c := range Archive {
+			if strings.EqualFold(c.Key, q) {
+				return Cite(c)
+			}
+		}
+		return Missing
+	}
 	if name == "pit" {
 		q = "pit " + q
 	}
-	for _, c := range Cards {
+	for _, c := range Archive {
 		if strings.HasPrefix(c.Key, "yourra1") && strings.EqualFold(q, c.Key) && q != c.Key {
 			return "Emote case matters. Try " + c.Key + "."
 		}
@@ -79,7 +92,7 @@ func history(name, q string) string {
 	var results []Card
 	switch name {
 	case "throwback", "era", "thisday":
-		for _, c := range Cards {
+		for _, c := range Archive {
 			if c.Date == "" {
 				continue
 			}
@@ -111,6 +124,9 @@ func history(name, q string) string {
 	}
 	var labels []string
 	for _, c := range results {
+		if len(labels) == 10 {
+			break
+		}
 		labels = append(labels, c.Date+" "+c.Key)
 	}
 	return strings.Join(labels, " → ") + " • -source <key> for evidence"
@@ -128,13 +144,13 @@ func Check(q string) string {
 	case "rage joined faze in 2023", "yourrage joined faze in 2023", "faze announced yourrage in 2023":
 		return "Supported • " + Lookup("source", "faze")
 	}
-	for _, c := range Cards {
+	for _, c := range Archive {
 		if strings.TrimSuffix(strings.ToLower(c.Text), ".") == claim {
 			return "Matches the archive • " + Cite(c)
 		}
 	}
 	if hits := Find(q); len(hits) > 0 {
-		return "Claim unverified. Related evidence • " + Cite(hits[0])
+		return "Unverified claim. Related evidence • " + Cite(hits[0])
 	}
 	return "Unverified. No matching evidence in the reviewed archive."
 }

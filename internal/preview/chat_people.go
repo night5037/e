@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const PeopleNames = "afk gn rafk back brb awayuntil quiet resume status optin optout block unblock mydata forgetme alias aliases unalias timezone compact language silent unping profile bio clearbio titlebadge joindate profilecolor linecount topchatters offlinerscore offliners streak activity wrapped myrank commandstats cookie cookies cookiestats gifters cookiejar achievements progress milestones gpt ask explain rewrite factcheck catchup summarize"
+const PeopleNames = TimerNames + " " + "afk gn rafk back brb awayuntil quiet resume status optin optout block unblock mydata forgetme alias aliases unalias timezone compact language silent unping profile bio clearbio titlebadge joindate profilecolor linecount topchatters offlinerscore offliners streak activity wrapped myrank commandstats cookie cookies cookiestats gifters cookiejar achievements progress milestones gpt ask explain rewrite factcheck catchup summarize"
 
 var chatKey = regexp.MustCompile(`^uid_[1-9][0-9]{0,19}$`)
 var renderKey = regexp.MustCompile(`\buid_[1-9][0-9]{0,19}\b`)
@@ -22,6 +22,7 @@ func communityUser(user string) bool { return validUser(user) || chatKey.MatchSt
 // No files or shared desktop profiles. Only authenticated IDs are state keys.
 // Logins are display labels, never authorization credentials.
 type ChatPeople struct {
+	parents map[int64]parentNote
 	mu      sync.Mutex
 	session Session
 	labels  map[string]string
@@ -37,6 +38,15 @@ func (p *ChatPeople) Observe(id string, ordinary bool, cmd, mode string, now tim
 	u := "uid_" + id
 	s := &p.session
 	if ordinary {
+		if s.data.Timers.Incoming[u] {
+			for i, r := range s.data.Timers.Pending {
+				if r.User == u && r.OnChat {
+					s.data.Timers.Pending[i].At = now
+					s.data.Timers.Pending[i].OnChat = false
+				}
+			}
+			s.data.Timers.sort()
+		}
 		if e := s.away.entries[u]; e != nil && e.returnedAt.IsZero() {
 			e.returnedAt = now
 		}
@@ -71,7 +81,7 @@ func (p *ChatPeople) Tracked(id string) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	u := "uid_" + id
-	return p.session.data.Activity.Days[u] != nil || p.session.away.entries[u] != nil
+	return p.session.data.Timers.Incoming[u] || p.session.data.Activity.Days[u] != nil || p.session.away.entries[u] != nil
 }
 func (p *ChatPeople) Expand(id, line string) string {
 	p.mu.Lock()
@@ -107,6 +117,8 @@ func (p *ChatPeople) Allowed(ctx context.Context, a, b, name string, opt bool) (
 		return a == b, nil
 	}
 	switch name {
+	case "nextchat", "reminduser":
+		return s.data.accepts(v, u), nil
 	case "gpt", "ask", "explain", "rewrite", "factcheck", "catchup", "summarize":
 		return a == b && s.minds[u] != nil, nil
 	case "profile", "joindate", "bio", "titlebadge", "profilecolor", "achievements", "progress":
@@ -177,12 +189,38 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		first = args[0]
 	}
 	local := d.People[u].local(now)
+	if strings.Contains(" "+TimerNames+" ", " "+n+" ") {
+		return p.timer(u, v, r, args, local)
+	}
 	switch n {
 	case "optin", "optout", "block", "unblock":
 		if len(args) == 0 {
 			return "Choose ai, profile, sharing, cookies, stats, leaderboard or afk."
 		}
 		group := strings.ToLower(args[len(args)-1])
+		if group == "incoming" && (n == "optin" || n == "optout") {
+			if n == "optout" {
+				delete(d.Timers.Incoming, u)
+				for i := len(d.Timers.Pending) - 1; i >= 0; i-- {
+					x := d.Timers.Pending[i]
+					if x.User == u && x.Sender != "" {
+						d.Timers.Pending = append(d.Timers.Pending[:i], d.Timers.Pending[i+1:]...)
+					}
+				}
+				return "Incoming reminders disabled."
+			}
+			if !d.Prefs.allowed(u, u, "reminders") {
+				return "Use -optin reminders first."
+			}
+			if d.Timers.Incoming == nil {
+				d.Timers.Incoming = map[string]bool{}
+			}
+			d.Timers.Incoming[u] = true
+			return "Incoming public reminders enabled until restart."
+		}
+		if n == "optout" && preferenceFeature(group)&prefReminders != 0 {
+			p.clearTimers(u)
+		}
 		if group == "ai" && (n == "optin" || n == "optout") {
 			if n == "optout" {
 				delete(s.minds, u)
@@ -207,6 +245,7 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		}
 		return d.Prefs.command(u, n, args)
 	case "forgetme":
+		p.clearTimers(u)
 		d.Activity.forget(u)
 		d.Social.forget(u)
 		d.Shortcuts.forget(u)

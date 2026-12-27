@@ -24,7 +24,7 @@ func publicAnswer(ctx context.Context, r command.Request) (string, error) {
 		// These four lookups use embedded time zones and never fetch forecasts.
 		return weather.New().Lookup(r.Command.Name, r.Args, time.Now()), nil
 	case "privacy":
-		return "Twitch replies are public. Keep personal details out of chat. Manage saved notes in My space and uploads in Pictures on the dashboard.", nil
+		return "Twitch replies are public. Use -optin for stats, cookies, profile or ai. Session data and timers reset on restart. Use -optout all or -forgetme. Never share secrets.", nil
 	case "changelog":
 		return "RageGPT release notes • https://github.com/night5037/e/blob/main/CHANGELOG.md", nil
 	case "channel", "schedule", "channelid", "vods":

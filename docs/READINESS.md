@@ -1,12 +1,16 @@
-# Phase 11 · v0.0.23 release candidate
+# Phase 11 · v0.0.24 release candidate
 
 The candidate is eligible for private simulator deployment after the candidate passes CI. Public Twitch production sign-off remains pending. The v1.0.0 target is reserved for a validated release.
+
+## Current limits
+
+The 195 Twitch routes include offline-only games and opt-in features. Tests use simulated accounts and provider fixtures. Data in these chat features is session-only. The directory contains 24 additional desktop commands and 37 unimplemented entries. The archive uses saved upload metadata and fan research. Source links were checked for format, not current playback.
 
 ## What was checked
 
 | Step | Evidence |
 | --- | --- |
-| 111 | TestProductionRoutes checks all 256 canonical names and 52 aliases against the registry, including permission and mode. Only 124 commands and 20 aliases route to live handlers. TestEveryDashboardTrigger checks the local preview. |
+| 111 | TestProductionRoutes checks all 256 canonical names and 52 aliases against the registry, including permission and mode. Only 195 commands and 32 aliases route to live handlers. TestEveryDashboardTrigger checks the local preview. |
 | 112 | TestRefreshFailureMatrix exercises Lurkology timeouts, invalid responses, access denial, HTTP 429 with a dated retry window, outages and expired data. Other provider suites use their own fixtures. No production provider availability is implied. |
 | 113 | The [PostgreSQL CI run](https://github.com/night5037/e/actions/runs/52102271022) exercised a failed migration batch, clean retry, changed replay input and duplicate receipt rejection. The deployed simulator uses JSON files. |
 | 114 | Idle member profiles now expire without another page request. Fake-clock tests cover renewal, erasure and recreation. Operator backups can still contain deleted data. |
@@ -37,7 +41,7 @@ python3 scripts/soak.py /tmp/ragegpt-preview --seconds 300
 
 - The operator confirmed Twitch replies on Windows. Verify the new dash prefix, reconnect and stop on Railway after authorization.
 - The Windows helper requires an open control tab. Railway runs a separate sender after authorization. A five-minute run cannot establish 24/7 availability.
-- 214 commands have preview handlers. The remaining 42 directory entries are planned or under access review. Simulator profiles cannot safely represent real Twitch viewers.
+- 219 commands have preview handlers. The remaining 37 directory entries are planned or under access review. Simulator profiles cannot safely represent real Twitch viewers.
 - Website sign-in requires a registered callback and a live account check. The public domain targets only the community listener. Member data and pictures are temporary. Same-volume backups cannot recover a lost volume.
 
 ## Historical private deployment record for v0.0.21

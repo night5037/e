@@ -112,7 +112,7 @@ func (t *timerState) schedule(user, name string, args []string, now time.Time) s
 }
 
 func (d *channelData) accepts(target, sender string) bool {
-	return validUser(target) && target != sender && d.Timers.Incoming[target] && d.Prefs.allowed(target, sender, "reminders") && d.Prefs.allowed(sender, sender, "reminders")
+	return communityUser(target) && target != sender && d.Timers.Incoming[target] && d.Prefs.allowed(target, sender, "reminders") && d.Prefs.allowed(sender, sender, "reminders")
 }
 
 func (d *channelData) shared(user, name string, args []string, now time.Time) string {

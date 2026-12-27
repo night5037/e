@@ -10,7 +10,7 @@ import (
 )
 
 const QuizNames = "trivia yrgtrivia a hint skip score geography riddle daily"
-const BoardNames = "wordgame guess hangman letter unscramble chain associate tictactoe connect4 play place drop gameboard leavegame"
+const BoardNames = "rps choose wouldyourather wordgame guess hangman letter unscramble chain associate tictactoe connect4 play place drop gameboard leavegame"
 const PollNames = "poll vote pollstatus endpoll pollresults"
 
 // Each game table has two seats. IDs never appear in replies and a third
@@ -23,6 +23,9 @@ func gameTable(isQuiz bool) command.Handler {
 	return func(ctx context.Context, r command.Request) (string, error) {
 		if ctx.Err() != nil || r.UserID == "" || r.Command.Mode != "Offline" {
 			return "", command.ErrDisabled
+		}
+		if out := play.Quick(r.Command.Name, r.Args); out != "" {
+			return out, nil
 		}
 		now := time.Now()
 		if now.Sub(last) >= 5*time.Minute {

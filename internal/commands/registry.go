@@ -35,6 +35,11 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		archive.Iceberg{},
+		archive.Vaulted{},
+		games.Rps{},
+		games.Choose{},
+		games.Wouldyourather{},
 		tools.BotStatus{},
 		tools.Changelog{},
 		assistant.FactCheck{},

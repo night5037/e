@@ -1,5 +1,11 @@
 # RageGPT release notes
 
+## 0.0.24 · YRG archive and Twitch accounts
+
+The archive now contains 287 entries. Try -lore chairbounce, -iceberg knees, -pit Creed, -vaulted on my soul and -throwback 2019. The calendar marks nearby uploads when a day lacks two exact matches. The Twitch router has 195 commands plus 32 aliases. The desktop preview has 219 commands.
+
+Twitch timers, aliases, opt-ins, profiles and stats are held in memory per channel. Restarting or redeploying clears them. Timers reply publicly to the original message and may fail if it is gone. No delivery guarantee.
+
 ## 0.0.23 · Public lookups and offline games
 
 124 Twitch commands plus 20 aliases. Page through -commands 1, -commands 2 and later pages. External lookups need a reachable provider. Offline games use two seats. Poll creation and closure are broadcaster-only. Games and polls live in memory until restart.

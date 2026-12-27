@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix -  |  yourragegaming
 
-Preview   These 214 commands run locally as @you or @guest.
-Planned   28 entries have syntax checks only. Chat is offline.
+Preview   These 219 commands run locally as @you or @guest.
+Planned   23 entries have syntax checks only.
 Access review   14 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1060,7 +1060,7 @@ UTILITIES
 YRG
 ===
 
-201  -lore <topic>    [Preview]
+201  -lore [topic]    [Preview]
      Explain a sourced community reference.
      Example  -lore chairbounce
 
@@ -1073,11 +1073,11 @@ YRG
      Share a verified dog story.
      Example  -pit Creed
 
-204  -iceberg [topic]    [Planned]
-     Find a video chapter.
+204  -iceberg [topic]    [Preview]
+     Explore a sourced iceberg clue or level.
      Example  -iceberg Rose
 
-205  -vaulted [phrase]    [Planned]
+205  -vaulted [phrase]    [Preview]
      Explain a public running bit.
      Example  -vaulted on my soul
 
@@ -1235,18 +1235,18 @@ GAMES
      Leave the current match.
      Access   Anyone | Offline only
 
-240  -rps <move>    [Planned]
+240  -rps <move>    [Preview]
      Play rock paper scissors against the bot.
      Example  -rps rock
      Access   Anyone | Offline only
 
-241  -choose <choices separated by commas>    [Planned]
+241  -choose <choices separated by commas>    [Preview]
      Alias    -pick
      Select one supplied option.
      Example  -choose pizza,tacos
      Access   Anyone | Offline only
 
-242  -wouldyourather    [Planned]
+242  -wouldyourather    [Preview]
      Alias    -wyr
      Open a two-choice prompt.
      Access   Anyone | Offline only

@@ -43,6 +43,7 @@ const ChannelVersion = 5
 // Session is a synthetic two-chatter channel, serialized by the desktop app.
 // Durable state is isolated from transient away and snooze data.
 type Session struct {
+	archive        yrg.Rotation
 	assistantUsage map[string][]time.Time
 	minds          map[string]*mind
 	polls          pollState
@@ -218,9 +219,9 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		Assistant: func() string { return s.assist(user, name, strings.Join(r.Args, " "), now) },
 		Archive: func() string {
 			if name == "thisday" && len(r.Args) == 0 {
-				return yrg.Lookup(name, now.Format("01-02"))
+				return s.archive.Browse(name, now.Format("01-02"))
 			}
-			return yrg.Lookup(name, strings.Join(r.Args, " "))
+			return s.archive.Browse(name, strings.Join(r.Args, " "))
 		},
 		Ideas: func() string {
 			if name == "noticeboard" {

@@ -54,7 +54,7 @@ func TestLiveSession(t *testing.T) {
 			}
 			post("42", "-ping", 1)
 			time.Sleep(32 * time.Second)
-			for _, line := range []string{"-remind 1m hi", "-cookie @alex", "-ping | -commands", "-unknown", "-ask yrg"} {
+			for _, line := range []string{"-reminduser @alex 1m hi", "-cookie @alex", "-ping | -commands", "-unknown", "-ask yrg"} {
 				post("42", line, 1)
 			}
 			post(senderID, "-ping", 1)

@@ -47,6 +47,9 @@ func valid(s string) bool {
 func (s *State) finish(message string) string { *s = State{}; return message }
 func (s *State) board() bool                  { return s.kind == "tictactoe" || s.kind == "connect4" }
 func (s *State) Command(user, name string, args []string, now time.Time) string {
+	if out := Quick(name, args); out != "" {
+		return out
+	}
 	if user != "you" && user != "guest" {
 		return "Choose a test profile."
 	}

@@ -24,7 +24,7 @@ func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	directory(mux)
 	emotes(mux)
-	mux.HandleFunc("GET /api/v1/archive", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, yrg.Cards) })
+	mux.HandleFunc("GET /api/v1/archive", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, yrg.Archive) })
 	identity := webidentity.New(cfg.Origin, cfg.ClientID, cfg.OwnerID)
 	identity.Register(mux)
 	memberimages.Register(mux, cfg.Origin, identity.User)

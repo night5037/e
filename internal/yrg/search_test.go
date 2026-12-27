@@ -26,12 +26,12 @@ func TestVoice(t *testing.T) {
 }
 
 func TestRelated(t *testing.T) {
-	for name, pair := range map[string][2]string{"timeline": {"flight", "2017-12-17 flight → 2020-08-29 album"}, "era": {"2023", "gta"}, "thisday": {"01-11", "Fortnite"}, "throwback": {"2018", "ImDontai"}, "collabs": {"kai", "Fanum"}} {
+	for name, pair := range map[string][2]string{"timeline": {"flight", "2017-02-21 flight-rage-compilation-part"}, "era": {"2023", "gta"}, "thisday": {"01-11", "2018-01-11 fortnite"}, "throwback": {"2018", "ImDontai"}, "collabs": {"kai", "Fanum"}} {
 		if got := Lookup(name, pair[0]); !strings.Contains(got, pair[1]) {
 			t.Errorf("%s %s", name, got)
 		}
 	}
-	if Lookup("thisday", "08-14") != Missing {
+	if got := Lookup("thisday", "08-14"); !strings.Contains(got, "026UlndjqaI") || strings.Contains(got, "prnewswire") {
 		t.Fatal("announcement treated as upload")
 	}
 }

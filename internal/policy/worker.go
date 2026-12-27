@@ -35,6 +35,7 @@ type Preferences interface {
 	Allowed(ctx context.Context, sender, recipient, feature string, optIn bool) (bool, error)
 }
 type Controls struct {
+	NextDue func(time.Time) (string, string)
 	// ChannelID is pinned by the local operator. Empty preserves the original YRG default.
 	ChannelID    string
 	OwnerID      string
@@ -216,10 +217,29 @@ func (w *Worker) Run(parent context.Context, in <-chan command.Input, send Sende
 	go func() {
 		defer close(done)
 		p := newPacer(time.Now())
+		var ticks <-chan time.Time
+		if w.controls.NextDue != nil {
+			ticker := time.NewTicker(time.Second)
+			defer ticker.Stop()
+			ticks = ticker.C
+		}
 		for {
 			select {
 			case <-ctx.Done():
 				return
+			case <-ticks:
+				s := w.controls.Snapshot("remind", "")
+				now := time.Now()
+				if ctx.Err() != nil || !s.Active || !s.Enabled || s.Paused || s.Deleted || !s.Connected || !s.SingleChannel || s.ChannelID != w.controls.ChannelID || s.Generation == 0 || s.Slow < 0 || p.wait(now, s.Slow) > 0 {
+					continue
+				}
+				id, text := w.controls.NextDue(now)
+				if id != "" && validReply(text) {
+					p.record(time.Now())
+					attempt, end := context.WithTimeout(ctx, lifetime)
+					w.sendOnce(attempt, p, Reply{id, text}, send)
+					end()
+				}
 			case item := <-queue:
 				if !w.deliver(ctx, p, item, send) {
 					w.Dropped.Add(1)
