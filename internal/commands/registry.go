@@ -34,6 +34,11 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		archive.Throwback{},
+		archive.ThisDay{},
+		archive.Era{},
+		archive.Collabs{},
+		archive.Timeline{},
 		assistant.Catchup{},
 		assistant.Summarize{},
 		assistant.GPT{},

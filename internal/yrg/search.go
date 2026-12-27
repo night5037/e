@@ -2,6 +2,7 @@ package yrg
 
 import (
 	"github.com/night5037/e/internal/retrieval"
+	"slices"
 	"strings"
 )
 
@@ -27,6 +28,9 @@ func Cite(c Card) string {
 const Missing = "I couldn’t verify that in the YRG archive. Try ~loresearch yrg."
 
 func Lookup(name, q string) string {
+	if name == "throwback" || name == "thisday" || name == "era" || name == "timeline" || name == "collabs" {
+		return history(name, q)
+	}
 	if name == "pit" {
 		q = "pit " + q
 	}
@@ -68,4 +72,46 @@ func Voice(q string) string {
 		return "Yo YRG • Try asking what YRG means or when Rage joined FaZe."
 	}
 	return Lookup("lore", q)
+}
+
+// Publication dates are not evidence of the day an event occurred.
+func history(name, q string) string {
+	var results []Card
+	switch name {
+	case "throwback", "era", "thisday":
+		for _, c := range Cards {
+			if c.Date == "" {
+				continue
+			}
+			if name == "thisday" {
+				if !strings.HasPrefix(c.URL, video) || len(c.Date) != 10 || c.Date[5:] != q {
+					continue
+				}
+			} else if q != "" && !strings.HasPrefix(c.Date, q) {
+				continue
+			}
+			results = append(results, c)
+		}
+	case "timeline", "collabs":
+		for _, c := range Find(q) {
+			if name == "collabs" && !strings.Contains(" "+c.Tags+" ", " collab ") {
+				continue
+			}
+			if c.Date != "" {
+				results = append(results, c)
+			}
+		}
+	}
+	if len(results) == 0 {
+		return Missing
+	}
+	slices.SortStableFunc(results, func(a, b Card) int { return strings.Compare(a.Date, b.Date) })
+	if len(results) == 1 || name == "throwback" || name == "collabs" {
+		return Cite(results[0])
+	}
+	var labels []string
+	for _, c := range results {
+		labels = append(labels, c.Date+" "+c.Key)
+	}
+	return strings.Join(labels, " → ") + " • ~source <key> for evidence"
 }

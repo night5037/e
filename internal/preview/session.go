@@ -202,7 +202,12 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 	}
 	reply, diag := impl.Execute(api.Context{
 		Assistant: func() string { return s.assist(user, name, strings.Join(r.Args, " "), now) },
-		Archive:   func() string { return yrg.Lookup(name, strings.Join(r.Args, " ")) },
+		Archive: func() string {
+			if name == "thisday" && len(r.Args) == 0 {
+				return yrg.Lookup(name, now.Format("01-02"))
+			}
+			return yrg.Lookup(name, strings.Join(r.Args, " "))
+		},
 		Ideas: func() string {
 			if name == "noticeboard" {
 				return s.data.Ideas.command(user, name, r.Args, now)

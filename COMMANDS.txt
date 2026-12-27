@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 206 commands run locally as @you or @guest.
-Planned   35 entries have syntax checks only. Chat is offline.
+Preview   These 211 commands run locally as @you or @guest.
+Planned   30 entries have syntax checks only. Chat is offline.
 Access review   15 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1086,19 +1086,19 @@ YRG
      Find a sourced quote and timestamp.
      Example  ~quote dogs
 
-207  ~throwback [year]    [Planned]
+207  ~throwback [year]    [Preview]
      Return a dated archive pick.
      Example  ~throwback 2018
 
-208  ~thisday [MM-DD]    [Planned]
+208  ~thisday [MM-DD]    [Preview]
      Find uploads published on a calendar date.
      Example  ~thisday 01-03
 
-209  ~era <year>    [Planned]
+209  ~era <year>    [Preview]
      Summarize an archive year.
      Example  ~era 2021
 
-210  ~collabs <name>    [Planned]
+210  ~collabs <name>    [Preview]
      Find public appearances.
      Example  ~collabs Duke
 
@@ -1106,7 +1106,7 @@ YRG
      Return evidence for a card.
      Example  ~source yrg
 
-212  ~timeline <topic>    [Planned]
+212  ~timeline <topic>    [Preview]
      Order related dated references.
      Example  ~timeline gta rp
 

@@ -24,3 +24,14 @@ func TestVoice(t *testing.T) {
 		t.Fatal("voice or evidence")
 	}
 }
+
+func TestRelated(t *testing.T) {
+	for name, pair := range map[string][2]string{"timeline": {"flight", "2017-12-17 flight → 2020-08-29 album"}, "era": {"2023", "gta"}, "thisday": {"01-11", "Fortnite"}, "throwback": {"2018", "ImDontai"}, "collabs": {"kai", "Fanum"}} {
+		if got := Lookup(name, pair[0]); !strings.Contains(got, pair[1]) {
+			t.Errorf("%s %s", name, got)
+		}
+	}
+	if Lookup("thisday", "08-14") != Missing {
+		t.Fatal("announcement treated as upload")
+	}
+}
