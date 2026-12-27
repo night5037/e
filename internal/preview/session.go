@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"github.com/night5037/e/internal/yrg"
 	"io"
 	"os"
 	"slices"
@@ -196,6 +197,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 		return "", "Use ~optin reminders to enable timers."
 	}
 	reply, diag := impl.Execute(api.Context{
+		Archive: func() string { return yrg.Lookup(name, strings.Join(r.Args, " ")) },
 		Ideas: func() string {
 			if name == "noticeboard" {
 				return s.data.Ideas.command(user, name, r.Args, now)

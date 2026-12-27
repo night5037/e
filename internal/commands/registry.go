@@ -6,6 +6,7 @@ import (
 	"github.com/night5037/e/internal/commands/aliases"
 	"github.com/night5037/e/internal/commands/anime"
 	"github.com/night5037/e/internal/commands/api"
+	"github.com/night5037/e/internal/commands/archive"
 	"github.com/night5037/e/internal/commands/community"
 	"github.com/night5037/e/internal/commands/cookies"
 	"github.com/night5037/e/internal/commands/emotes"
@@ -32,6 +33,10 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		archive.Lore{},
+		archive.Dictionary{},
+		archive.Source{},
+		archive.LoreSearch{},
 		community.Suggest{},
 		community.Withdraw{},
 		community.Noticeboard{},

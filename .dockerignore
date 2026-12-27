@@ -20,6 +20,7 @@
 !internal/utility/*.go
 !internal/play/*.go
 !internal/retrieval/*.go
+!internal/yrg/*.go
 !internal/quiz/*.go
 !internal/screen/*.go
 !internal/anime/*.go

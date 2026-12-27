@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 194 commands run locally as @you or @guest.
-Planned   41 entries have syntax checks only. Chat is offline.
+Preview   These 198 commands run locally as @you or @guest.
+Planned   37 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1060,11 +1060,11 @@ UTILITIES
 YRG
 ===
 
-201  ~lore <topic>    [Planned]
+201  ~lore <topic>    [Preview]
      Explain a sourced community reference.
      Example  ~lore chairbounce
 
-202  ~dictionary <term>    [Planned]
+202  ~dictionary <term>    [Preview]
      Alias    ~yrgdict
      Explain YRG usage.
      Example  ~dictionary grunts
@@ -1102,7 +1102,7 @@ YRG
      Find public appearances.
      Example  ~collabs Duke
 
-211  ~source <key>    [Planned]
+211  ~source <key>    [Preview]
      Return evidence for a card.
      Example  ~source yrg
 
@@ -1110,7 +1110,7 @@ YRG
      Order related dated references.
      Example  ~timeline gta rp
 
-213  ~loresearch <words>    [Planned]
+213  ~loresearch <words>    [Preview]
      Find matching knowledge keys.
      Example  ~loresearch dog
 
