@@ -161,9 +161,10 @@ func (c *Chat) run(parent context.Context, listen listenFunc, deliver policy.Sen
 				continue
 			}
 			select {
+			// EventSub already has a bounded, nonblocking queue. Avoid a second drop point.
 			case work <- msg:
-			default:
-				c.stats.Dropped.Add(1)
+			case <-ctx.Done():
+				continue
 			}
 		}
 	}
