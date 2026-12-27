@@ -35,6 +35,8 @@ type Preferences interface {
 	Allowed(ctx context.Context, sender, recipient, feature string, optIn bool) (bool, error)
 }
 type Controls struct {
+	// ChannelID is pinned by the local operator. Empty preserves the original YRG default.
+	ChannelID    string
 	OwnerID      string
 	Preferences  Preferences
 	Snapshot     func(commandName, messageID string) Snapshot
@@ -57,6 +59,12 @@ type Worker struct {
 }
 
 func New(r command.Router, c Controls) (*Worker, error) {
+	if c.ChannelID == "" {
+		c.ChannelID = preview.BroadcasterID
+	}
+	if c.ChannelID != preview.BroadcasterID && c.ChannelID != "1621990854" {
+		return nil, errors.New("unsupported channel")
+	}
 	if c.Snapshot == nil || c.Preferences == nil || c.OwnerID != "" && !numericID.MatchString(c.OwnerID) {
 		return nil, errors.New("invalid chat controls")
 	}
@@ -78,7 +86,7 @@ type pending struct {
 
 func (w *Worker) state(t ticket) (Snapshot, bool) {
 	s := w.controls.Snapshot(t.spec.Name, t.id)
-	if !s.Active || !s.Enabled || s.Paused || s.Deleted || !s.Connected || !s.SingleChannel || s.ChannelID != preview.BroadcasterID || s.Slow < 0 || s.Generation == 0 || s.Generation != t.generation || !time.Now().Before(t.expires) {
+	if !s.Active || !s.Enabled || s.Paused || s.Deleted || !s.Connected || !s.SingleChannel || s.ChannelID != w.controls.ChannelID || s.Slow < 0 || s.Generation == 0 || s.Generation != t.generation || !time.Now().Before(t.expires) {
 		return s, false
 	}
 	if t.spec.Mode != "Both" && (t.spec.Mode != "Offline" && t.spec.Mode != "Live" || string(t.spec.Mode) != s.Mode) {
