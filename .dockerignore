@@ -12,6 +12,7 @@
 !internal/app/ui/index.html
 !internal/command/*.go
 !internal/command/planned.json
+!internal/command/testdata/examples.txt
 !internal/commands/*.go
 !internal/commands/**/*.go
 !internal/config/*.go

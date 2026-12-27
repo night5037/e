@@ -3,14 +3,20 @@
 <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/base.css"><script defer src="/site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar"><a class="brand" href="/"><img alt="" src="/mark.svg">RageGPT</a>
-<nav aria-label="Main"><a href="#home">Home</a><a href="#status">Status</a></nav>
+<nav aria-label="Main"><a href="#commands">Commands</a><a href="#status">Status</a></nav>
 <span id="account"></span></div></header>
 <main id="main" class="wrap">
 <section id="home"><div class="copy"><div class="eyebrow">YourRAGE Gaming &nbsp; / &nbsp; Community bot</div>
 <h1>Built for <em>YRG.</em></h1>
 <p>Find a chat command, revisit an old stream moment or brush up on the lore.</p>
-<div class="actions"><a class="cta" href="#status">Service status ↘</a></div></div>
+<div class="actions"><a class="cta" href="#commands">Browse commands ↘</a><a href="https://www.twitch.tv/yourragegaming">Twitch ↗</a></div></div>
 <img class="hero" src="/hero.svg" alt=""></section>
+<section class="block" id="commands">
+<div class="head"><h2>Commands <small id="total"></small></h2><span class="pill">Desktop preview</span></div>
+<div class="filters"><input type="search" aria-label="Search commands" id="query" placeholder="Search by command, alias or keyword…" maxlength="80"><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
+<p role="status" id="found"></p><div class="cards" id="results"></div>
+<div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</section>
 <section id="status" class="block"><h2>Service status</h2>
 <p id="health" role="status">Checking website…</p><p>Twitch chat is disabled. Commands run in the desktop simulator.</p></section>
 </main>

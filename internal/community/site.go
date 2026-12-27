@@ -15,6 +15,7 @@ func jsonReply(w http.ResponseWriter, v any) {
 
 func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
+	directory(mux)
 	for _, file := range []string{"index.html", "base.css", "mark.svg", "hero.svg", "site.js"} {
 		path := "/" + file
 		if file == "index.html" {
