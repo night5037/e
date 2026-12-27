@@ -80,3 +80,48 @@ func TestLiveSession(t *testing.T) {
 		})
 	}
 }
+
+func TestReconnectDiscardsQueuedReply(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		c, err := New(senderID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, stop := context.WithCancel(t.Context())
+		defer stop()
+		var input chan<- command.Input
+		var sent []string
+		done := make(chan error, 1)
+		go func() {
+			done <- c.run(ctx, func(ctx context.Context, out chan<- command.Input, s *eventsub.Stats) error {
+				input = out
+				s.Generation.Store(1)
+				s.Ready.Store(true)
+				<-ctx.Done()
+				return ctx.Err()
+			}, func(ctx context.Context, r policy.Reply) (policy.Receipt, error) {
+				sent = append(sent, r.MessageID)
+				return policy.Receipt{Sent: true}, nil
+			})
+		}()
+		synctest.Wait()
+		time.Sleep(32 * time.Second)
+		post := func(id, line string) {
+			input <- command.Input{ID: id, DeliveryID: id, UserID: "42", Text: line, Generation: c.stats.Generation.Load(), Received: time.Now()}
+			synctest.Wait()
+		}
+		post("first", "~ping")
+		post("pending", "~calc 3+2")
+		c.stats.Ready.Store(false)
+		post("offline", "~lore yrg")
+		c.stats.Generation.Add(1)
+		c.stats.Ready.Store(true)
+		time.Sleep(4 * time.Second)
+		post("new", "~commands")
+		stop()
+		<-done
+		if strings.Join(sent, ",") != "first,new" || c.Status().Dropped != 1 {
+			t.Fatal(sent, c.Status())
+		}
+	})
+}
