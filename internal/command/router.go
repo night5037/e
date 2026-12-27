@@ -134,7 +134,18 @@ func ActiveNames() []string {
 	return names
 }
 
+// Specs are immutable after startup. Dashboard polls only need independent
+// slice headers and backing arrays. Description strings can be shared.
+var allDescriptions = descriptions(false)
+var activeDescriptions = descriptions(true)
+
 func Directory(activeOnly bool) []string {
+	if activeOnly {
+		return slices.Clone(activeDescriptions)
+	}
+	return slices.Clone(allDescriptions)
+}
+func descriptions(activeOnly bool) []string {
 	var out []string
 	for _, s := range index.entries {
 		if !activeOnly || s.Stage == api.Preview {
