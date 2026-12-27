@@ -1,6 +1,7 @@
 package preview
 
 import (
+	"github.com/night5037/e/internal/command"
 	"github.com/night5037/e/internal/phrasing"
 	"github.com/night5037/e/internal/utility"
 	"github.com/night5037/e/internal/yrg"
@@ -115,7 +116,27 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 			return v
 		}
 		return "No simpler wording found. Try -rewrite In order to join, utilize the link."
-	case "gpt", "explain":
+	case "gpt", "explain", "ask":
+		lower := strings.ToLower(strings.TrimSpace(strings.TrimRight(q, "!?.")))
+		for _, intro := range []string{"how do i use ", "how to use ", "what does the command ", "help with ", "how does ", "how do i "} {
+			if strings.HasPrefix(lower, intro) {
+				key := strings.TrimPrefix(strings.TrimSuffix(strings.TrimSuffix(strings.TrimPrefix(lower, intro), " work"), " do"), "-")
+				switch key {
+				case "set a reminder", "reminder":
+					key = "remind"
+				case "check the weather":
+					key = "weather"
+				case "get a cookie":
+					key = "cookie"
+				case "link lastfm":
+					key = "linklastfm"
+				}
+				if spec, ok := command.Lookup(key); ok && spec.Stage == "Preview" {
+					return command.LiveSpec(spec).Describe()
+				}
+			}
+		}
+
 		term := strings.ToLower(strings.Trim(q, " ?!."))
 		for _, p := range []string{"what is ", "what does ", "a ", "an "} {
 			term = strings.TrimPrefix(term, p)
@@ -133,6 +154,8 @@ func (s *Session) assist(user, name, q string, now time.Time) string {
 		case "raid":
 			return "A raid brings viewers from one channel into another stream."
 		}
+		term = strings.TrimPrefix(term, "calculate ")
+		term = strings.NewReplacer(" plus ", " + ", " minus ", " - ", " times ", " * ", " divided by ", " / ", " x ", " * ").Replace(term)
 		if arithmetic.MatchString(term) {
 			return utility.Lookup("calculate", []string{term})
 		}

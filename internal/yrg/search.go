@@ -20,6 +20,9 @@ func Find(q string) []Card {
 	for _, i := range retrieval.Rank(q, topics) {
 		hits = append(hits, Archive[i])
 	}
+	if len(hits) == 0 {
+		return conversational(q)
+	}
 	return hits
 }
 func Cite(c Card) string {

@@ -22,6 +22,7 @@ func communityUser(user string) bool { return validUser(user) || chatKey.MatchSt
 // Only authenticated IDs are state keys. No shared desktop profiles.
 // Logins are display labels, never authorization credentials.
 type ChatPeople struct {
+	ledgerPath string
 	choices    map[string]map[string]bool
 	parents    map[int64]parentNote
 	awayTimers map[string]awayTimer
@@ -208,13 +209,19 @@ func (p *ChatPeople) Handle(ctx context.Context, r command.Request) (string, err
 		}
 	}
 	out := p.execute(u, r, now)
+	switch n {
+	case "optout", "optin", "block", "unblock", "forgetme":
+		if p.saveLedger() != nil {
+			return "Change applied in memory only. Storage error, please retry.", nil
+		}
+	}
 	out = renderKey.ReplaceAllStringFunc(out, func(k string) string {
 		if v := p.labels[k]; v != "" {
 			return v
 		}
 		return "viewer"
 	})
-	return strings.NewReplacer("test profiles", "participants", "test profile", "participant", "Local •", "Session •", "local activity", "session activity", "Local streak", "Session streak").Replace(out), nil
+	return strings.NewReplacer("test profiles", "participants", "test profile", "participant", "Local •", "Recorded •", "local activity", "session activity", "Local streak", "Session streak").Replace(out), nil
 }
 func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string {
 	s := &p.session
@@ -323,7 +330,7 @@ func (p *ChatPeople) execute(u string, r command.Request, now time.Time) string 
 		if cookieErr != nil {
 			return "Session cleared. Cookie deletion failed. Retry -forgetme."
 		}
-		return "Your session profile, opt-ins, shortcuts and away data were cleared. Twitch chat history is separate."
+		return "Your counters, cookie balance and session data were cleared. Commands stay off until -optin all. Twitch chat history is separate."
 	case "mydata":
 		return "Profiles and activity are public by default. Use -optout all to disable features or -forgetme to erase your session and cookie counts. The server can retain daily cookie cooldowns across restarts."
 	case "timezone", "compact", "language", "silent", "unping":

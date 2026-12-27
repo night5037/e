@@ -12,7 +12,7 @@ var dateUS = regexp.MustCompile(`^\d\d-\d\d-\d{4}$`)
 var dateISO = regexp.MustCompile(`https?://\S+|\b\d{4}-\d\d-\d\d\b`)
 
 func DisplayDates(line string) string {
-	return dateISO.ReplaceAllStringFunc(line, func(v string) string {
+	return dateISO.ReplaceAllStringFunc(strings.ReplaceAll(line, "YYYY-MM-DD", "MM-DD-YYYY"), func(v string) string {
 		if len(v) != 10 {
 			return v
 		}
@@ -26,6 +26,14 @@ func LiveSpec(s Spec) Spec {
 	s.UserSeconds = 3
 	s.GlobalSeconds = min(3, s.GlobalSeconds)
 	switch s.Name {
+	case "gpt":
+		s.Purpose = "Ask a local question about a YRG moment, a chat phrase, a bot command or a calculation."
+	case "linecount":
+		s.Purpose = "Count messages observed by RageGPT. Use all for up to 366 recorded days."
+	case "gn":
+		s.Purpose = "Start a sleep timer. Your next message announces how long you slept."
+	case "afk":
+		s.Purpose = "Start an away timer. Return by chatting, or resume it with -rafk."
 	case "cookie":
 		s.Pattern = "[@user]"
 		s.UserSeconds = 0
@@ -70,7 +78,25 @@ func LiveParse(in Input) (Request, error) {
 	spec = LiveSpec(spec)
 	fail := func() (Request, error) { return Request{Command: spec}, ErrUsage }
 	args := fields[1:]
-	if spec.Pattern == "[channel]" && len(args) > 0 {
+	if len(args) == 0 {
+		switch spec.Name {
+		case "weekday", "eventday", "until":
+			args = []string{time.Now().UTC().Format(time.DateOnly)}
+		case "era":
+			args = []string{time.Now().UTC().Format("2006")}
+		case "dictionary":
+			spec.Pattern = "[term]"
+		case "time":
+			args = []string{"UTC"}
+		case "quiet":
+			args = []string{"1h"}
+		}
+	}
+	if spec.Name == "linecount" && len(args) == 0 {
+		spec.Pattern = "[period]"
+		args = []string{"all"}
+	}
+	if strings.HasPrefix(spec.Pattern, "[channel]") && len(args) > 0 {
 		args[0] = strings.TrimPrefix(args[0], "@")
 	}
 	if spec.Name == "unset" && len(args) > 0 {

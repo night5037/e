@@ -31,9 +31,10 @@ func (r *Rotation) Browse(name, q string) string {
 			q = "pit " + q
 		}
 		if q == "" {
-			q = "iceberg"
+			hits = append([]Card(nil), Archive...)
+		} else {
+			hits = Find(q)
 		}
-		hits = Find(q)
 		if name == "dictionary" {
 			hits = slices.DeleteFunc(hits, func(c Card) bool { return !strings.Contains(" "+c.Tags+" ", " term ") })
 		}
@@ -92,12 +93,12 @@ func (r *Rotation) Browse(name, q string) string {
 				}
 				if len(near) > 0 {
 					if len(hits) == 1 {
-						for _, c := range near[:min(6, len(near))] {
+						for _, c := range near[:min(24, len(near))] {
 							c.Text = "Nearby • " + c.Text
 							hits = append(hits, c)
 						}
 					} else {
-						hits = near[:min(6, len(near))]
+						hits = near[:min(24, len(near))]
 					}
 				}
 			}
@@ -142,12 +143,19 @@ func (r *Rotation) Browse(name, q string) string {
 	if r.cursors == nil {
 		r.cursors = map[string]int{}
 	}
-	start := r.cursors[key] % len(hits)
+	cycle := len(hits)
+	if name == "thisday" && strings.HasPrefix(header, "On ") {
+		cycle--
+	}
+	start := r.cursors[key] % cycle
 	step := 2
+	if name == "thisday" && strings.HasPrefix(header, "On ") {
+		step = 1
+	}
 	if len(hits) < 4 {
 		step = 1
 	}
-	r.cursors[key] = (start + step) % len(hits)
+	r.cursors[key] = (start + step) % cycle
 	r.mu.Unlock()
 	if name == "thisday" && strings.HasPrefix(header, "On ") {
 		hits = []Card{hits[0], hits[1+start%(len(hits)-1)]}

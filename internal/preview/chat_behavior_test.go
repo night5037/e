@@ -136,3 +136,41 @@ func TestViewerCookies(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestChatLedgerRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "counts.json")
+	open := func() *ChatPeople {
+		p := NewChatPeople(func(string) bool { return true })
+		if err := p.LoadLedger(path); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	p := open()
+	p.Observe("42", true, "", "Offline", time.Now())
+	p.Observe("42", true, "", "Live", time.Now())
+	testViewer(t, p, "42", "", "-optout profile")
+	p = open()
+	if ok, _ := p.Allowed(t.Context(), "43", "42", "profile", true); ok {
+		t.Fatal("profile optout lost")
+	}
+	if got := testViewer(t, p, "42", "", "-os"); !strings.Contains(got, "50.0% offline") || !strings.Contains(got, "1 live") {
+		t.Fatal(got)
+	}
+	testViewer(t, p, "42", "", "-optout all")
+	p = open()
+	if ok, _ := p.Allowed(t.Context(), "42", "42", "ping", false); ok {
+		t.Fatal("opt-out lost")
+	}
+	testViewer(t, p, "42", "", "-optin ping")
+	if ok, _ := p.Allowed(t.Context(), "42", "42", "ping", false); !ok {
+		t.Fatal("selective opt-in")
+	}
+	if ok, _ := p.Allowed(t.Context(), "42", "42", "ask", true); ok {
+		t.Fatal("overbroad opt-in")
+	}
+	testViewer(t, p, "42", "", "-optin all")
+	if ok, _ := p.Allowed(t.Context(), "42", "42", "ask", true); !ok {
+		t.Fatal("opt-in all")
+	}
+}

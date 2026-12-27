@@ -13,6 +13,7 @@ func TestPublicProviders(t *testing.T) {
 	if os.Getenv("RAGEGPT_CHECK_PROVIDERS") != "1" {
 		t.Skip()
 	}
+	testRealChatQueries(t)
 	for _, tc := range []struct{ source, key, line string }{
 		{"gameinfo", "Portal", "-gameinfo Portal"}, {"gameinfo", "730", "-steamplayers 730"}, {"gameinfo", "pokemon:pikachu", "-dex 25"},
 		{"anime", "Cowboy Bebop", "-anime Cowboy Bebop"}, {"anime", "manga:Death Note", "-manga Death Note"},

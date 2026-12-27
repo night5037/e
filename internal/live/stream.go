@@ -68,7 +68,12 @@ func (c *channelCache) answer(ctx context.Context, r command.Request) (string, e
 	}
 	return "YourRAGE • " + text, nil
 }
-func (c *Chat) LoadCookies(path string) error { return c.people.LoadCookies(path) }
+func (c *Chat) LoadCookies(path string) error {
+	if e := c.people.LoadCookies(path); e != nil {
+		return e
+	}
+	return c.people.LoadLedger(path + ".activity")
+}
 func (c *Chat) login() string {
 	if c.channel == senderID {
 		return "ragegpt"

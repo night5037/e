@@ -189,6 +189,22 @@ func (c *Chat) Run(ctx context.Context, auth *twitchauth.Session) error {
 	defer c.auth.Store(nil)
 	finished := make(chan struct{})
 	go func() { defer close(finished); c.cache.watch(ctx, auth, c.channel) }()
+	saved := make(chan struct{})
+	go func() {
+		defer close(saved)
+		ticker := time.NewTicker(time.Minute)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				_ = c.people.SaveLedger()
+				return
+			case <-ticker.C:
+				_ = c.people.SaveLedger()
+			}
+		}
+	}()
+	defer func() { stop(); <-saved }()
 	defer func() { stop(); <-finished }()
 	client := &http.Client{}
 	var id, access string
