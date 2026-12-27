@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 11, Step 120 in the simulator. Live channel verification is pending.
+Phase 11, Step 121 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. Only the separate live chat controls can start real replies.
 
@@ -107,6 +107,13 @@ Commands seen counts accepted prefixed messages, including unknown commands.
 Sent counts Twitch confirmations. Failed includes rejected or unconfirmed sends.
 A rejected reply is not automatically repeated. If authorization fails,
 stop and sign in again with the same Client ID and RageGPT account.
+
+Recovery quick reference
+------------------------
+Stop public replies with Stop chat in the live control tab. If unavailable,
+end RageGPT-SignIn.exe in Task Manager. Simulator Emergency stop affects
+only the simulator. Keep the previous build and protect your backup.
+For the full runbook visit https://github.com/night5037/e/blob/main/docs/OPERATIONS.md
 
 C. Project progress
 -------------------
@@ -276,6 +283,7 @@ C. Project progress
 118      Restore daily, weekly and release backups into isolated test directories.
 119      Verify web owner and viewer boundaries, consent, logout and private data isolation.
 120      Run 300 monitored cycles with forced recovery and add memory and latency measurements.
+121      Document Windows setup, incident handling, retention and rollback in docs/OPERATIONS.md.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

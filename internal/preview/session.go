@@ -206,7 +206,7 @@ func (s *Session) dispatch(ctx context.Context, user, line string, ping, command
 			if name == "botstatus" {
 				return "Desktop simulator responding • " + s.data.Controls.mode() + " mode • Twitch chat disabled."
 			}
-			return "v0.0.19 • YRG community website, emote search and desktop assistant controls • https://github.com/night5037/e/blob/main/CHANGELOG.md"
+			return "RageGPT release notes and known limitations • https://github.com/night5037/e/blob/main/CHANGELOG.md"
 		},
 		Assistant: func() string { return s.assist(user, name, strings.Join(r.Args, " "), now) },
 		Archive: func() string {
