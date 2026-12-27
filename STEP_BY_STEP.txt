@@ -1,7 +1,7 @@
 RageGPT | Step-by-step guide
 ============================
 
-Phase 8, Step 076 in the simulator. Live channel verification is pending.
+Phase 8, Step 077 in the simulator. Live channel verification is pending.
 No download is needed to review the project. You can test the dashboard
 offline before you sign in. No Windows app posts to Twitch.
 
@@ -127,7 +127,7 @@ C. Project progress
 040      Compare 7 or 30 completed UTC days after refreshing both channels.
          Use Show history to see recent title changes or compare with YRG.
 041      Refresh Lurkology and try ~topemotes 7d for the top five codes.
-042      Use ~optin stats to share daily simulator totals. Try ~activity 7d,
+042      Use ~optin stats to record daily simulator totals. Try ~activity 7d,
          ~linecount, ~offlinerscore and ~commandstats. Use ~optout stats
          to erase totals. Only plain messages count toward offline share.
 043      View monthly stream starts in the profile or browser time zone.
@@ -196,6 +196,8 @@ C. Project progress
          earned badge using ~titlebadge First Word or ~titlebadge clear.
 076      Try ~activity 7d or Community → View breakdown. Requested UTC
          dates and first and last observed dates are shown separately.
+077      ~optin leaderboard includes retained totals in rankings and recaps.
+         ~optout leaderboard removes them. ~optout stats erases them.
 Try the new features
 --------------------
 * Use ~tz America/New_York, ~clockformat 12h and ~reminders. Use ~tz auto

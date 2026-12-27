@@ -19,6 +19,7 @@ type activityState struct {
 
 func (a *activityState) forget(user string) {
 	delete(a.Days, user)
+	delete(a.Listed, user)
 	for k := range a.Blocks {
 		if k.target == user {
 			delete(a.Blocks, k)
@@ -30,6 +31,23 @@ func (a *activityState) preference(user, name string, args []string) (string, bo
 		return "", false
 	}
 	group := strings.ToLower(args[len(args)-1])
+	if group == "leaderboard" {
+		if name == "optout" {
+			delete(a.Listed, user)
+			return "Removed from activity rankings and recaps. Your private stats were kept.", true
+		}
+		if name != "optin" {
+			return "Use ~block @guest stats to restrict access.", true
+		}
+		if a.Days[user] == nil {
+			return "Use ~optin stats first.", true
+		}
+		if a.Listed == nil {
+			a.Listed = map[string]bool{}
+		}
+		a.Listed[user] = true
+		return "Joined local activity rankings and recaps. Your counts are visible to unblocked participants.", true
+	}
 	if group != "stats" && group != "all" {
 		return "", false
 	}
@@ -45,9 +63,10 @@ func (a *activityState) preference(user, name string, args []string) (string, bo
 		if a.Days[user] == nil {
 			a.Days[user] = map[string]dayTotals{}
 		}
-		return "Stats enabled. Daily counts are shared with opted-in test profiles.", true
+		return "Stats enabled. Use ~optin leaderboard separately for rankings and recaps.", true
 	case "optout":
 		delete(a.Days, user)
+		delete(a.Listed, user)
 		return "Stats disabled and counts deleted.", specific
 	case "block", "unblock":
 		other := strings.ToLower(strings.TrimPrefix(args[0], "@"))
@@ -153,7 +172,7 @@ func rankCounts(counts map[string]int, limit int) []string {
 
 func (a activityState) lookup(user, name string, args []string, now time.Time) string {
 	if a.Days[user] == nil {
-		return "Use ~optin stats to count and share local activity."
+		return "Use ~optin stats to count local activity."
 	}
 	now = now.UTC()
 	target := user
@@ -161,7 +180,7 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 		target = strings.ToLower(args[0][1:])
 		args = args[1:]
 	}
-	if !a.visible(user, target) {
+	if !a.visible(user, target) || target != user && (!a.Listed[user] || !a.Listed[target]) {
 		return "No shared stats."
 	}
 	period := "30d"
@@ -227,10 +246,13 @@ func (a activityState) lookup(user, name string, args []string, now time.Time) s
 		}
 		return label + strings.Join(top, " • ")
 	}
+	if !a.Listed[user] {
+		return "Use ~optin leaderboard to participate in rankings."
+	}
 	counts := map[string]int{}
 	unit := "messages"
 	for who := range a.Days {
-		if !a.visible(user, who) {
+		if !a.Listed[who] || !a.visible(user, who) {
 			continue
 		}
 		totals := a.sum(who, start, end)

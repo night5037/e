@@ -114,7 +114,7 @@ func (s *Session) Export(user string) (any, error) {
 			}
 		}
 	}
-	return map[string]any{"profile": user, "preferences": d.People[user], "denied": blocked, "reminders": timers, "incoming": d.Timers.Incoming[user], "pausedUntil": d.Timers.Hold[user], "unconfirmed": d.Pending[user].Messages, "shortcuts": d.Shortcuts.export(user), "community": d.Social.export(user), "stats": d.Activity.Days[user]}, nil
+	return map[string]any{"profile": user, "preferences": d.People[user], "denied": blocked, "reminders": timers, "incoming": d.Timers.Incoming[user], "pausedUntil": d.Timers.Hold[user], "unconfirmed": d.Pending[user].Messages, "shortcuts": d.Shortcuts.export(user), "community": d.Social.export(user), "listed": d.Activity.Listed[user], "stats": d.Activity.Days[user]}, nil
 }
 
 func (s *Session) Forget(user, confirmation string) error {

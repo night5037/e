@@ -21,6 +21,15 @@ func (s *Session) Community(user, action, value, banner, color, emote string, no
 		return out
 	}
 	switch action {
+	case "join", "leave":
+		name := "optout"
+		if action == "join" {
+			name = "optin"
+		}
+		out.Message, _ = s.commitAction(func(d *channelData) string {
+			msg, _ := d.Activity.preference(user, name, []string{"leaderboard"})
+			return msg
+		})
 	case "breakdown":
 		if s.data.Controls.Disabled[s.data.Controls.mode()+"/stats"] {
 			out.Message = "Stats disabled."
