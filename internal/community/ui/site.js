@@ -87,3 +87,29 @@ async function emoteList(attempt=0){
  if(attempt<2&&!Object.keys(data.Sources).length)setTimeout(()=>emoteList(attempt+1).catch(()=>{}),3500);
 }
 emoteList().catch(()=>el('matches').textContent='Emotes unavailable. Reload to retry.');
+async function archive(){
+ const cards=await api('/api/v1/archive');
+ const input=el('searchLore'),mode=el('archiveFilter');
+ function render(all=false){
+  const words=input.value.trim().toLowerCase().split(/\s+/);
+  const found=cards.filter(c=>{
+   const term=c.Tags.split(' ').includes('term');
+   if(mode.value==='term'&&!term||mode.value==='dated'&&(!c.Date||term))return false;
+   const text=[c.Key,c.Date,c.Tags,c.Text].join(' ').toLowerCase();
+   return words.every(word=>text.includes(word));
+  });
+  el('lore').replaceChildren();
+  el('loreCount').textContent=found.length+' matches';
+  for(const c of found.slice(0,all?found.length:3)){
+   const card=node('article'),a=node('a','View source ↗');
+   a.href=c.URL;a.rel='noreferrer';
+   card.append(node('h3',c.Key),node('small',c.Date||'Undated'),node('p',c.Text),a);
+   el('lore').append(card);
+  }
+  el('loreMore').hidden=all||found.length<=3;
+ }
+ input.oninput=mode.onchange=()=>render();
+ el('loreMore').onclick=()=>render(true);
+ render();
+}
+archive().catch(()=>el('loreCount').textContent='Archive unavailable. Reload to retry.');

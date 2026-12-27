@@ -5,6 +5,7 @@ import (
 	"github.com/night5037/e/internal/member"
 	"github.com/night5037/e/internal/memberimages"
 	"github.com/night5037/e/internal/webidentity"
+	"github.com/night5037/e/internal/yrg"
 	"net/http"
 	"strings"
 )
@@ -20,6 +21,7 @@ func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	directory(mux)
 	emotes(mux)
+	mux.HandleFunc("GET /api/v1/archive", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, yrg.Cards) })
 	identity := webidentity.New(cfg.Origin, cfg.ClientID, cfg.OwnerID)
 	identity.Register(mux)
 	memberimages.Register(mux, cfg.Origin, identity.User)

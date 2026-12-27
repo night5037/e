@@ -58,3 +58,4 @@ button:disabled{opacity:.48;cursor:default}
 #names button{font:14px var(--code);overflow-wrap:anywhere}
 #names a{font:12px var(--code);color:#bbbcc5}
 #names span{display:none}
+article a{margin-top:auto;font-size:14px;font-weight:bold}

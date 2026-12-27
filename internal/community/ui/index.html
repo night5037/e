@@ -3,7 +3,7 @@
 <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/base.css"><script defer src="/site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar"><a class="brand" href="/"><img alt="" src="/mark.svg">RageGPT</a>
-<nav aria-label="Main"><a href="#commands">Commands</a><a href="#emotes">Emotes</a><a href="#status">Status</a></nav>
+<nav aria-label="Main"><a href="#commands">Commands</a><a href="#archive">Archive</a><a href="#emotes">Emotes</a><a href="#status">Status</a></nav>
 <span id="account"></span></div></header>
 <main id="main" class="wrap">
 <section id="home"><div class="copy"><div class="eyebrow">YourRAGE Gaming &nbsp; / &nbsp; Community bot</div>
@@ -17,6 +17,11 @@
 <p role="status" id="found"></p><div class="cards" id="results"></div>
 <div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </section>
+<section class="block" id="archive"><h2>YRG archive</h2>
+<p>Community terms and dated moments. An upload date may differ from the stream date.</p>
+<div class="filters"><input type="search" id="searchLore" placeholder="Try Flight, facecam or 2023…" aria-label="Search YRG archive"><select id="archiveFilter" aria-label="Filter archive"><option value="">All entries</option><option value="term">Dictionary</option><option value="dated">Dated moments</option></select></div>
+<p role="status" id="loreCount"></p><div class="cards" id="lore"></div>
+<button id="loreMore" hidden>Show all matches</button></section>
 <section class="block" id="emotes"><h2>Emotes</h2>
 <p>Channel spellings are case-sensitive. Two archived Twitch names are included even when providers are offline.</p>
 <div class="filters"><input type="search" id="emoteFilter" aria-label="Find an emote" placeholder="Find an emote…"><select id="provider" aria-label="Emote provider"><option value="">All providers</option><option>7TV</option><option>BTTV</option><option>FFZ</option><option>Twitch archive</option></select></div>
