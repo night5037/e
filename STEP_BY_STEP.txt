@@ -252,8 +252,11 @@ E. Updating or rolling back on Windows
    version and commit. Open the versioned EXE, confirm the dashboard version,
    pause state and ~reminders. Use sample data for command tests.
 4. For a tested compatible rollback, quit first and open the previous EXE.
-   The older build can read format 1 only. Recurring schedules, incoming
+   The rollback baseline v0.0.9 reads format 1 only. Recurring schedules, incoming
    consent or alert holds can upgrade channel.local.json to format 2.
-   Profiles, saved shortcuts, preferences or custom controls use format 3.
-   For formats 2 and 3 use a separate copy of your pre-upgrade backup. Never overwrite
-   a newer incompatible data file. Preserve it before recovering a copy.
+   Saved shortcuts, preferences and custom controls can use format 3.
+   v0.0.16 reads up to format 4. Saving a profile, stats or suggestions
+   in v0.0.17 uses format 5. Existing cards and activity become private
+   on upgrade. Older versions may expose data under their older rules.
+   Keep the newer files intact. Recover a separate pre-upgrade backup
+   supported by the version you want to run.

@@ -229,6 +229,7 @@ async function post(path, body = '') {
     if (path === '/try') {
       const answer = await r.text();
       if (stopping) return;
+      if (/^~(?:optout|optin|clearbio|bio|profilecolor|titlebadge)(?:\s|$)/i.test(body)) resetCommunity();
       const diagnostic = r.headers.get('X-RageGPT-Preview')?.trim();
       message('@'+user,body);
       if (answer) message('RageGPT',answer,'bot');

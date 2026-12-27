@@ -265,7 +265,7 @@ Use a successful build and record its commit, version and last known working com
 
 ### Container updates
 
-For v0.0.17 the rollback target is v0.0.9 at `2dd1fda499678286b4b5309f141c27a40827e6da`. Both read channel format 1. Multi-occurrence schedules, incoming consent and alert holds upgrade the file to format 2. Profile settings, social records, shortcuts and studio controls upgrade to format 3. The old build refuses formats 2 and 3. Roll back only with a separate format 1 backup in that case. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
+For v0.0.17 the rollback target is v0.0.9 at `2dd1fda499678286b4b5309f141c27a40827e6da`. Both read channel format 1. Multi-occurrence schedules, incoming consent and alert holds upgrade the file to format 2. Shortcuts, preferences and studio controls can use format 3. Legacy statistics used format 4. New profile, activity and suggestion writes require format 5. The v0.0.9 baseline refuses formats 2 through 5. Roll back only with a separate format 1 backup in that case. CI uses an isolated volume to upgrade, roll back and upgrade again. It confirms that the older build can read a timer created by the newer one. Update the pinned baseline and expected version for the next release.
 
 On Compose, save the previous image and stop the old writer. Build the candidate with `docker compose build`. Run `docker compose run --rm --no-deps ragegpt check` for an initialized volume. The check reads the mount marker, settings and channel without starting a server. On failure keep the old build. For a new installation use normal startup. On success run `docker compose up -d --no-build` and verify /ready and the dashboard version.
 
@@ -279,7 +279,7 @@ The offline service uses files. For a PostgreSQL release, set RAGEGPT_DATABASE_U
 
 ### Local activity
 
-Only profiles using `~optin stats` contribute. Daily UTC counters retain up to 366 days per active profile. The app stores no message text in these counters. Dates outside the rolling window are ignored and pruned on the next recorded action. Only ordinary messages form the denominator for offline share. An active day has at least one message. Streaks end today. Rank ties share a place. Command totals count canonical invocations producing replies, excluding privacy and statistics. No arguments are recorded. Counts are best effort if local storage fails. Simulated live state comes from Desktop controls. Use `~block @guest stats` to hide activity between profiles, or `~optout stats` to remove counts.
+Only profiles using `~optin stats` collect counts. They must also use `~optin leaderboard` to contribute to shared rankings and recaps. Daily UTC counters retain up to 366 days per active profile. The app stores no message text in these counters. Dates outside the rolling window are ignored and pruned on the next recorded action. Only ordinary messages form the denominator for offline share. An active day has at least one message. Streaks end today. Rank ties share a place. Command totals count canonical invocations producing replies, excluding privacy and statistics. No arguments are recorded. Counts are best effort if local storage fails. Simulated live state comes from Desktop controls. Use `~block @guest stats` to hide activity between profiles, or `~optout stats` to remove counts.
 
 ### Activity and snapshots in v0.0.17
 
