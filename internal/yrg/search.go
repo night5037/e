@@ -27,10 +27,22 @@ func Cite(c Card) string {
 const Missing = "I couldn’t verify that in the YRG archive. Try ~loresearch yrg."
 
 func Lookup(name, q string) string {
+	if name == "pit" {
+		q = "pit " + q
+	}
+	for _, c := range Cards {
+		if strings.HasPrefix(c.Key, "yourra1") && strings.EqualFold(q, c.Key) && q != c.Key {
+			return "Emote case matters. Try " + c.Key + "."
+		}
+	}
 	hits := Find(q)
 	var keys []string
 	for _, c := range hits {
 		switch name {
+		case "dictionary":
+			if !strings.Contains(" "+c.Tags+" ", " term ") {
+				continue
+			}
 		case "source":
 			if !strings.EqualFold(c.Key, q) {
 				continue

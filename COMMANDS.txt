@@ -3,8 +3,8 @@ RageGPT  /  YRG command directory
 
 256 commands  |  52 aliases  |  Prefix ~  |  yourragegaming
 
-Preview   These 198 commands run locally as @you or @guest.
-Planned   37 entries have syntax checks only. Chat is offline.
+Preview   These 200 commands run locally as @you or @guest.
+Planned   35 entries have syntax checks only. Chat is offline.
 Access review   21 entries also need permission review before use.
 
 Use <...> for required arguments and [...] for optional ones. Leave the
@@ -1069,7 +1069,7 @@ YRG
      Explain YRG usage.
      Example  ~dictionary grunts
 
-203  ~pit [dog]    [Planned]
+203  ~pit [dog]    [Preview]
      Share a verified dog story.
      Example  ~pit Creed
 
@@ -1127,7 +1127,7 @@ GAMES
      Example  ~trivia science
      Access   Anyone | Offline only
 
-216  ~yrgtrivia [era]    [Planned]
+216  ~yrgtrivia [era]    [Preview]
      Alias    ~ogcheck
      Start sourced YRG trivia.
      Example  ~yrgtrivia 2017

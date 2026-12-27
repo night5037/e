@@ -33,6 +33,8 @@ import (
 
 func Active() []api.Command {
 	return []api.Command{
+		archive.Pit{},
+		archive.YRGTrivia{},
 		archive.Lore{},
 		archive.Dictionary{},
 		archive.Source{},

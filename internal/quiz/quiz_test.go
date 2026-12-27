@@ -136,3 +136,11 @@ func TestDaily(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestArchiveGame(t *testing.T) {
+	var s State
+	n := time.Now()
+	if !strings.Contains(s.Command("you", "yrgtrivia", []string{"2018"}, n), "ImDontai") || !strings.Contains(s.Command("guest", "a", []string{"Fortnite"}, n), "_frTAu11j2M") {
+		t.Fatal("missing source")
+	}
+}
