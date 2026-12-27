@@ -3,6 +3,7 @@ package community
 import (
 	"encoding/json"
 	"github.com/night5037/e/internal/member"
+	"github.com/night5037/e/internal/memberimages"
 	"github.com/night5037/e/internal/webidentity"
 	"net/http"
 	"strings"
@@ -20,6 +21,7 @@ func Handler(cfg Config) http.Handler {
 	directory(mux)
 	identity := webidentity.New(cfg.Origin, cfg.ClientID, cfg.OwnerID)
 	identity.Register(mux)
+	memberimages.Register(mux, cfg.Origin, identity.User)
 	member.Register(mux, cfg.Origin, identity.User)
 	for _, file := range []string{"index.html", "base.css", "mark.svg", "hero.svg", "site.js"} {
 		path := "/" + file

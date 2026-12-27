@@ -51,6 +51,7 @@ async function signin(){
  const session=await api('/auth/session'),account=el('account');
  if(!session.enabled){account.append(node('span','Sign-in offline','pill'));return}
  if(session.login){account.append(node('span',session.login+' · '+session.role));}
+ if(session.login){const a=node('a','Pictures');a.href='/pictures/';account.append(a)}
  if(session.login){const a=node('a','My space');a.href='/member/';account.append(a)}
  const button=node('button',session.login?'Sign out':'Sign in with Twitch');
  account.append(button);

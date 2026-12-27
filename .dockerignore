@@ -5,6 +5,7 @@
 !cmd/rageserver/main_linux.go
 !cmd/rageserver/site_linux.go
 !internal/community/*.go
+!internal/memberimages/*
 !internal/member/*.go
 !internal/member/ui/*
 !internal/webidentity/*.go
