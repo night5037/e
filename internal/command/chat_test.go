@@ -37,7 +37,7 @@ func TestBareReminder(t *testing.T) {
 }
 
 func TestMusicQueries(t *testing.T) {
-	for line, want := range map[string]string{"?wk": "whoknows", "?wk Benji Blue Bills": "whoknows Benji Blue Bills", "?wk Aye Rage by Benji Blue Bills": "whoknows Aye Rage by Benji Blue Bills", "?wk Benji Blue Bills / Aye Rage": "whoknows Benji Blue Bills / Aye Rage", "?topsongs": "toptracks", "?topsongs @alex": "toptracks @alex", "?topartists": "topartists"} {
+	for line, want := range map[string]string{"?song spotify": "song spotify", "?song apple": "song apple", "?wk": "whoknows", "?wk Benji Blue Bills": "whoknows Benji Blue Bills", "?wk Aye Rage by Benji Blue Bills": "whoknows Aye Rage by Benji Blue Bills", "?wk Benji Blue Bills / Aye Rage": "whoknows Benji Blue Bills / Aye Rage", "?topsongs": "toptracks", "?topsongs @alex": "toptracks @alex", "?topartists": "topartists"} {
 		r, err := LiveParse(Input{Text: line})
 		if err != nil || strings.Join(append([]string{r.Command.Name}, r.Args...), " ") != want {
 			t.Error(line, r.Args, err)

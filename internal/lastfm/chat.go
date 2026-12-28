@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/url"
 	"sort"
-
 	"strings"
 	"time"
 )
@@ -57,6 +56,9 @@ func (c *Client) ChatAs(ctx context.Context, login, user, target, name string, a
 		return "No Last.fm profile linked. Use ?linkfm username."
 	}
 	value := strings.Join(args, " / ")
+	if name == "song" {
+		return c.nowPlaying(ctx, user, target, p, strings.ToLower(value))
+	}
 	if name == "topartists" || name == "toptracks" || name == "topsongs" {
 		return c.topList(ctx, target, p, name, value)
 	}
@@ -76,7 +78,7 @@ func (c *Client) ChatAs(ctx context.Context, login, user, target, name string, a
 			}
 		}
 	} else {
-		action := map[string]string{"song": "recent", "scrobbles": "recent", "recenttracks": "recent", "plays": "artist", "artisttags": "artist", "similarartists": "artist", "weekplays": "week", "topalbums": "albums", "trackplays": "track"}[name]
+		action := map[string]string{"scrobbles": "recent", "recenttracks": "recent", "plays": "artist", "artisttags": "artist", "similarartists": "artist", "weekplays": "week", "topalbums": "albums", "trackplays": "track"}[name]
 		if action == "" {
 			return "Unknown music command."
 		}

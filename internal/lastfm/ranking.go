@@ -23,7 +23,8 @@ type position struct {
 }
 
 // Fit all ranks and counts before spending the remaining space on names.
-func ranked(header string, rows []position) string {
+func ranked(header string, rows []position) string { return rankedWithLinks(header, rows, "") }
+func rankedWithLinks(header string, rows []position, suffix string) string {
 	rows = rows[:min(15, len(rows))]
 	format := func(width int) string {
 		var b strings.Builder
@@ -38,7 +39,7 @@ func ranked(header string, rows []position) string {
 		return b.String()
 	}
 	for width := 65; width >= 2; width-- {
-		if s := format(width); utf8.RuneCountInString(s) <= 450 {
+		if s := format(width) + suffix; utf8.RuneCountInString(s) <= 450 {
 			return s
 		}
 	}
@@ -181,6 +182,7 @@ func (c *Client) whoKnows(ctx context.Context, user, q string) string {
 	}
 	c.ranking = true
 	me := c.users[user]
+	spotify := me != nil && me.spotify
 	c.mu.Unlock()
 	defer func() { c.mu.Lock(); c.ranking = false; c.mu.Unlock() }()
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
@@ -189,6 +191,9 @@ func (c *Client) whoKnows(ctx context.Context, user, q string) string {
 	if msg != "" {
 		return msg
 	}
+	var link links
+	done := make(chan struct{})
+	go func() { defer close(done); link = c.catalog.resolve(ctx, k, spotify) }()
 	key := songKey{strings.ToLower(k.artist), strings.ToLower(k.title)}
 	type listener struct {
 		id     string
@@ -314,8 +319,17 @@ func (c *Client) whoKnows(ctx context.Context, user, q string) string {
 	if checked < total {
 		header += " • partial " + strconv.Itoa(checked) + "/" + strconv.Itoa(total)
 	}
-	if len(rows) == 0 {
-		return header + " • No plays recorded."
+	<-done
+	suffix := link.render(k.title != "", false, "")
+	base := ranked(header+" •", rows)
+	if utf8.RuneCountInString(base+suffix) > 450 {
+		suffix = link.render(k.title != "", true, "")
 	}
-	return ranked(header+" •", rows)
+	if k.title != "" && utf8.RuneCountInString(base+suffix) > 450 {
+		suffix = " ● Song + artist: " + saveLink(link.song+"\n"+link.artist)
+	}
+	if len(rows) == 0 {
+		return header + " • No plays recorded." + suffix
+	}
+	return rankedWithLinks(header+" •", rows, suffix)
 }

@@ -61,3 +61,11 @@ Try `?loresearch Janix`, `?timeline Flight` or `?era 2019`. In chat, follow `?gp
 Who Knows always uses lifetime play counts. It shows up to 15 linked listeners with positive counts. Ties sort by login. Each Last.fm account appears at most once. Public profile selection does not prove ownership. Use `?optout wk` to leave rankings or `?unlinkfm` to disconnect. Links reset on restart.
 
 Counts may be cached for 15 minutes. A partial result reports how many participating profiles returned verified counts. Repeat the command to check more profiles. Long titles or names may be shortened to keep all 15 places in a single reply.
+
+### Music links
+
+`?song` shows your current or latest track. For a current track the play number estimates the next play from Last.fm's recorded total plus one. A completed track uses its recorded count. Missing counts are omitted.
+
+Last.fm does not identify the playback app in recent tracks. Use `?song spotify` or `?song apple` to set the service for your session, including `?wk`. Apple Music is the default. Catalog requests use public artist and title metadata. Direct Spotify matches require both `RAGEGPT_SPOTIFY_CLIENT_ID` and `RAGEGPT_SPOTIFY_CLIENT_SECRET` in the server environment. Unmatched results and YouTube use labeled searches.
+
+Song rankings include song and artist links. Artist rankings include the artist link. Long replies can use a combined page to fit Twitch chat. Compact links expire at restart or after eviction from the last 8,192 destinations.

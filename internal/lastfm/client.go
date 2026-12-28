@@ -19,6 +19,7 @@ import (
 )
 
 type profile struct {
+	spotify       bool
 	login         string
 	counts        map[songKey]playSample
 	details       map[string]detail
@@ -28,6 +29,7 @@ type profile struct {
 	busy, share   bool
 }
 type Client struct {
+	catalog     *catalog
 	ranking     bool
 	Visible     func(context.Context, string, string) bool
 	mu          sync.Mutex

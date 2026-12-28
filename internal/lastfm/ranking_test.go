@@ -103,7 +103,7 @@ func TestSmallRanking(t *testing.T) {
 		return fixture(`{"artist":{"name":"SZA","userplaycount":"91"}}`)
 	})
 	got := c.Chat(t.Context(), "1", "", "whoknows", []string{"SZA"})
-	if !strings.HasSuffix(got, "1. user (91)") {
+	if !strings.HasSuffix(strings.Split(got, " ● ")[0], "1. user (91)") || !strings.Contains(got, "Apple Music artist search:") {
 		t.Fatal(got)
 	}
 }
@@ -125,7 +125,7 @@ func TestTiedAndMissing(t *testing.T) {
 			return fixture(`{"artist":{"name":"SZA","stats":{"userplaycount":"7"}}}`)
 		})
 		got := c.Chat(t.Context(), "amy", "", "whoknows", []string{"SZA"})
-		if !strings.Contains(got, "partial 3/4") || !strings.HasSuffix(got, "1. amy (7) 2. zed (7)") {
+		if !strings.Contains(got, "partial 3/4") || !strings.HasSuffix(strings.Split(got, " ● ")[0], "1. amy (7) 2. zed (7)") {
 			t.Fatal(got)
 		}
 	})

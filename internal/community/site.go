@@ -2,6 +2,7 @@ package community
 
 import (
 	"encoding/json"
+	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/member"
 	"github.com/night5037/e/internal/memberimages"
 	"github.com/night5037/e/internal/webidentity"
@@ -26,6 +27,7 @@ func jsonReply(w http.ResponseWriter, v any) {
 func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	directory(mux)
+	mux.HandleFunc("GET /m/{id}", lastfm.MusicLink)
 	boardRoutes(mux)
 	emotes(mux)
 	mux.HandleFunc("GET /api/v1/archive", func(w http.ResponseWriter, r *http.Request) { jsonReply(w, yrg.Archive) })

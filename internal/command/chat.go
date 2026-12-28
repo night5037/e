@@ -49,6 +49,8 @@ func LiveSpec(s Spec) Spec {
 		s.Aliases = append(s.Aliases, "mute")
 	case "offlinerscore":
 		s.Aliases = append(s.Aliases, "os")
+	case "song":
+		s.Purpose = "Show your current or last track and play number. ?song spotify or ?song apple sets your link preference for this session."
 	case "whoknows":
 		s.Pattern = "[artist]"
 		s.Purpose = "Top 15 linked listeners by lifetime plays. ?wk uses your current or last song. Try ?wk Benji Blue Bills or ?wk Benji Blue Bills / Aye Rage."
@@ -80,6 +82,9 @@ func LiveParse(in Input) (Request, error) {
 	spec = LiveSpec(spec)
 	fail := func() (Request, error) { return Request{Command: spec}, ErrUsage }
 	args := fields[1:]
+	if spec.Name == "song" && len(args) == 1 && (strings.EqualFold(args[0], "spotify") || strings.EqualFold(args[0], "apple")) {
+		spec.Pattern = "<text>"
+	}
 	if len(args) == 0 {
 		switch spec.Name {
 		case "weekday", "eventday", "until":

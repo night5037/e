@@ -30,6 +30,11 @@ func CheckCharts(ctx context.Context) string {
 	if !strings.Contains(call("toptracks"), " 15. ") {
 		return "Song chart unavailable"
 	}
+	c.EnableCatalog()
+	playing := call("song")
+	if !strings.Contains(playing, " by ") || !strings.Contains(playing, "YouTube search:") || !strings.Contains(playing, "Artist") {
+		return "Song links unavailable"
+	}
 	p := c.users["check"]
 	first := p.charts["overall"].rows[0]
 	// Compare the per-listener response against the independent lifetime chart.
@@ -45,6 +50,9 @@ func CheckCharts(ctx context.Context) string {
 	}
 	if len(failures) > 0 {
 		return strings.Join(failures, ", ")
+	}
+	if strings.Contains(playing, "Apple Music search:") {
+		return "Passed (Apple Music search fallback)"
 	}
 	return "Passed"
 }
