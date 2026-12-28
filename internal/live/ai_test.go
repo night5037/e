@@ -12,6 +12,7 @@ import (
 )
 
 func TestGPTWorker(t *testing.T) {
+	t.Setenv("RAGEGPT_OPENAI_ENABLED", "false")
 	key := strings.Repeat("k", 40)
 	t.Setenv("RAGEGPT_AI_WORKER_TOKEN", key)
 	c := &Chat{channel: "42"}

@@ -79,3 +79,9 @@ The cloud bot answers command help, calculations, chat terminology and matched Y
 3. Set that exact value in the ragegpt service on Railway as `RAGEGPT_AI_WORKER_TOKEN`. Save privately for the next launch. Only the operator should have this token because it authorizes replies.
 4. After deployment press Enter. The worker downloads Qwen2.5 1.5B Instruct Q4_K_M via llama.cpp, starts a loopback-only server, runs a local self-test and connects over HTTPS. No inbound PC port is needed. Check `aiWorker` at /api/v1/status or try `?gpt Why is the sky blue?`.
 5. Keep the PC awake and the worker running. Ctrl+C disconnects it. To revoke access, remove the Railway variable and deploy. The bot's other commands remain available. Questions expire after eight seconds. A slow or unavailable model may time out.
+
+### Optional OpenAI replies
+
+Cloud GPT is disabled by default. ChatGPT subscriptions do not cover API costs. The operator must review OpenAI's terms, obtain required permissions including parental consent for minors, and ensure appropriate privacy safeguards before enabling public chat use. Set a project-scoped `OPENAI_API_KEY` privately in Railway and set `RAGEGPT_OPENAI_ENABLED=true` only to authorize paid usage. Remove the switch to disable it.
+
+Local matches still run first. For remaining public `?gpt` questions, cloud mode replaces the PC worker. The bot sends question text without Twitch identity or history, checks input and output with OpenAI moderation and requests GPT-5.4 Nano replies with storage disabled. Do not include personal information. The bot limits attempts to 100 per process per rolling day, resetting on restart. This is not a billing cap. The status page shows configuration only, without testing credit or key validity.

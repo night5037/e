@@ -51,6 +51,9 @@ func (b *Relay) Ask(ctx context.Context, q string) string {
 	if len(q) > 500 || strings.TrimSpace(q) == "" || unsafe.MatchString(q) {
 		return "Use a short public question without links or private details."
 	}
+	if CloudStatus() != "Disabled" {
+		return openAI.ask(ctx, q)
+	}
 	b.mu.Lock()
 	if b.current != nil {
 		b.mu.Unlock()
@@ -73,7 +76,7 @@ func (b *Relay) Ask(ctx context.Context, q string) string {
 	select {
 	case answer := <-j.reply:
 		a := strings.Join(strings.Fields(answer), " ")
-		if a == "" || unsafe.MatchString(a) || strings.ContainsAny(a[:1], "/.!?") || strings.IndexFunc(a, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) }) >= 0 {
+		if !validAnswer(a) {
 			return "AI couldn't return a safe reply. Try rephrasing."
 		}
 		return "AI • " + a
@@ -136,4 +139,8 @@ func (b *Relay) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(405)
 	}
+}
+
+func validAnswer(a string) bool {
+	return !(a == "" || unsafe.MatchString(a) || strings.ContainsAny(a[:1], "/.!?") || strings.IndexFunc(a, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) }) >= 0)
 }
