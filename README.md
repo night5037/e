@@ -2,7 +2,7 @@
 
 **A community Twitch bot for [YourRAGE Gang](https://www.twitch.tv/yourragegaming), built around YRG offline chat.**
 
-RageGPT is an independent fan project in early development. The v0.0.24 dashboard runs offline and supports 219 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
+RageGPT is an independent fan project in early development. The v0.0.24 dashboard runs offline and supports 220 commands in a simulated two-person channel. The dashboard cannot post to Twitch. The Windows sign-in app can refresh Twitch channel and emote snapshots.
 
 See the [operator guide](docs/OPERATIONS.md) for installation, stopping the Twitch sender and restoring backups.
 Review the [Phase 11 results and release limitations](docs/READINESS.md) before enabling Twitch replies.
@@ -33,7 +33,7 @@ Run `docker compose up -d --build` from this repository and open [the local dash
 
 Double-click the Windows build to open the dashboard in your default browser. From source, run `go run ./cmd/ragebot` with Go 1.27 or later. No credentials are needed.
 
-Try `?ping` or `?help remind`. The directory opens with 219 implemented commands. Choose **Show all** or search all 256 commands and 52 aliases. Try `?remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `?afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `?rafk` within 60 seconds to restore the status.
+Try `?ping` or `?help remind`. The directory opens with 220 implemented commands. Choose **Show all** or search all 257 commands and 53 aliases. Try `?remindme 10s stretch` and keep the dashboard visible. To test away messages, enter `?afk dinner` as @you, switch to @guest and type `@you`. Switch back and send a normal message to return. Use `?rafk` within 60 seconds to restore the status.
 
 The local owner dashboard shows service readiness, uptime, session totals and reminder delays across both profiles. See [monitoring](docs/DEVELOPMENT.md#service-monitoring). Filter by **Implemented** or **Planned**. **Emergency stop** exits immediately and attempts to save a paused restart. **Quit app** keeps your existing settings. Use this dashboard on a trusted PC only. It has no account login.
 
@@ -43,7 +43,7 @@ For troubleshooting, choose **Download diagnostics** at the bottom of the dashbo
 
 Closing the tab leaves the app running locally. Launch it again to reopen the dashboard. Use **Quit app** to stop it.
 
-[Original 256-command plan](COMMANDS.txt) · [Step-by-step guide](STEP_BY_STEP.txt) · [Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
+[Command directory](COMMANDS.txt) · [Step-by-step guide](STEP_BY_STEP.txt) · [Developer setup](docs/DEVELOPMENT.md) · [Full project outline](PROJECT_OUTLINE.txt)
 
 The [timer backend](docs/DEVELOPMENT.md#postgresql-storage) is tested separately. The offline preview still runs without PostgreSQL. Reminder commands are not live yet.
 

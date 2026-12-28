@@ -131,7 +131,7 @@ func TestPolicyMatrixLocal(t *testing.T) {
 				}
 			}
 		}
-		if n != 209 {
+		if n != 210 {
 			t.Error(n, c.Status())
 		}
 		cancel()

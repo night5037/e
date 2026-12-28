@@ -254,5 +254,6 @@
   {"number":253,"category":"Tools","command":"chatterino","aliases":[],"arguments":"","purpose":"Show image uploader setup.","stage":"Planned","mode":"Both","access":"Anyone","global_s":10,"user_s":30},
   {"number":254,"category":"Tools","command":"sharex","aliases":[],"arguments":"","purpose":"Show ShareX setup.","stage":"Planned","mode":"Both","access":"Anyone","global_s":10,"user_s":30},
   {"number":255,"category":"Tools","command":"botstatus","aliases":[],"arguments":"","purpose":"Check service availability.","stage":"Preview","mode":"Both","access":"Anyone","global_s":10,"user_s":30},
-  {"number":256,"category":"Tools","command":"changelog","aliases":[],"arguments":"","purpose":"Show release notes.","stage":"Preview","mode":"Both","access":"Anyone","global_s":10,"user_s":30}
+  {"number":256,"category":"Tools","command":"changelog","aliases":[],"arguments":"","purpose":"Show release notes.","stage":"Preview","mode":"Both","access":"Anyone","global_s":10,"user_s":30},
+  {"number":257,"category":"YRG","command":"loresubmit","aliases":["submitlore"],"arguments":"","purpose":"Open the YRG lore submission form. Include the year, topic, story and a public source for review.","stage":"Preview","mode":"Both","access":"Anyone","global_s":0,"user_s":3}
 ]

@@ -19,7 +19,7 @@ func TestSpecificationExamples(t *testing.T) {
 		t.Fatal(err)
 	}
 	examples := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(examples) != 256 || len(index.entries) != len(examples) || len(index.triggers) != 308 {
+	if len(examples) != 257 || len(index.entries) != len(examples) || len(index.triggers) != 310 {
 		t.Fatal("catalog coverage changed")
 	}
 	for i, s := range index.entries {

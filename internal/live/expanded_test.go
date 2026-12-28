@@ -109,3 +109,21 @@ func TestViewerHelp(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+func TestLoreSubmit(t *testing.T) {
+	c := &Chat{channel: "42"}
+	router, err := command.NewLive(c.handlers())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range []string{"?loresubmit", "?SubmitLore", "?help loresubmit", "?help submitlore"} {
+		_, out, err := router.Dispatch(t.Context(), command.Input{Text: line, UserID: "42"})
+		want := "https://ragegpt-production.up.railway.app/#submit-lore"
+		if strings.HasPrefix(line, "?help") {
+			want = "submission form"
+		}
+		if err != nil || !strings.Contains(out, want) {
+			t.Fatal(line, out, err)
+		}
+	}
+}

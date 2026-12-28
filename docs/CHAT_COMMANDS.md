@@ -1,6 +1,6 @@
 # RageGPT in Twitch chat
 
-Use `?commands` for the public directory or `?help os` for one command. The original 256-command plan includes ideas outside Twitch. The current Twitch router registers 209 commands before aliases, including features that need API keys. The desktop simulator has a separate catalog. The Twitch directory omits retired polls and community commands.
+Use `?commands` for the public directory or `?help os` for one command. The original 256-command plan includes ideas outside Twitch. The current Twitch router registers 210 commands before aliases, including features that need API keys. The desktop simulator has a separate catalog. The Twitch directory omits retired polls and community commands.
 
 ## Try these in a test channel
 
@@ -45,7 +45,7 @@ Before a live rollout, run one sender in the test channel and use a second accou
 
 ## Fan submissions and follow-ups
 
-[Submit lore](https://ragegpt-production.up.railway.app/#submit-lore) accepts a year, topic, story and public evidence link. The form does not ask for a Twitch account. Keep personal information out of stories. A server-side queue holds up to 500 suggestions in /data/lore-inbox.json on Railway. Submissions do not automatically enter chat, search, trivia or model training.
+Type `?loresubmit` or `?submitlore` in Twitch chat to get the form link. [Submit lore](https://ragegpt-production.up.railway.app/#submit-lore) accepts a year, topic, story and public evidence link. The form does not ask for a Twitch account. Keep personal information out of stories. A server-side queue holds up to 500 suggestions in /data/lore-inbox.json on Railway. Submissions do not automatically enter chat, search, trivia or model training.
 
 Only the configured website owner can open the review list under the form. Website sign-in requires RAGEGPT_SITE_CLIENT_ID, the corresponding Twitch callback and RAGEGPT_SITE_OWNER_ID for the review role. Bot credentials do not grant that role. Check the linked source, distinguish upload dates from event dates, then add any verified card to internal/yrg/community.go and run the archive tests before release. Remove reviewed suggestions from the queue.
 

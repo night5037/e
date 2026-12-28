@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/night5037/e/internal/command"
+	"github.com/night5037/e/internal/commands/archive"
 	"github.com/night5037/e/internal/eventsub"
 	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/policy"
@@ -23,7 +24,7 @@ import (
 	"github.com/night5037/e/internal/yrg"
 )
 
-const BasicNames = "iceberg vaulted ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch " + PublicNames
+const BasicNames = "iceberg vaulted ping commands botstatus calculate convert lore dictionary pit throwback thisday era collabs source timeline loresearch loresubmit " + PublicNames
 
 const Names = BasicNames + " " + StreamNames + " " + preview.LookupNames + " " + QuizNames + " " + BoardNames + " " + MusicNames + " " + preview.PeopleNames
 
@@ -106,6 +107,8 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 	switch name {
 	case "ping":
 		return "Pong!", nil
+	case "loresubmit":
+		return archive.LoreFormReply, nil
 	case "botstatus":
 		return "RageGPT is connected to Twitch chat. Try ?commands.", nil
 	case "commands":

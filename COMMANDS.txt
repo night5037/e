@@ -1,9 +1,9 @@
 RageGPT  /  YRG command directory
 =================================
 
-256 commands  |  52 aliases  |  Prefix ?  |  yourragegaming
+257 commands  |  53 aliases  |  Prefix ?  |  yourragegaming
 
-Preview   These 219 commands run locally as @you or @guest.
+Preview   These 220 commands run locally as @you or @guest.
 Planned   23 entries have syntax checks only.
 Access review   14 entries also need permission review before use.
 
@@ -1315,3 +1315,7 @@ TOOLS
 
 256  ?changelog    [Preview]
      Show release notes.
+
+257  ?loresubmit    [Preview]
+     Alias  ?submitlore
+     Open the YRG lore submission form for review.

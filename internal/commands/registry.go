@@ -60,6 +60,7 @@ func Active() []api.Command {
 		archive.Dictionary{},
 		archive.Source{},
 		archive.LoreSearch{},
+		archive.LoreSubmit{},
 		community.Suggest{},
 		community.Withdraw{},
 		community.Noticeboard{},
