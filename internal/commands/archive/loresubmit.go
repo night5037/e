@@ -12,6 +12,6 @@ func (LoreSubmit) Spec() api.Spec {
 	}
 }
 
-const LoreFormReply = "Submit YRG lore for review → https://ragegpt-production.up.railway.app/#submit-lore • Include the year, topic, what happened and a public source. No login needed."
+const LoreFormReply = "Public chat • ?loresubmit YEAR what happened https://source • Use 2017 or later and a YouTube, Twitch, Reddit or X link. Or use the form → https://ragegpt-production.up.railway.app/#submit-lore"
 
 func (LoreSubmit) Execute(api.Context) (string, string) { return LoreFormReply, "" }

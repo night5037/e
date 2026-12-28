@@ -127,3 +127,20 @@ func TestLoreSubmit(t *testing.T) {
 		}
 	}
 }
+
+func TestSubmitInChat(t *testing.T) {
+	var received string
+	c := &Chat{channel: "42", SubmitLore: func(text string) string { received = text; return "Queued for review." }}
+	router, e := command.NewLive(c.handlers())
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, line := range []string{"?loresubmit 2022 A fan shared the sketch live https://youtu.be/example", "?submitlore 2022 Fan game | A fan shared the sketch live | https://www.youtube.com/watch?v=example&t=12"} {
+		received = ""
+		_, out, e := router.Dispatch(t.Context(), command.Input{Text: line, UserID: "42", Login: "viewer"})
+		_, want, _ := strings.Cut(line, " ")
+		if e != nil || received != want || out != "Queued for review." {
+			t.Fatal(e, out, received)
+		}
+	}
+}

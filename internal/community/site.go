@@ -18,7 +18,7 @@ type Config struct {
 	Origin, ClientID, OwnerID, Version string
 	ChatStatus                         func() string
 	MovieStatus                        func() string
-	InboxPath                          string
+	Inbox                              *LoreInbox
 }
 
 func jsonReply(w http.ResponseWriter, v any) {

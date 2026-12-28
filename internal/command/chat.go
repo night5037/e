@@ -26,6 +26,9 @@ func LiveSpec(s Spec) Spec {
 	s.UserSeconds = 3
 	s.GlobalSeconds = 0
 	switch s.Name {
+	case "loresubmit":
+		s.Pattern = "[text]"
+		s.Purpose = "Submit public lore for review with ?loresubmit YEAR what happened https://source or use ?loresubmit alone for the submission form."
 	case "loresearch":
 		s.Purpose = "Search stories by year, name or topic. Repeat to cycle through sources."
 	case "gpt":

@@ -26,7 +26,7 @@ import (
 func website(ctx context.Context, cfg community.Config, dir string, wg *sync.WaitGroup) http.Handler {
 	// Exercise all three movie routes once at startup using a single cached title.
 	// Status reads never trigger external traffic or expose provider bodies.
-	cfg.InboxPath = filepath.Join(dir, "lore-inbox.json")
+	cfg.Inbox = community.NewLoreInbox(filepath.Join(dir, "lore-inbox.json"))
 	if os.Getenv("RAGEGPT_LASTFM_KEY") != "" {
 		var music atomic.Value
 		music.Store("Checking")
@@ -122,6 +122,7 @@ func website(ctx context.Context, cfg community.Config, dir string, wg *sync.Wai
 		} else {
 			linkState = "Loaded"
 		}
+		c.SubmitLore = cfg.Inbox.SubmitChat
 		running = c
 		requests <- c
 	}

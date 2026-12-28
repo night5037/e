@@ -68,6 +68,14 @@ func (c *Chat) handlers() map[string]command.Handler {
 
 func (c *Chat) respond(ctx context.Context, r command.Request) (string, error) {
 	switch r.Command.Name {
+	case "loresubmit":
+		if len(r.Args) > 0 {
+			if c.SubmitLore == nil {
+				return "Chat submissions unavailable. " + archive.LoreFormReply, nil
+			}
+			return c.SubmitLore(r.Args[0]), nil
+		}
+		return archive.LoreFormReply, nil
 	case "channel", "channelid", "schedule", "vods":
 		login := c.login()
 		if len(r.Args) > 0 {
@@ -107,8 +115,6 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 	switch name {
 	case "ping":
 		return "Pong!", nil
-	case "loresubmit":
-		return archive.LoreFormReply, nil
 	case "botstatus":
 		return "RageGPT is connected to Twitch chat. Try ?commands.", nil
 	case "commands":
@@ -137,17 +143,18 @@ func answer(ctx context.Context, r command.Request) (string, error) {
 }
 
 type Chat struct {
-	music   *lastfm.Client
-	quiz    liveQuiz
-	archive yrg.Rotation
-	people  *preview.ChatPeople
-	auth    atomic.Pointer[twitchauth.Session]
-	cache   channelCache
-	channel string
-	stats   eventsub.Stats
-	worker  *policy.Worker
-	readyAt time.Time
-	seen    atomic.Uint64
+	SubmitLore func(string) string
+	music      *lastfm.Client
+	quiz       liveQuiz
+	archive    yrg.Rotation
+	people     *preview.ChatPeople
+	auth       atomic.Pointer[twitchauth.Session]
+	cache      channelCache
+	channel    string
+	stats      eventsub.Stats
+	worker     *policy.Worker
+	readyAt    time.Time
+	seen       atomic.Uint64
 }
 type Status struct {
 	State                                       string
