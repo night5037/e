@@ -46,6 +46,7 @@
 !cmd/rageserver/bot_linux.go
 !internal/eventsub/*.go
 !internal/policy/*.go
+!internal/aiworker/*.go
 !internal/live/*.go
 !internal/twitchauth/*.go
 !internal/cloudlogin/*.go
