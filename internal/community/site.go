@@ -2,6 +2,7 @@ package community
 
 import (
 	"encoding/json"
+	"github.com/night5037/e/internal/aiworker"
 	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/member"
 	"github.com/night5037/e/internal/memberimages"
@@ -27,6 +28,7 @@ func jsonReply(w http.ResponseWriter, v any) {
 func Handler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	directory(mux)
+	mux.Handle("/api/v1/ai-worker", &aiworker.Default)
 	mux.HandleFunc("GET /m/{id}", lastfm.MusicLink)
 	boardRoutes(mux)
 	emotes(mux)
@@ -62,6 +64,7 @@ func Handler(cfg Config) http.Handler {
 		if cfg.MovieStatus != nil {
 			status["movieCheck"] = cfg.MovieStatus()
 		}
+		status["aiWorker"] = aiworker.Default.Status()
 		jsonReply(w, status)
 	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

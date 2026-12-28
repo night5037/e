@@ -29,7 +29,7 @@ func LiveSpec(s Spec) Spec {
 	case "loresearch":
 		s.Purpose = "Search stories by year, name or topic. Repeat to cycle through sources."
 	case "gpt":
-		s.Purpose = "Ask a local question about a YRG moment, a chat phrase, a bot command or a calculation."
+		s.Purpose = "Ask about YRG, commands or math. Other public questions go to the bot owner's AI worker when connected."
 	case "linecount":
 		s.Purpose = "Count messages observed by RageGPT. Use all for up to 366 recorded days."
 	case "gn":

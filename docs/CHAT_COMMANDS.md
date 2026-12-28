@@ -69,3 +69,13 @@ Counts may be cached for 15 minutes. A partial result reports how many participa
 Last.fm does not identify the playback app in recent tracks. Use `?song spotify` or `?song apple` to set the service for your session, including `?wk`. Apple Music is the default. Catalog requests use public artist and title metadata. Direct Spotify matches require both `RAGEGPT_SPOTIFY_CLIENT_ID` and `RAGEGPT_SPOTIFY_CLIENT_SECRET` in the server environment. Unmatched results and YouTube use labeled searches.
 
 Song rankings include song and artist links. Artist rankings include the artist link. Long replies can use a combined page to fit Twitch chat. Compact links expire at restart or after eviction from the last 8,192 destinations.
+
+### Optional desktop AI for public questions
+
+The cloud bot answers command help, calculations, chat terminology and matched YRG archive questions itself. When no local match exists, only explicit `?gpt` question text goes to the operator's connected desktop. No Twitch identity, chat history, tools or paid API key are supplied to the model. Use public text only. Generated answers can be incorrect. A small output filter blocks common links and mentions but cannot guarantee suitable answers.
+
+1. Install Python 3.10+ and llama.cpp on Windows with `winget install llama.cpp` for llama.cpp. Reopen PowerShell.
+2. Run `py scripts/rage_ai.py` from the repo. Press Enter the first time to generate a private random worker token. Keep it out of chat and screenshots.
+3. Set that exact value in the ragegpt service on Railway as `RAGEGPT_AI_WORKER_TOKEN`. Save privately for the next launch. Only the operator should have this token because it authorizes replies.
+4. After deployment press Enter. The worker downloads Qwen2.5 1.5B Instruct Q4_K_M via llama.cpp, starts a loopback-only server, runs a local self-test and connects over HTTPS. No inbound PC port is needed. Check `aiWorker` at /api/v1/status or try `?gpt Why is the sky blue?`.
+5. Keep the PC awake and the worker running. Ctrl+C disconnects it. To revoke access, remove the Railway variable and deploy. The bot's other commands remain available. Questions expire after eight seconds. A slow or unavailable model may time out.

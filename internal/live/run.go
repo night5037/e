@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/night5037/e/internal/aiworker"
 	"net/http"
 	"strconv"
 	"strings"
@@ -43,6 +44,9 @@ func (c *Chat) handlers() map[string]command.Handler {
 					return "", command.ErrDisabled
 				}
 				out, err := h(ctx, r)
+				if err == nil && name == "gpt" && out == yrg.Missing && len(r.Args) == 1 {
+					out = aiworker.Default.Ask(ctx, r.Args[0])
+				}
 				if err == nil && (name == "forgetme" || name == "optout" && len(r.Args) == 1 && strings.EqualFold(r.Args[0], "all")) {
 					c.music.Unlink(r.UserID)
 				}
