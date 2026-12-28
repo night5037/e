@@ -76,6 +76,8 @@ func website(ctx context.Context, cfg community.Config, dir string, wg *sync.Wai
 	var mu sync.Mutex
 	var running *live.Chat
 	state := "Awaiting authorization"
+	linkState := "Waiting"
+	cfg.LinkStatus = func() string { mu.Lock(); defer mu.Unlock(); return linkState }
 	cfg.ChatStatus = func() string {
 		mu.Lock()
 		defer mu.Unlock()
@@ -114,6 +116,11 @@ func website(ctx context.Context, cfg community.Config, dir string, wg *sync.Wai
 		if c.LoadCookies(filepath.Join(dir, "chat-cookies.json")) != nil {
 			state = "Cookie storage unavailable"
 			return
+		}
+		if c.LoadMusic(filepath.Join(dir, "lastfm-links.json")) != nil {
+			linkState = "Unavailable"
+		} else {
+			linkState = "Loaded"
 		}
 		running = c
 		requests <- c

@@ -16,8 +16,13 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 }
 
 func (c *Client) ChatAs(ctx context.Context, login, user, target, name string, args []string) string {
+	if c.storageFailed {
+		return storageMessage
+	}
 	if name == "unlinklastfm" {
-		c.Unlink(user)
+		if c.Unlink(user) != nil {
+			return "Could not remove the saved link. Retry ?unlinkfm."
+		}
 		return "Last.fm selection cleared."
 	}
 	if c.key == "" {
@@ -36,7 +41,16 @@ func (c *Client) ChatAs(ctx context.Context, login, user, target, name string, a
 		if len(c.users) >= 4096 && c.users[user] == nil {
 			return "Music session full."
 		}
-		c.users[user] = &profile{name: result.User.Name, login: login, share: true}
+		next := &profile{name: result.User.Name, login: login, share: true}
+		if prev := c.users[user]; prev != nil {
+			next.spotify = prev.spotify
+		}
+		if c.replaceLocked(user, next) != nil {
+			return storageMessage
+		}
+		if c.path != "" {
+			return "Linked public Last.fm profile " + result.User.Name + ". Saved across restarts. Hide from ?wk with ?optout wk or disconnect with ?unlinkfm."
+		}
 		return "Linked public Last.fm profile " + result.User.Name + " for this session. ?wk shows public plays. Hide with ?optout wk or disconnect with ?unlinkfm."
 	}
 	if name == "whoknows" {

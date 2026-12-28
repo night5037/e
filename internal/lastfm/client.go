@@ -1,5 +1,5 @@
-// Package lastfm verifies consent via Last.fm desktop auth. All links
-// and snapshots are process-local. No session key is retained.
+// Package lastfm supports public Twitch selections and separate temporary desktop links.
+// No session key or listening cache is persisted.
 package lastfm
 
 import (
@@ -29,13 +29,15 @@ type profile struct {
 	busy, share   bool
 }
 type Client struct {
-	catalog     *catalog
-	ranking     bool
-	Visible     func(context.Context, string, string) bool
-	mu          sync.Mutex
-	users       map[string]*profile
-	key, secret string
-	http        *http.Client
+	path          string
+	storageFailed bool
+	catalog       *catalog
+	ranking       bool
+	Visible       func(context.Context, string, string) bool
+	mu            sync.Mutex
+	users         map[string]*profile
+	key, secret   string
+	http          *http.Client
 }
 
 func New() *Client {
@@ -77,7 +79,7 @@ func (c *Client) request(ctx context.Context, method string, q url.Values, signe
 	var status struct{ Error int }
 	return err == nil && len(raw) <= 524288 && json.Unmarshal(raw, &status) == nil && status.Error == 0 && json.Unmarshal(raw, out) == nil
 }
-func (c *Client) Unlink(user string) { c.mu.Lock(); defer c.mu.Unlock(); delete(c.users, user) }
+
 func (c *Client) Lookup(user, name string, args []string, now time.Time, blocked ...bool) string {
 	if name == "unlinklastfm" {
 		c.Unlink(user)

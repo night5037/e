@@ -98,7 +98,17 @@ func (l links) render(track, compact bool, yt string) string {
 func (c *Client) nowPlaying(ctx context.Context, user, target string, p *profile, pref string) string {
 	c.mu.Lock()
 	if user == target && (pref == "apple" || pref == "spotify") {
+		if c.users[target] != p {
+			c.mu.Unlock()
+			return "Last.fm selection changed. Retry."
+		}
+		old := p.spotify
 		p.spotify = pref == "spotify"
+		if old != p.spotify && c.saveLocked() != nil {
+			p.spotify = old
+			c.mu.Unlock()
+			return storageMessage
+		}
 	}
 	spotify := p.spotify
 	c.mu.Unlock()

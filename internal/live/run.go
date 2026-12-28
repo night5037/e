@@ -48,7 +48,9 @@ func (c *Chat) handlers() map[string]command.Handler {
 					out = aiworker.Default.Ask(ctx, r.Args[0])
 				}
 				if err == nil && (name == "forgetme" || name == "optout" && len(r.Args) == 1 && strings.EqualFold(r.Args[0], "all")) {
-					c.music.Unlink(r.UserID)
+					if c.music.Unlink(r.UserID) != nil {
+						out += " Last.fm deletion failed. Retry ?unlinkfm."
+					}
 				}
 				c.people.Observe(r.UserID, false, name, c.cache.mode(), time.Now())
 				out = command.DisplayDates(c.people.Format(r.UserID, name, out))

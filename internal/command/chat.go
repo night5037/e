@@ -50,7 +50,7 @@ func LiveSpec(s Spec) Spec {
 	case "offlinerscore":
 		s.Aliases = append(s.Aliases, "os")
 	case "song":
-		s.Purpose = "Show your current or last track and play number. ?song spotify or ?song apple sets your link preference for this session."
+		s.Purpose = "Show your current or last track and play number. ?song spotify or ?song apple saves your link preference."
 	case "whoknows":
 		s.Pattern = "[artist]"
 		s.Purpose = "Top 15 linked listeners by lifetime plays. ?wk uses your current or last song. Try ?wk Benji Blue Bills or ?wk Benji Blue Bills / Aye Rage."
@@ -61,7 +61,7 @@ func LiveSpec(s Spec) Spec {
 		s.Purpose = "Your 15 most played songs. Defaults to all time."
 	case "linklastfm":
 		s.Pattern = "<username>"
-		s.Purpose = "Select a public Last.fm profile for your music lookups."
+		s.Purpose = "Save a public Last.fm profile across restarts. Use ?unlinkfm to remove it."
 	}
 	return s
 }
