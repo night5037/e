@@ -69,6 +69,9 @@ func Handler(cfg Config) http.Handler {
 			status["movieCheck"] = cfg.MovieStatus()
 		}
 		status["openai"] = aiworker.CloudStatus()
+		if status["openai"] == "Configured" {
+			status["openaiCheck"] = aiworker.AccessStatus()
+		}
 		status["aiWorker"] = aiworker.Default.Status()
 		jsonReply(w, status)
 	})

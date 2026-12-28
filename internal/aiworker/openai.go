@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -62,22 +63,25 @@ func (c *cloud) post(ctx context.Context, path string, body any, result any) str
 		return unavailable
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(os.Getenv("OPENAI_API_KEY")))
+	key := apiKey()
+	if malformed(key) {
+		lastCheck.Store("Incomplete or malformed key")
+		return "GPT needs a complete API key."
+	}
+	req.Header.Set("Authorization", "Bearer "+key)
 	res, err := c.client.Do(req)
 	if err != nil {
+		lastCheck.Store(path + " connection failed")
 		return unavailable
 	}
 	defer res.Body.Close()
-	switch res.StatusCode {
-	case 401, 403:
-		return "GPT access unavailable. The bot owner should check API access."
-	case 429:
-		return "GPT reached a rate or quota limit. Try later."
-	case 200:
-	default:
-		return unavailable
+	if res.StatusCode != 200 {
+		label, msg := classify(path, res)
+		lastCheck.Store(path + " " + strconv.Itoa(res.StatusCode) + " / " + label)
+		return msg
 	}
 	if json.NewDecoder(io.LimitReader(res.Body, 256<<10)).Decode(result) != nil {
+		lastCheck.Store(path + " invalid response")
 		return unavailable
 	}
 	return ""
@@ -89,6 +93,7 @@ func (c *cloud) moderate(ctx context.Context, input string) string {
 		return msg
 	}
 	if len(result.Results) != 1 || result.Results[0].Flagged == nil {
+		lastCheck.Store("Unexpected moderation response")
 		return unavailable
 	}
 	if *result.Results[0].Flagged {
@@ -144,5 +149,6 @@ func (c *cloud) ask(ctx context.Context, q string) string {
 	if msg := c.moderate(ctx, a); msg != "" {
 		return msg
 	}
+	lastCheck.Store("GPT reply passed")
 	return "GPT • " + a
 }

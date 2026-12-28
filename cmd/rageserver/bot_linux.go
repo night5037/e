@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	_ "time/tzdata"
 
+	"github.com/night5037/e/internal/aiworker"
 	"github.com/night5037/e/internal/cloudlogin"
 	"github.com/night5037/e/internal/community"
 	"github.com/night5037/e/internal/eventsub"
@@ -27,6 +28,10 @@ func website(ctx context.Context, cfg community.Config, dir string, wg *sync.Wai
 	// Exercise all three movie routes once at startup using a single cached title.
 	// Status reads never trigger external traffic or expose provider bodies.
 	cfg.Inbox = community.NewLoreInbox(filepath.Join(dir, "lore-inbox.json"))
+	if aiworker.CloudStatus() == "Configured" {
+		wg.Add(1)
+		go func() { defer wg.Done(); aiworker.CheckAccess(ctx) }()
+	}
 	if os.Getenv("RAGEGPT_LASTFM_KEY") != "" {
 		var music atomic.Value
 		music.Store("Checking")

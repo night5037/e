@@ -96,3 +96,36 @@ func TestBudget(t *testing.T) {
 		t.Fatal("rolling limit")
 	}
 }
+
+func TestAccessDiagnostics(t *testing.T) {
+	t.Setenv("RAGEGPT_OPENAI_ENABLED", "true")
+	t.Setenv("OPENAI_API_KEY", `OPENAI_API_KEY="Bearer test-secret"`)
+	old := openAI
+	defer func() { openAI = old }()
+	for _, tc := range []struct {
+		code       int
+		body, want string
+	}{
+		{401, `{"error":{"code":"invalid_api_key","message":"test-secret"}}`, "moderations 401 / Key rejected"},
+		{401, `{"error":{"message":"Missing scopes: api.moderations.write test-secret"}}`, "moderations 401 / Missing permission"},
+		{403, "test-secret", "moderations 403 / Access denied"},
+		{429, `{"error":{"code":"insufficient_quota"}}`, "moderations 429 / Insufficient quota"},
+		{200, `{"results":[{"flagged":false}]}`, "Moderation passed"},
+	} {
+		openAI = &cloud{client: &http.Client{Transport: mockTransport(func(r *http.Request) (*http.Response, error) {
+			if r.Header.Get("Authorization") != "Bearer test-secret" || r.URL.Path != "/v1/moderations" {
+				t.Fatal("bad startup request")
+			}
+			return &http.Response{StatusCode: tc.code, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+		})}}
+		CheckAccess(t.Context())
+		if got := AccessStatus(); got != tc.want {
+			t.Fatal(got)
+		}
+	}
+	t.Setenv("OPENAI_API_KEY", "sk-proj-...1234")
+	CheckAccess(t.Context())
+	if AccessStatus() != "Incomplete or malformed key" {
+		t.Fatal("masked key not caught")
+	}
+}
