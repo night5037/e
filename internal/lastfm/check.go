@@ -2,6 +2,7 @@ package lastfm
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 )
@@ -29,12 +30,35 @@ func CheckCharts(ctx context.Context) string {
 	if !strings.Contains(call("toptracks"), " 15. ") {
 		return "Song chart unavailable"
 	}
-	artist := c.users["check"].charts["overall"].rows[0].Name
-	if !strings.Contains(call("whoknows", artist), " 1. rj (") {
-		return "Artist plays unavailable"
+	p := c.users["check"]
+	first := p.charts["overall"].rows[0]
+	// Compare the per-listener response against the independent lifetime chart.
+	want := fmt.Sprintf(" 1. %s (%s)", p.name, first.Playcount)
+	artist := call("whoknows", first.Name)
+	song := call("whoknows")
+	var failures []string
+	if !strings.Contains(artist, want) {
+		failures = append(failures, "artist "+checkReason(artist))
 	}
-	if !strings.Contains(call("whoknows"), " 1. rj (") {
-		return "Recent track plays unavailable"
+	if !strings.Contains(song, " 1. "+p.name+" (") {
+		failures = append(failures, "track "+checkReason(song))
+	}
+	if len(failures) > 0 {
+		return strings.Join(failures, ", ")
 	}
 	return "Passed"
+}
+func checkReason(s string) string {
+	switch {
+	case strings.Contains(s, "no verified"):
+		return "counts unavailable"
+	case strings.Contains(s, "No recent"):
+		return "recent lookup unavailable"
+	case strings.Contains(s, "No plays"):
+		return "no recorded plays"
+	case strings.Contains(s, " 1. "):
+		return "chart mismatch"
+	default:
+		return "lookup unavailable"
+	}
 }

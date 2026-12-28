@@ -2,6 +2,7 @@ package lastfm
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"sort"
@@ -136,29 +137,39 @@ func (c *Client) count(ctx context.Context, p *profile, k songKey) (int64, bool)
 		method = "track.getInfo"
 		q.Set("track", k.title)
 	}
-	var d struct {
-		Artist info
-		Track  struct {
-			info
-			Artist struct{ Name string }
+	// Ignore unrelated biography, tag and similar-artist fields. Those can be
+	// absent or have a different shape depending on the requested artist.
+	var data struct {
+		Artist struct {
+			Name          string
+			Userplaycount json.Number
+			Stats         struct{ Userplaycount json.Number }
+		}
+		Track struct {
+			Name          string
+			Userplaycount json.Number
+			Artist        struct{ Name string }
 		}
 	}
-	if !c.request(ctx, method, q, false, &d) {
+	if !c.request(ctx, method, q, false, &data) {
 		return 0, false
 	}
-	x := d.Artist
+	var count json.Number
 	if k.title != "" {
-		if !strings.EqualFold(d.Track.Artist.Name, k.artist) || !strings.EqualFold(d.Track.Name, k.title) {
+		if !strings.EqualFold(data.Track.Artist.Name, k.artist) || !strings.EqualFold(data.Track.Name, k.title) {
 			return 0, false
 		}
-		x = d.Track.info
-	} else if !strings.EqualFold(x.Name, k.artist) {
-		return 0, false
+		count = data.Track.Userplaycount
+	} else {
+		if !strings.EqualFold(data.Artist.Name, k.artist) {
+			return 0, false
+		}
+		count = data.Artist.Stats.Userplaycount
+		if count == "" {
+			count = data.Artist.Userplaycount
+		}
 	}
-	if k.title == "" && x.Userplaycount == "" {
-		x.Userplaycount = x.Stats.Userplaycount
-	}
-	n, e := x.Userplaycount.Int64()
+	n, e := count.Int64()
 	return n, e == nil && n >= 0
 }
 
