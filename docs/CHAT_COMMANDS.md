@@ -50,3 +50,14 @@ Before a live rollout, run one sender in the test channel and use a second accou
 Only the configured website owner can open the review list under the form. Website sign-in requires RAGEGPT_SITE_CLIENT_ID, the corresponding Twitch callback and RAGEGPT_SITE_OWNER_ID for the review role. Bot credentials do not grant that role. Check the linked source, distinguish upload dates from event dates, then add any verified card to internal/yrg/community.go and run the archive tests before release. Remove reviewed suggestions from the queue.
 
 Try `?loresearch Janix`, `?timeline Flight` or `?era 2019`. In chat, follow `?gpt who is Greg` with `?gpt tell me more` or `?gpt proof`. This uses the last few reviewed references in your session for up to ten minutes. Ordinary chat is not used to train a model.
+
+## Last.fm charts in Twitch
+
+- `?wk` ranks listeners for your current or most recently scrobbled song.
+- `?wk Benji Blue Bills` ranks listeners for that artist across all songs.
+- `?wk Benji Blue Bills / Aye Rage` and `?wk Aye Rage by Benji Blue Bills` select the same track.
+- `?topartists` and `?topsongs` show up to 15 entries with lifetime play counts by default. `?toptracks` is another spelling for the song chart.
+
+Who Knows always uses lifetime play counts. It shows up to 15 linked listeners with positive counts. Ties sort by login. Each Last.fm account appears at most once. Public profile selection does not prove ownership. Use `?optout wk` to leave rankings or `?unlinkfm` to disconnect. Links reset on restart.
+
+Counts may be cached for 15 minutes. A partial result reports how many participating profiles returned verified counts. Repeat the command to check more profiles. Long titles or names may be shortened to keep all 15 places in a single reply.

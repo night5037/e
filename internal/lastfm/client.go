@@ -19,6 +19,8 @@ import (
 )
 
 type profile struct {
+	login         string
+	counts        map[songKey]playSample
 	details       map[string]detail
 	charts        map[string]chart
 	pending, name string
@@ -26,6 +28,8 @@ type profile struct {
 	busy, share   bool
 }
 type Client struct {
+	ranking     bool
+	Visible     func(context.Context, string, string) bool
 	mu          sync.Mutex
 	users       map[string]*profile
 	key, secret string

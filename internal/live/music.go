@@ -10,7 +10,11 @@ const MusicNames = "linklastfm unlinklastfm song scrobbles plays trackplays whok
 
 func (c *Chat) musicHandler() command.Handler {
 	c.music = lastfm.New()
+	c.music.Visible = func(ctx context.Context, actor, other string) bool {
+		ok, err := c.people.Allowed(ctx, actor, other, "whoknows", true)
+		return err == nil && ok
+	}
 	return func(ctx context.Context, r command.Request) (string, error) {
-		return c.music.Chat(ctx, r.UserID, r.SubjectID, r.Command.Name, r.Args), nil
+		return c.music.ChatAs(ctx, r.Login, r.UserID, r.SubjectID, r.Command.Name, r.Args), nil
 	}
 }

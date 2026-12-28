@@ -23,6 +23,12 @@ func directory(m *http.ServeMux) {
 			if strings.Contains(" "+live.Names+" ", " "+c.Name+" ") {
 				c = command.LiveSpec(c)
 				switch c.Name {
+				case "whoknows":
+					example = "?wk Benji Blue Bills"
+				case "topartists":
+					example = "?topartists"
+				case "toptracks":
+					example = "?topsongs"
 				case "linklastfm":
 					example = "?linkfm username"
 				case "cookie":

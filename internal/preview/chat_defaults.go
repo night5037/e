@@ -63,6 +63,8 @@ func (p *ChatPeople) choose(u, n, key string, now time.Time) (string, bool) {
 	switch key {
 	case "os":
 		key = "offlinerscore"
+	case "topsongs":
+		key = "toptracks"
 	case "mute":
 		key = "quiet"
 	case "reminder":

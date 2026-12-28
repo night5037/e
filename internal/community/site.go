@@ -11,6 +11,7 @@ import (
 )
 
 type Config struct {
+	MusicStatus                        func() string
 	Origin, ClientID, OwnerID, Version string
 	ChatStatus                         func() string
 	MovieStatus                        func() string
@@ -53,6 +54,9 @@ func Handler(cfg Config) http.Handler {
 			state = cfg.ChatStatus()
 		}
 		status := map[string]string{"version": cfg.Version, "site": "Online", "twitch": state, "prefix": "?"}
+		if cfg.MusicStatus != nil {
+			status["musicCheck"] = cfg.MusicStatus()
+		}
 		if cfg.MovieStatus != nil {
 			status["movieCheck"] = cfg.MovieStatus()
 		}

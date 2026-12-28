@@ -49,6 +49,14 @@ func LiveSpec(s Spec) Spec {
 		s.Aliases = append(s.Aliases, "mute")
 	case "offlinerscore":
 		s.Aliases = append(s.Aliases, "os")
+	case "whoknows":
+		s.Pattern = "[artist]"
+		s.Purpose = "Top 15 linked listeners by lifetime plays. ?wk uses your current or last song. Try ?wk Benji Blue Bills or ?wk Benji Blue Bills / Aye Rage."
+	case "topartists":
+		s.Purpose = "Your 15 most played artists. Defaults to all time."
+	case "toptracks":
+		s.Aliases = append(s.Aliases, "topsongs")
+		s.Purpose = "Your 15 most played songs. Defaults to all time."
 	case "linklastfm":
 		s.Pattern = "<username>"
 		s.Purpose = "Select a public Last.fm profile for your music lookups."
@@ -158,6 +166,8 @@ func LiveLookup(name string) (Spec, bool) {
 	switch strings.ToLower(name) {
 	case "os":
 		name = "offlinerscore"
+	case "topsongs":
+		name = "toptracks"
 	case "mute":
 		name = "quiet"
 	case "reminder":

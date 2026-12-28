@@ -16,6 +16,7 @@ import (
 	"github.com/night5037/e/internal/cloudlogin"
 	"github.com/night5037/e/internal/community"
 	"github.com/night5037/e/internal/eventsub"
+	"github.com/night5037/e/internal/lastfm"
 	"github.com/night5037/e/internal/live"
 	"github.com/night5037/e/internal/preview"
 	"github.com/night5037/e/internal/twitchauth"
@@ -26,6 +27,13 @@ func website(ctx context.Context, cfg community.Config, dir string, wg *sync.Wai
 	// Exercise all three movie routes once at startup using a single cached title.
 	// Status reads never trigger external traffic or expose provider bodies.
 	cfg.InboxPath = filepath.Join(dir, "lore-inbox.json")
+	if os.Getenv("RAGEGPT_LASTFM_KEY") != "" {
+		var music atomic.Value
+		music.Store("Checking")
+		cfg.MusicStatus = func() string { return music.Load().(string) }
+		wg.Add(1)
+		go func() { defer wg.Done(); music.Store(lastfm.CheckCharts(ctx)) }()
+	}
 	if os.Getenv("RAGEGPT_OMDB_API_KEY") != "" {
 		var status atomic.Value
 		status.Store("Checking")

@@ -28,6 +28,7 @@ type recording struct {
 type info struct {
 	Name          string
 	Userplaycount json.Number
+	Stats         struct{ Userplaycount json.Number }
 	Similar       struct{ Artist []entry }
 	Tags          struct{ Tag []entry }
 }
@@ -154,6 +155,9 @@ func (c *Client) fetchDetail(ctx context.Context, user string, p *profile, actio
 			return failed, ""
 		}
 		d.plays = number(v.Userplaycount)
+		if d.plays == "" && action == "artist" {
+			d.plays = number(v.Stats.Userplaycount)
+		}
 		d.similar = names(v.Similar.Artist)
 		d.tags = names(v.Tags.Tag)
 	}

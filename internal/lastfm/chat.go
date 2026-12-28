@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"sort"
-	"strconv"
+
 	"strings"
 	"time"
 )
@@ -13,6 +13,10 @@ import (
 // Chat stores a public profile selection for an authenticated Twitch ID.
 // It never represents a selection as proof of Last.fm account ownership.
 func (c *Client) Chat(ctx context.Context, user, target, name string, args []string) string {
+	return c.ChatAs(ctx, "", user, target, name, args)
+}
+
+func (c *Client) ChatAs(ctx context.Context, login, user, target, name string, args []string) string {
 	if name == "unlinklastfm" {
 		c.Unlink(user)
 		return "Last.fm selection cleared."
@@ -33,8 +37,11 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 		if len(c.users) >= 4096 && c.users[user] == nil {
 			return "Music session full."
 		}
-		c.users[user] = &profile{name: result.User.Name, share: true}
-		return "Linked public Last.fm profile " + result.User.Name + " for this session. Try ?song or ?unlinkfm."
+		c.users[user] = &profile{name: result.User.Name, login: login, share: true}
+		return "Linked public Last.fm profile " + result.User.Name + " for this session. ?wk shows public plays. Hide with ?optout wk or disconnect with ?unlinkfm."
+	}
+	if name == "whoknows" {
+		return c.whoKnows(ctx, user, strings.Join(args, " "))
 	}
 	if target == "" {
 		target = user
@@ -50,7 +57,10 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 		return "No Last.fm profile linked. Use ?linkfm username."
 	}
 	value := strings.Join(args, " / ")
-	if name == "topartists" || name == "compat" || name == "topcompat" {
+	if name == "topartists" || name == "toptracks" || name == "topsongs" {
+		return c.topList(ctx, target, p, name, value)
+	}
+	if name == "compat" || name == "topcompat" {
 		if name == "compat" && (me == nil || user == target) {
 			return "Link with ?linkfm and choose a different participant."
 		}
@@ -66,7 +76,7 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 			}
 		}
 	} else {
-		action := map[string]string{"song": "recent", "scrobbles": "recent", "recenttracks": "recent", "plays": "artist", "artisttags": "artist", "similarartists": "artist", "whoknows": "artist", "weekplays": "week", "topalbums": "albums", "toptracks": "tracks", "trackplays": "track"}[name]
+		action := map[string]string{"song": "recent", "scrobbles": "recent", "recenttracks": "recent", "plays": "artist", "artisttags": "artist", "similarartists": "artist", "weekplays": "week", "topalbums": "albums", "trackplays": "track"}[name]
 		if action == "" {
 			return "Unknown music command."
 		}
@@ -80,7 +90,7 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 		return "Last.fm selection changed. Retry."
 	}
 	now := time.Now()
-	if name == "topcompat" || name == "whoknows" {
+	if name == "topcompat" {
 		type rank struct {
 			name  string
 			value int64
@@ -90,42 +100,31 @@ func (c *Client) Chat(ctx context.Context, user, target, name string, args []str
 			if !other.share {
 				continue
 			}
-			if name == "topcompat" {
-				if p == other {
-					continue
-				}
-				a, b := p.charts[period(value)], other.charts[period(value)]
-				if !fresh(b.at, now) || len(b.rows) == 0 || len(a.rows) == 0 {
-					continue
-				}
-				var count int64
-				for _, x := range a.rows {
-					for _, y := range b.rows {
-						if strings.EqualFold(x.Name, y.Name) {
-							count++
-							break
-						}
+
+			if p == other {
+				continue
+			}
+			a, b := p.charts[period(value)], other.charts[period(value)]
+			if !fresh(b.at, now) || len(b.rows) == 0 || len(a.rows) == 0 {
+				continue
+			}
+			var count int64
+			for _, x := range a.rows {
+				for _, y := range b.rows {
+					if strings.EqualFold(x.Name, y.Name) {
+						count++
+						break
 					}
 				}
-				rows = append(rows, rank{other.name, count})
-			} else {
-				d := other.details["artist"]
-				if !fresh(d.at, now) || !strings.EqualFold(d.key, clean(value)) {
-					continue
-				}
-				if v, e := strconv.ParseInt(d.plays, 10, 64); e == nil {
-					rows = append(rows, rank{other.name, v})
-				}
 			}
+			rows = append(rows, rank{other.name, count})
+
 		}
 		sort.Slice(rows, func(i, j int) bool { return rows[i].value > rows[j].value })
 		if len(rows) == 0 {
 			return "No recent matches. Other listeners can run ?topartists for that period."
 		}
-		label := "Recent artist plays"
-		if name == "topcompat" {
-			label = "Shared top artists among recent charts"
-		}
+		label := "Shared top artists among recent charts"
 		for _, x := range rows[:min(5, len(rows))] {
 			label += fmt.Sprintf(" • %s (%d)", x.name, x.value)
 		}
